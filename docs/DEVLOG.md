@@ -37,3 +37,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** The unpacked extension in `.chrome-profile/` still runs the Phase 1 build; reload it in `chrome://extensions` before browser-level checks. Backoff resets when the service worker restarts (documented limitation).
 
 **Następny krok:** `M2-T2` — `youtube.ts` adapter with the `Set<string>` built from `aislistCache`.
+
+## 2026-11-23 | M2-T2 | commity: 15ff8ab
+
+**Zrobiono:** Implemented `src/content/adapters/youtube.ts`: builds a lowercased `Set` from `aislistCache` (logged with `performance.now()`), matches `yt-lockup-view-model` and `ytd-video-renderer` cards by their `/@handle` link, collapses matched cards through the viewport queue and Shadow DOM bar, reloads the set and whitelist on `chrome.storage.onChanged`, and re-scans when the cache arrives after page load.
+
+**Decyzje i powód:** Match key is the video id (`content-id-*` class, falling back to the `watch?v=` link), so several videos from one channel each get their own bar. Hiding targets the nearest grid/video renderer, not the inner lockup. Shorts shelves and the watch sidebar are skipped because `M2-T0` found no `/@` link there. `Not AI` sends `ADD_WHITELIST`; the background handler lands in `M3-T4`, so the click is not persisted yet. AiSList matches use score `1.0`, layer `0`, reason `aislist:handle`.
+
+**Odstępstwa od dokumentacji:** `SPEC.md` §3 mentions the native "Altered or synthetic content" disclosure; `M2-T0` found none, so only blocklist matching is implemented. Whitelist persistence deferred to `M3-T4` as planned.
+
+**Problemy / pytania otwarte:** Runtime check in the owner's Chrome after an extension reload: cache synced (`count` 70 807, no `lastError`), `AiSList set built (70807) in 39.00 ms` (acceptance `< 100 ms`), PL bars show `SlopShield: Prawdopodobnie AI (100%)`, and bars grow 2 → 12 while scrolling an `ai asmr` search (viewport gating works). Long-task measurement on a 30 s home scroll is still pending; it needs the Phase 2 acceptance run.
+
+**Następny krok:** `M2-T3` — `google.ts` collapses the AI Overview block via `div[jsname="coFSxe"]`.
