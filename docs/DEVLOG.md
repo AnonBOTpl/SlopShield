@@ -133,3 +133,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Need an owner-provided Facebook HTML dump only if `M3-T9` is attempted; it does not block Phase 3.
 
 **Następny krok:** `M3-T1` — `metadata-scanner.ts` (PNG/JPEG/WebP, IPTC/XMP, C2PA).
+
+## 2026-11-23 | M3-T1 | commity: 1d66ae7
+
+**Zrobiono:** Added `src/modules/metadata-scanner.ts` (`scanImageMetadata(bytes)`): PNG `tEXt` / `zTXt` / `iTXt` / `caBX`, JPEG `APP1` (EXIF + XMP), `APP11`/`APP13` (JUMBF/C2PA) and WebP `EXIF` / `XMP ` / `caBX` parsing. Strong markers return `{ ai, 0.99 }` (`metadata:png-text`, `metadata:exif-text`, `metadata:xmp-trained-algorithmic`, `metadata:c2pa-ai-claim`), a C2PA manifest without an AI claim returns `{ human, 0.05, 'c2pa:provenance-present' }`, otherwise `{ unknown, 0, 'metadata:no-markers' }`.
+
+**Decyzje i powód:** `DecompressionStream('deflate')` handles compressed `zTXt` / `iTXt` text, so the scanner is async. Format detection uses magic bytes only. JPEG/WebP/C2PA payloads are scanned as latin1 because the AI-claim strings are ASCII. Chunk keyword matches (`parameters`, `prompt`, `workflow`) are combined with a text pattern (ComfyUI, A1111, NovelAI, sampler/CFG lines) to avoid flagging ordinary camera EXIF.
+
+**Odstępstwa od dokumentacji:** `tests/metadata-scanner.test.ts` (8 cases with synthetic PNG/JPEG/WebP builders) lands here as verification, ahead of the full `M3-T3` fixture work.
+
+**Problemy / pytania otwarte:** First run failed the JPEG XMP case because the segment header was truncated to 12 chars; fixed to 40. Final: `tsc` clean, `npm test` 25/25, build clean. No real-world hit rate measured yet — that is `M3-T8`.
+
+**Następny krok:** `M3-T2` — `language-detect.ts` and `text-heuristics.ts`.
