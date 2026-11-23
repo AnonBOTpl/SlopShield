@@ -21,6 +21,7 @@ const FALLBACK_TEXT: Record<string, string> = {
   reasonC2pa: 'content credentials',
   reasonFetch: 'image unavailable',
   reasonText: 'text signal',
+  reasonAiOverview: 'AI Overview',
 };
 
 const REASON_KEYS: Record<string, string> = {
@@ -31,6 +32,7 @@ const REASON_KEYS: Record<string, string> = {
   c2pa: 'reasonC2pa',
   fetch: 'reasonFetch',
   text: 'reasonText',
+  platform: 'reasonAiOverview',
 };
 
 export type ApplyVerdictOptions = {

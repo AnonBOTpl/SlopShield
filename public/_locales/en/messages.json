@@ -50,6 +50,9 @@
   "reasonText": {
     "message": "text signal"
   },
+  "reasonAiOverview": {
+    "message": "AI Overview"
+  },
   "optionsTitle": {
     "message": "SlopShield settings"
   },
