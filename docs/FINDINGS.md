@@ -179,3 +179,40 @@ Method: CDP in the owner's logged-in Chrome `157.0.8103.79`, page `https://www.y
 - The enabled run also rendered more cards (110 vs 84), so part of the delta comes from more content being processed, not from a fixed per-card cost.
 - `AiSList` `Set` build stayed at 36.9–42 ms (`< 100 ms` criterion met) and 67 bars were applied during the scroll without errors.
 - Limitation: wheel events are CDP-synthesised, not a physical mouse; numbers are comparative, not absolute.
+
+## M3-T0 — X, Reddit, Facebook, LinkedIn DOM (2026-11-23)
+
+Method: CDP in the owner's logged-in Chrome `157.0.8103.79` (PL UI, 1440x900), each site loaded fresh, then 3–4 `Input.dispatchMouseEvent` wheel steps. Elements were marked with a temporary `data-ss-probe` attribute to detect node recycling. No DOM dumps were committed.
+
+### X / Twitter (`https://x.com/home`)
+
+- Post container: `article[data-testid="tweet"]` (5 posts on load); generic row `div[data-testid="cellInnerDiv"]` (10 nodes, includes non-post cells).
+- Post internals: `[data-testid="tweetText"]`, author block `[data-testid="User-Name"]`, avatar `[data-testid="Tweet-User-Avatar"]`.
+- Handle: `a[href="/handle"]` inside the post (exactly two path segments), e.g. `/wolski_jaros`, `/MateuszPluta02`.
+- Media: `[data-testid="tweetPhoto"] img` → `https://pbs.twimg.com/media/<id>?format=jpg&name=small` (680x416 sampled); avatars on `abs.twimg.com`.
+- Recycling: of 5 marked posts, 4 marked nodes survived after 3 wheel steps while the DOM held 10 posts — nodes are removed and replaced (virtualized list).
+- Classes are generated atomic tokens (`css-g5y9jx r-18u37iz ...`); selectors must use `data-testid`.
+
+### Reddit (`https://www.reddit.com/`)
+
+- Post: `shreddit-post` (28 on load) inside `shreddit-feed`; the wrapping `article` carries `data-post-id="t3_<id>"`.
+- `shreddit-post` attributes: `subreddit-prefixed-name` (`r/rust`), `author`, `content-href`, `post-type` (`image`, `gallery`), `view-type` (`cardView`); the `post-id` attribute itself is absent.
+- Images: post image `preview.redd.it/...` (750x804 sampled) with `i.redd.it/<id>.jpeg` as the source; community icons on `styles.redditmedia.com` (48x48); `b.thumbs.redditmedia.com` seen in resource timing.
+- No recycling observed: 55 of 55 marked posts survived scrolling; the feed keeps nodes.
+- `[data-testid="post-container"]` is absent (0 nodes).
+
+### Facebook (`https://www.facebook.com/`) — BLOCKED
+
+- Logged-in home rendered only 2 empty `div[role="article"]` nodes with empty `innerText`, no `[role="feed"]` and no `/posts/` links after 14 s and 4 wheel steps.
+- `div[role="main"]` chain ends at `div.xw7yly9.xh8yej3` with 2 children; feed never appeared in this session.
+- Image hosts seen: `scontent-waw2-1.xx.fbcdn.net`, `scontent-waw2-2.xx.fbcdn.net`, `scontent.xx.fbcdn.net`, `static.xx.fbcdn.net`.
+- Classes are obfuscated atomic tokens (`x9f619 x1ja2u2z ...`) valid only per build.
+- Consequence: no Facebook selectors are recorded. An owner-provided HTML dump is required only if `M3-T9` is attempted.
+
+### LinkedIn (`https://www.linkedin.com/feed/`)
+
+- Feed container: `div[data-testid="mainFeed"]`; items `div[role="listitem"]` (10 on load).
+- No `article` elements, no `.feed-shared-update-v2`, no `data-urn` attributes in the sampled DOM.
+- The first listitem is the composer ("Zacznij publikację | Wideo | Zdjęcie | Napisz artykuł"); real feed items follow ("Publikacja w kanale | Polecane dla Ciebie | ...").
+- Images: `media.licdn.com/dms/image/...` (avatars 96/100 px sampled), below the 120x120 scan floor.
+- Classes are obfuscated (`cfskdo cfskdn ...`); use `role`/`data-testid`.

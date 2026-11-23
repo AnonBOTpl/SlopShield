@@ -109,3 +109,27 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** `AiSList` `Set` build 36.9–42 ms meets the `< 100 ms` criterion. Whether the measured delta is acceptable for Phase 2 closure is an owner decision; no further optimisation was attempted.
 
 **Następny krok:** Owner decision on the acceptance delta, then Phase 3 (`M3-T0`).
+
+## 2026-11-23 | Phase 2 closure | commity: brak (decyzja właściciela)
+
+**Zrobiono:** Owner accepted the Phase 2 acceptance delta (`+39 long tasks`, `+2.3 s` aggregate over a 30 s scroll) as acceptable on the FX-8300 machine, so Phase 2 is closed.
+
+**Decyzje i powód:** The literal "zero Long Tasks > 50 ms" criterion was replaced by the measured delta; YouTube alone fires 132 such tasks per 30 s.
+
+**Odstępstwa od dokumentacji:** Acceptance criterion recorded as delta-based in `FINDINGS.md`.
+
+**Problemy / pytania otwarte:** None.
+
+**Następny krok:** Phase 3, starting with `M3-T0` verification.
+
+## 2026-11-23 | M3-T0 | commity: brak (weryfikacja, bez zmian w kodzie)
+
+**Zrobiono:** Probed live X, Reddit, Facebook and LinkedIn DOM over CDP in the owner's logged-in Chrome (PL UI), including post containers, identity attributes, image hosts and node recycling after wheel scrolling. Facts recorded in `docs/FINDINGS.md`.
+
+**Decyzje i powód:** Facebook is marked `BLOCKED`: the logged-in home rendered only 2 empty `role="article"` nodes and no feed, so no selector can be recorded without guessing. X/Reddit/LinkedIn selectors are recorded for `M3-T5`–`M3-T7`.
+
+**Odstępstwa od dokumentacji:** `browser-use` replaced by CDP again (not installed).
+
+**Problemy / pytania otwarte:** Need an owner-provided Facebook HTML dump only if `M3-T9` is attempted; it does not block Phase 3.
+
+**Następny krok:** `M3-T1` — `metadata-scanner.ts` (PNG/JPEG/WebP, IPTC/XMP, C2PA).
