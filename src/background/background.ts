@@ -1,9 +1,13 @@
 /**
  * SlopShield MV3 service worker.
  *
- * No AI code may run here (AGENTS constraint 1). Phase 2 adds the AiSList sync:
- * a 24h `chrome.alarms` fetch into `chrome.storage.local` with exponential
- * backoff on failure (SPEC §7). The dataset itself is never bundled.
+ * No AI code may run here (AGENTS constraint 1). Responsibilities:
+ * - AiSList sync: 24h `chrome.alarms` fetch into `chrome.storage.local` with
+ *   exponential backoff (SPEC §7); the dataset is never bundled.
+ * - Offscreen lifecycle: lazy `chrome.offscreen` document, 5-minute idle close,
+ *   one recreate + retry when a forward fails.
+ * - Message router: `target`-based forwarding plus the background-only writers
+ *   for `whitelist` and `stats` (SPEC §5, §6).
  */
 import {
   AISLIST_RETRY_ALARM,
@@ -15,15 +19,40 @@ import {
   parseAisList,
 } from '../modules/aislist';
 import { isForTarget } from '../shared/messages';
-import type { ForceRefreshAisListResponse } from '../shared/messages';
-import { getAisListCache, writeAisListCache } from '../shared/storage';
+import type {
+  ForceRefreshAisListResponse,
+  MessageResponse,
+  OffscreenBoundMessage,
+} from '../shared/messages';
+import {
+  getAisListCache,
+  getStats,
+  getWhitelist,
+  writeAisListCache,
+  writeStats,
+  writeWhitelist,
+} from '../shared/storage';
+import type { OffscreenStatus } from '../shared/types';
 
-// TODO(phase-3): ADD_WHITELIST / INCREMENT_STATS handlers and the offscreen router (M3-T4).
-// TODO(phase-4): forward ANALYZE_IMAGE / ANALYZE_TEXT to the offscreen document.
+const OFFSCREEN_URL = 'offscreen.html';
+const OFFSCREEN_IDLE_ALARM = 'offscreen-idle';
+const OFFSCREEN_IDLE_MINUTES = 5;
+const STATS_DEBOUNCE_MS = 2000;
 
-/** Consecutive failures since the last success; resets when the worker restarts. */
+const IDLE_OFFSCREEN_STATUS: OffscreenStatus = {
+  ready: false,
+  backend: 'none',
+  loadedModels: [],
+  downloadState: 'idle',
+};
+
 let retryAttempt = 0;
 let syncInFlight: Promise<ForceRefreshAisListResponse> | null = null;
+let creatingOffscreen: Promise<void> | null = null;
+let statsTimer: ReturnType<typeof setTimeout> | null = null;
+let statsChain: Promise<void> = Promise.resolve();
+let whitelistChain: Promise<void> = Promise.resolve();
+const pendingStats = new Map<string, number>();
 
 async function ensurePeriodicAlarm(): Promise<void> {
   const existing = await chrome.alarms.get(AISLIST_SYNC_ALARM);
@@ -87,6 +116,106 @@ async function ensureInitialSync(): Promise<void> {
   await syncAisList();
 }
 
+async function hasOffscreen(): Promise<boolean> {
+  if (typeof chrome.runtime.getContexts !== 'function') return false;
+  const contexts = await chrome.runtime.getContexts({
+    contextTypes: ['OFFSCREEN_DOCUMENT'],
+    documentUrls: [chrome.runtime.getURL(OFFSCREEN_URL)],
+  });
+  return contexts.length > 0;
+}
+
+async function ensureOffscreen(): Promise<void> {
+  if (await hasOffscreen()) return;
+  if (creatingOffscreen) return creatingOffscreen;
+
+  creatingOffscreen = chrome.offscreen
+    .createDocument({
+      url: OFFSCREEN_URL,
+      reasons: ['WORKERS'],
+      justification: 'Parse image metadata and run local detection off the service worker',
+    })
+    .catch((error: unknown) => {
+      // A parallel creation may have won the race; only rethrow real failures.
+      if (!errorMessage(error).includes('single offscreen')) throw error;
+    })
+    .finally(() => {
+      creatingOffscreen = null;
+    });
+
+  await creatingOffscreen;
+}
+
+async function closeOffscreen(): Promise<void> {
+  if (await hasOffscreen()) await chrome.offscreen.closeDocument();
+}
+
+function scheduleOffscreenIdleClose(): void {
+  chrome.alarms.create(OFFSCREEN_IDLE_ALARM, { delayInMinutes: OFFSCREEN_IDLE_MINUTES });
+}
+
+async function forwardToOffscreen(message: OffscreenBoundMessage): Promise<MessageResponse> {
+  if (message.type === 'OFFSCREEN_STATUS' && !(await hasOffscreen())) {
+    return IDLE_OFFSCREEN_STATUS;
+  }
+
+  await ensureOffscreen();
+  scheduleOffscreenIdleClose();
+
+  const payload = { ...message, target: 'offscreen' as const };
+  try {
+    return (await chrome.runtime.sendMessage(payload)) as MessageResponse;
+  } catch {
+    // Crash or a document torn down between the check and the send: recreate once and retry.
+    await closeOffscreen();
+    await ensureOffscreen();
+    return (await chrome.runtime.sendMessage(payload)) as MessageResponse;
+  }
+}
+
+async function addWhitelistKey(key: string): Promise<{ ok: boolean }> {
+  whitelistChain = whitelistChain.then(async () => {
+    const current = await getWhitelist();
+    if (current.keys.includes(key)) return;
+    await writeWhitelist({ keys: [...current.keys, key] });
+  });
+  await whitelistChain;
+  return { ok: true };
+}
+
+function queueStats(module: string, count: number): void {
+  pendingStats.set(module, (pendingStats.get(module) ?? 0) + count);
+  if (statsTimer) clearTimeout(statsTimer);
+  statsTimer = setTimeout(() => {
+    statsTimer = null;
+    flushStats();
+  }, STATS_DEBOUNCE_MS);
+}
+
+function flushStats(): void {
+  if (pendingStats.size === 0) return;
+
+  const batch = new Map(pendingStats);
+  pendingStats.clear();
+
+  statsChain = statsChain
+    .then(async () => {
+      const current = await getStats();
+      const blockedByModule = { ...current.blockedByModule };
+      let blockedTotal = current.blockedTotal;
+
+      for (const [module, count] of batch) {
+        blockedByModule[module] = (blockedByModule[module] ?? 0) + count;
+        blockedTotal += count;
+      }
+
+      await writeStats({ blockedTotal, blockedByModule });
+    })
+    .catch((error: unknown) => {
+      console.warn('[SlopShield] stats write failed:', errorMessage(error));
+    });
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   void ensurePeriodicAlarm();
   void syncAisList();
@@ -100,21 +229,41 @@ chrome.runtime.onStartup.addListener(() => {
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === AISLIST_SYNC_ALARM || alarm.name === AISLIST_RETRY_ALARM) {
     void syncAisList();
+    return;
+  }
+  if (alarm.name === OFFSCREEN_IDLE_ALARM) {
+    void closeOffscreen();
   }
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!isForTarget(message, 'background')) return;
 
-  if (message.type === 'FORCE_REFRESH_AISLIST') {
-    void syncAisList().then(sendResponse, (error: unknown) => {
-      sendResponse({ ok: false, error: errorMessage(error) } satisfies ForceRefreshAisListResponse);
-    });
-    return true;
+  switch (message.type) {
+    case 'FORCE_REFRESH_AISLIST':
+      void syncAisList().then(sendResponse, (error: unknown) => {
+        sendResponse({ ok: false, error: errorMessage(error) } satisfies ForceRefreshAisListResponse);
+      });
+      return true;
+    case 'ADD_WHITELIST':
+      void addWhitelistKey(message.key).then(sendResponse, () => sendResponse({ ok: false }));
+      return true;
+    case 'INCREMENT_STATS':
+      queueStats(message.module, message.count ?? 1);
+      sendResponse({ ok: true });
+      return;
+    case 'ANALYZE_IMAGE':
+    case 'ANALYZE_TEXT':
+    case 'OFFSCREEN_STATUS':
+    case 'DOWNLOAD_MODELS':
+    case 'CLEAR_MODEL_CACHE':
+      void forwardToOffscreen(message).then(sendResponse, (error: unknown) => {
+        sendResponse({ ok: false, error: errorMessage(error) });
+      });
+      return true;
+    default:
+      return;
   }
-
-  // TODO(phase-3): ADD_WHITELIST / INCREMENT_STATS.
-  console.debug('[SlopShield] unhandled background message', message.type);
 });
 
 void ensurePeriodicAlarm();

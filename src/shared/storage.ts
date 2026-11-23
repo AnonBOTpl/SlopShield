@@ -118,4 +118,12 @@ export async function writeAisListCache(cache: AisListCache): Promise<void> {
   await chrome.storage.local.set({ [STORAGE_KEYS.aislistCache]: cache });
 }
 
-// TODO(phase-3): background-only writers for `whitelist` and `stats`.
+/** Background-only writer for `whitelist` (SPEC §6 write ownership). */
+export async function writeWhitelist(whitelist: Whitelist): Promise<void> {
+  await chrome.storage.local.set({ [STORAGE_KEYS.whitelist]: whitelist });
+}
+
+/** Background-only writer for `stats` (SPEC §6 write ownership). */
+export async function writeStats(stats: Stats): Promise<void> {
+  await chrome.storage.local.set({ [STORAGE_KEYS.stats]: stats });
+}
