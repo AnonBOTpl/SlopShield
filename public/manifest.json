@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "version": "0.1.0",
+  "default_locale": "en",
+  "permissions": ["offscreen", "storage", "unlimitedStorage", "alarms"],
+  "host_permissions": [
+    "https://raw.githubusercontent.com/Override92/AiSList/*",
+    "https://huggingface.co/*",
+    "https://*.hf.co/*",
+    "https://*.huggingface.co/*",
+    "https://i.ytimg.com/*",
+    "https://yt3.ggpht.com/*",
+    "https://pbs.twimg.com/*",
+    "https://i.redd.it/*",
+    "https://preview.redd.it/*",
+    "https://external-preview.redd.it/*",
+    "https://*.fbcdn.net/*",
+    "https://media.licdn.com/*",
+    "https://encrypted-tbn0.gstatic.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content/youtube.js"]
+    },
+    {
+      "matches": ["https://www.google.com/search*", "https://www.google.pl/search*"],
+      "js": ["content/google.js"]
+    },
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["content/x.js"]
+    },
+    {
+      "matches": ["https://www.reddit.com/*"],
+      "js": ["content/reddit.js"]
+    },
+    {
+      "matches": ["https://www.facebook.com/*"],
+      "js": ["content/facebook.js"]
+    },
+    {
+      "matches": ["https://www.linkedin.com/*"],
+      "js": ["content/linkedin.js"]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "extName": {
+    "message": "SlopShield"
+  },
+  "extDescription": {
+    "message": "Privacy-first local filter that collapses or hides AI-generated content. No telemetry."
+  },
+  "popupTagline": {
+    "message": "Local detection. Zero telemetry."
+  },
+  "popupMasterToggle": {
+    "message": "Protection enabled"
+  },
+  "popupStatusEnabled": {
+    "message": "SlopShield is active."
+  },
+  "popupStatusDisabled": {
+    "message": "SlopShield is paused."
+  },
+  "barLabel": {
+    "message": "SlopShield: Likely AI"
+  },
+  "barShow": {
+    "message": "Show"
+  },
+  "barNotAi": {
+    "message": "Not AI"
+  },
+  "reasonAiSList": {
+    "message": "blocklist match"
+  },
+  "reasonMetadata": {
+    "message": "image metadata"
+  },
+  "reasonHeuristic": {
+    "message": "text heuristics"
+  },
+  "reasonOnnx": {
+    "message": "local model"
+  },
+  "reasonC2pa": {
+    "message": "content credentials"
+  },
+  "reasonFetch": {
+    "message": "image unavailable"
+  },
+  "reasonText": {
+    "message": "text signal"
+  },
+  "optionsTitle": {
+    "message": "SlopShield settings"
+  },
+  "optionsPlaceholder": {
+    "message": "Full settings arrive in Phase 5. Use the toolbar popup for the master toggle."
+  }
+}

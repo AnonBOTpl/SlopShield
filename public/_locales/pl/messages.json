@@ -1,0 +1,56 @@
+{
+  "extName": {
+    "message": "SlopShield"
+  },
+  "extDescription": {
+    "message": "Lokalny filtr prywatnościowy, który zwija lub ukrywa treści wygenerowane przez AI. Bez telemetrii."
+  },
+  "popupTagline": {
+    "message": "Lokalne wykrywanie. Zero telemetrii."
+  },
+  "popupMasterToggle": {
+    "message": "Ochrona włączona"
+  },
+  "popupStatusEnabled": {
+    "message": "SlopShield działa."
+  },
+  "popupStatusDisabled": {
+    "message": "SlopShield jest wstrzymany."
+  },
+  "barLabel": {
+    "message": "SlopShield: Prawdopodobnie AI"
+  },
+  "barShow": {
+    "message": "Pokaż"
+  },
+  "barNotAi": {
+    "message": "To nie AI"
+  },
+  "reasonAiSList": {
+    "message": "trafienie na liście blokad"
+  },
+  "reasonMetadata": {
+    "message": "metadane obrazu"
+  },
+  "reasonHeuristic": {
+    "message": "heurystyki tekstu"
+  },
+  "reasonOnnx": {
+    "message": "model lokalny"
+  },
+  "reasonC2pa": {
+    "message": "poświadczenia treści"
+  },
+  "reasonFetch": {
+    "message": "obraz niedostępny"
+  },
+  "reasonText": {
+    "message": "sygnał tekstowy"
+  },
+  "optionsTitle": {
+    "message": "Ustawienia SlopShield"
+  },
+  "optionsPlaceholder": {
+    "message": "Pełne ustawienia pojawią się w Phase 5. Przełącznik główny jest w popupie na pasku narzędzi."
+  }
+}
