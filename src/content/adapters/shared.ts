@@ -1,24 +1,118 @@
 /**
- * Shared adapter utilities.
+ * Shared content-adapter utilities (SPEC §2.3, §2.4, §4).
  *
- * Phase 1 only needs the content-script entry points to exist so the build can
- * emit one self-contained IIFE bundle per platform. Platform DOM logic lands in
- * later phases (see the TODOs).
+ * Text runs the Layer 1 funnel locally; images go through `ANALYZE_IMAGE` to
+ * the background router. Nothing here touches storage directly except reads.
  */
+import { detectLanguage } from '../../modules/language-detect';
+import { scoreTextHeuristics } from '../../modules/text-heuristics';
+import { getSettings, getWhitelist } from '../../shared/storage';
+import type {
+  AddWhitelistMessage,
+  AnalyzeImageMessage,
+  IncrementStatsMessage,
+} from '../../shared/messages';
+import type { Settings, Surface, Verdict } from '../../shared/types';
+import { cleanUpWithin } from '../ui-wrapper';
 
 export type AdapterPlatform = 'youtube' | 'google' | 'x' | 'reddit' | 'facebook' | 'linkedin';
+
+export type AdapterContext = {
+  settings: Settings;
+  whitelist: Set<string>;
+};
 
 type SlopShieldScope = typeof globalThis & {
   __slopshieldAdapters?: Set<string>;
 };
 
 export function startAdapter(platform: AdapterPlatform): void {
-  // TODO(phase-2): YouTube AiSList matching (M2-T2) and Google AI Overview (M2-T3).
-  // TODO(phase-3): X/Reddit (M3-T5, M3-T6), Google result images (M3-T7),
-  //                Facebook/LinkedIn (M3-T9).
-  //
-  // The marker lives in the content-script isolated world only. It touches no
-  // page DOM and performs no network access.
   const scope = globalThis as SlopShieldScope;
   (scope.__slopshieldAdapters ??= new Set<string>()).add(platform);
+}
+
+export async function loadContext(): Promise<AdapterContext> {
+  const [settings, whitelist] = await Promise.all([getSettings(), getWhitelist()]);
+  return { settings, whitelist: new Set(whitelist.keys) };
+}
+
+/** SPEC §2.3 text funnel, Layer 1 only (Layer 2 lands in Phase 4). */
+export function evaluateText(
+  text: string,
+  settings: Settings,
+  langHint?: 'pl' | 'en',
+): Verdict {
+  if (!settings.modules.textHeuristics && !settings.modules.textOnnx) {
+    return { label: 'unknown', score: 0, layer: 1, reason: 'text:modules-off' };
+  }
+
+  if (!settings.modules.textHeuristics) {
+    return { label: 'unknown', score: 0, layer: 1, reason: 'text:not-eligible' };
+  }
+
+  const lang = langHint ?? detectLanguage(text);
+  const result = scoreTextHeuristics(text, lang);
+
+  if (result.score < 0.45) {
+    return { label: 'human', score: result.score, layer: 1, reason: 'heuristic:below-floor' };
+  }
+
+  if (result.score >= Math.max(settings.threshold, 0.85)) {
+    return { label: 'ai', score: result.score, layer: 1, reason: result.reason };
+  }
+
+  return {
+    label: result.score >= settings.threshold ? 'ai' : 'human',
+    score: result.score,
+    layer: 1,
+    reason: result.reason,
+  };
+}
+
+/** SPEC §2.4 step 1: skip icons, avatars and SVG. */
+export function isScanableImage(img: HTMLImageElement): boolean {
+  const url = img.currentSrc || img.src;
+  if (!url || url.startsWith('data:image/svg')) return false;
+  const rect = img.getBoundingClientRect();
+  return rect.width >= 120 && rect.height >= 120;
+}
+
+export async function analyzeImage(
+  url: string,
+  surface: Surface,
+  skipMetadata: boolean,
+): Promise<Verdict | null> {
+  const message: AnalyzeImageMessage = {
+    type: 'ANALYZE_IMAGE',
+    target: 'background',
+    id: `${surface}:${url}`,
+    url,
+    surface,
+    skipMetadata,
+  };
+
+  try {
+    return (await chrome.runtime.sendMessage(message)) as Verdict;
+  } catch {
+    return null;
+  }
+}
+
+export function requestWhitelist(key: string): void {
+  const message: AddWhitelistMessage = { type: 'ADD_WHITELIST', target: 'background', key };
+  void chrome.runtime.sendMessage(message).catch(() => undefined);
+}
+
+export function reportBlocked(module: string): void {
+  const message: IncrementStatsMessage = {
+    type: 'INCREMENT_STATS',
+    target: 'background',
+    module,
+  };
+  void chrome.runtime.sendMessage(message).catch(() => undefined);
+}
+
+/** Recycling hook: drop stale bars when a virtualized node is reused. */
+export function cleanUpRecycled(root: ParentNode): void {
+  cleanUpWithin(root);
 }
