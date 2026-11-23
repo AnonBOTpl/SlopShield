@@ -181,3 +181,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Runtime check after reload: `OFFSCREEN_STATUS` before any request returned `ready: false`; `ANALYZE_IMAGE` with a synthetic PNG returned `{ ai, 0.99, metadata:png-text }`; status then `ready: true, backend: 'none'`; `ADD_WHITELIST` and debounced `INCREMENT_STATS` persisted and were restored afterwards. Killing the document from the service worker and re-sending `ANALYZE_IMAGE` recreated it and returned the same verdict. `tsc` clean, `npm test` 41 passed + 1 skipped, build clean.
 
 **Następny krok:** `M3-T5` — `shared.ts` + `x.ts` adapter.
+
+## 2026-11-23 | M3-T5 | commity: 392c9c0
+
+**Zrobiono:** `shared.ts` now exports the adapter toolkit: `loadContext`, the SPEC §2.3 `evaluateText` funnel (Layer 1 only), `isScanableImage` (>= 120x120, no SVG), `analyzeImage` (`ANALYZE_IMAGE` with surface + `skipMetadata`), `requestWhitelist`, `reportBlocked` and `cleanUpRecycled`. `x.ts` matches `article[data-testid="tweet"]`, reads text from `[data-testid="tweetText"]`, derives `x:@handle` from the first one-segment `a[href="/handle"]` (reserved routes skipped), keys posts by status id when present, and reuses `cleanUpWithin` when a recycled node gets a new key. Text and images share one queue task per post; text wins, images are tried only when text is not `ai`.
+
+**Decyzje i powód:** Whitelist keys follow the SPEC example `x:@name`; stats increment under module `x`. `skipMetadata` follows `settings.modules.metadata`, so a disabled metadata module still allows Layer 2 later. The queue key is `x:@handle:<statusId>` to survive node recycling.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Runtime smoke check after reload on `x.com/home`: 4 posts, 4 photos, 0 bars (the sampled feed is human), no `SlopShield`/`content/x.js` console errors. `tsc` clean, `npm test` 41 passed + 1 skipped, build clean. No AI-slop post was available to confirm a positive bar live.
+
+**Następny krok:** `M3-T6` — `reddit.ts`.
