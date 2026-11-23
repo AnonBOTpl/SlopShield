@@ -1,0 +1,116 @@
+/**
+ * Typed `chrome.storage.local` helpers (SPEC §6).
+ *
+ * Write ownership: only `background.ts` writes `whitelist`, `stats`, and
+ * `aislistCache`. Popup/options write `settings`; content scripts treat storage
+ * as read-only.
+ */
+import { SETTINGS_LIMITS } from './types';
+import type { AisListCache, ModuleSettings, Settings, Stats, Whitelist } from './types';
+
+export const STORAGE_KEYS = {
+  settings: 'settings',
+  aislistCache: 'aislistCache',
+  whitelist: 'whitelist',
+  stats: 'stats',
+} as const;
+
+export const DEFAULT_SETTINGS: Settings = {
+  enabled: true,
+  threshold: SETTINGS_LIMITS.defaultThreshold,
+  mode: 'collapse',
+  modules: {
+    youtubeAiSList: true,
+    googleAiOverview: true,
+    metadata: true,
+    textHeuristics: true,
+    visionOnnx: false,
+    textOnnx: false,
+  },
+};
+
+export type SettingsPatch = Partial<Omit<Settings, 'modules'>> & {
+  modules?: Partial<ModuleSettings>;
+};
+
+function asBoolean(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback;
+}
+
+function asThreshold(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return DEFAULT_SETTINGS.threshold;
+  }
+  return Math.min(SETTINGS_LIMITS.maxThreshold, Math.max(SETTINGS_LIMITS.minThreshold, value));
+}
+
+/** Merge unknown stored data with defaults; clamps the threshold into range. */
+export function normalizeSettings(raw: unknown): Settings {
+  const source = (typeof raw === 'object' && raw !== null ? raw : {}) as Partial<Settings>;
+  const modules = (
+    typeof source.modules === 'object' && source.modules !== null ? source.modules : {}
+  ) as Partial<ModuleSettings>;
+
+  return {
+    enabled: asBoolean(source.enabled, DEFAULT_SETTINGS.enabled),
+    threshold: asThreshold(source.threshold),
+    mode: source.mode === 'hide' ? 'hide' : 'collapse',
+    modules: {
+      youtubeAiSList: asBoolean(modules.youtubeAiSList, DEFAULT_SETTINGS.modules.youtubeAiSList),
+      googleAiOverview: asBoolean(
+        modules.googleAiOverview,
+        DEFAULT_SETTINGS.modules.googleAiOverview,
+      ),
+      metadata: asBoolean(modules.metadata, DEFAULT_SETTINGS.modules.metadata),
+      textHeuristics: asBoolean(modules.textHeuristics, DEFAULT_SETTINGS.modules.textHeuristics),
+      visionOnnx: asBoolean(modules.visionOnnx, DEFAULT_SETTINGS.modules.visionOnnx),
+      textOnnx: asBoolean(modules.textOnnx, DEFAULT_SETTINGS.modules.textOnnx),
+    },
+  };
+}
+
+export async function getSettings(): Promise<Settings> {
+  const stored = await chrome.storage.local.get(STORAGE_KEYS.settings);
+  return normalizeSettings(stored[STORAGE_KEYS.settings]);
+}
+
+export async function setSettings(patch: SettingsPatch): Promise<Settings> {
+  const current = await getSettings();
+  const next = normalizeSettings({
+    ...current,
+    ...patch,
+    modules: { ...current.modules, ...(patch.modules ?? {}) },
+  });
+  await chrome.storage.local.set({ [STORAGE_KEYS.settings]: next });
+  return next;
+}
+
+export async function getWhitelist(): Promise<Whitelist> {
+  const stored = await chrome.storage.local.get(STORAGE_KEYS.whitelist);
+  const value = stored[STORAGE_KEYS.whitelist] as Partial<Whitelist> | undefined;
+  const keys = Array.isArray(value?.keys)
+    ? value.keys.filter((key): key is string => typeof key === 'string')
+    : [];
+  return { keys };
+}
+
+export async function getStats(): Promise<Stats> {
+  const stored = await chrome.storage.local.get(STORAGE_KEYS.stats);
+  const value = stored[STORAGE_KEYS.stats] as Partial<Stats> | undefined;
+  const blockedByModule =
+    typeof value?.blockedByModule === 'object' && value.blockedByModule !== null
+      ? value.blockedByModule
+      : {};
+  return {
+    blockedTotal: typeof value?.blockedTotal === 'number' ? value.blockedTotal : 0,
+    blockedByModule: { ...blockedByModule },
+  };
+}
+
+export async function getAisListCache(): Promise<AisListCache | null> {
+  const stored = await chrome.storage.local.get(STORAGE_KEYS.aislistCache);
+  const value = stored[STORAGE_KEYS.aislistCache] as AisListCache | undefined;
+  return value ?? null;
+}
+
+// TODO(phase-3): background-only writers for `whitelist`, `stats`, and `aislistCache`.

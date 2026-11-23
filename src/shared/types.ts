@@ -1,0 +1,70 @@
+/**
+ * Shared value types for SlopShield. See `docs/SPEC.md` §2 and §6.
+ */
+
+/** Unified result returned by every detection layer (SPEC §2.1). */
+export type Verdict = {
+  label: 'ai' | 'human' | 'unknown';
+  /** Normalized 0.00 .. 1.00. */
+  score: number;
+  layer: 0 | 1 | 2;
+  /** e.g. 'aislist:handle', 'metadata:comfyui', 'heuristic:pl-slop', 'onnx:vision'. */
+  reason: string;
+};
+
+/** Global action mode. No per-source overrides (SPEC §2.5). */
+export type SettingsMode = 'collapse' | 'hide';
+
+export type ModuleSettings = {
+  youtubeAiSList: boolean;
+  googleAiOverview: boolean;
+  metadata: boolean;
+  textHeuristics: boolean;
+  visionOnnx: boolean;
+  textOnnx: boolean;
+};
+
+export type Settings = {
+  enabled: boolean;
+  /** 0.50 .. 0.95, default 0.80. */
+  threshold: number;
+  mode: SettingsMode;
+  modules: ModuleSettings;
+};
+
+export type Whitelist = {
+  /** Namespaced keys: `platform:handle` or `hash:<sha1>`. */
+  keys: string[];
+};
+
+export type Stats = {
+  blockedTotal: number;
+  blockedByModule: Record<string, number>;
+};
+
+export type AisListCache = {
+  updatedAt: number;
+  handles: string[];
+  count: number;
+  sourceUrl: string;
+  lastError?: string;
+};
+
+/** Image surfaces accepted by `ANALYZE_IMAGE` (SPEC §5). */
+export type Surface = 'youtube-thumb' | 'x' | 'reddit' | 'google' | 'facebook' | 'linkedin';
+
+/** Popup-facing offscreen engine state (SPEC §5). */
+export type OffscreenStatus = {
+  ready: boolean;
+  backend: 'webgpu' | 'wasm' | 'none';
+  loadedModels: string[];
+  downloadState: 'idle' | 'downloading' | 'ready' | 'error';
+  progress?: number;
+  error?: string;
+};
+
+export const SETTINGS_LIMITS = {
+  minThreshold: 0.5,
+  maxThreshold: 0.95,
+  defaultThreshold: 0.8,
+} as const;
