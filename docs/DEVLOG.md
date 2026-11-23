@@ -61,3 +61,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Runtime check in the owner's Chrome after an extension reload: `/shorts/D1IvmRjOTr8` (`@airevolutionx`) shows `SlopShield: Prawdopodobnie AI (100%)` / `trafienie na liście blokad`, `Skip` moves to `/shorts/UtS6efra_Sk` and the next overlay appears. No exceptions in the console. `npm test` 6/6, `tsc` and build clean.
 
 **Następny krok:** `M2-T3` — `google.ts` collapses the AI Overview block via `div[jsname="coFSxe"]`.
+
+## 2026-11-23 | M2-T2 (channel tabs) | commity: d34507a
+
+**Zrobiono:** `youtube.ts` now matches channel tabs: on `/@handle/videos` and `/@handle/shorts` the handle from `location.pathname` decides the verdict, and every `ytd-rich-item-renderer` / `ytd-grid-video-renderer` card is collapsed through the normal queue. Video id comes from `content-id-*`, the watch link, or the `/shorts/<id>` link. The mutation observer re-checks `closest()` for channel cards as well.
+
+**Decyzje i powód:** Channel grids carry no per-card channel link (verified live), so the page handle is the only offline signal. `/channel/UC...` URLs are not matched: the canonical link exposes only the `UC` id and no offline mapping to a handle exists. No network request was added.
+
+**Odstępstwa od dokumentacji:** None beyond the earlier Shorts overlay note.
+
+**Problemy / pytania otwarte:** Runtime check after extension reload on `@airevolutionx`: `/videos` loaded 30 cards, 17 bars/hidden near the viewport (viewport gating, grows with scroll); `/shorts` tab 7 cards, 7 bars, 7 hidden. PL labels correct. `npm test` 6/6, `tsc` and build clean.
+
+**Następny krok:** `M2-T3` — `google.ts` collapses the AI Overview block via `div[jsname="coFSxe"]`.

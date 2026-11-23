@@ -148,3 +148,13 @@ Method: live DOM and Polymer data read over the Chrome DevTools Protocol in the 
 - Blocking uses an overlay `.ai-blocker-shorts-overlay` with `Skip to Next`, which dispatches a synthetic `ArrowDown` keydown.
 - Card fast path: `extractChannelFromDataProperty()` reads `shortBylineText` / `longBylineText` / `ownerText` runs → `navigationEndpoint.browseEndpoint.canonicalBaseUrl` from Polymer `.data`.
 - SlopShield does not fetch `/shorts/<id>`: that request is outside the allowed outbound list in `AGENTS.md`. The overlay pattern and the `ArrowDown` skip were reused; the fetch and the `.data` fast path were not.
+
+### Channel tabs (`/@handle/videos`, `/@handle/shorts`) — 2026-11-23
+
+Method: live DOM read over the Chrome DevTools Protocol in the owner's logged-in Chrome `157.0.8103.79` (PL UI) on `https://www.youtube.com/@airevolutionx/videos` and `/shorts`.
+
+- `/videos`: 30 cards, each `ytd-rich-item-renderer` inside `ytd-rich-grid-renderer` with an inner `yt-lockup-view-model`; video id via `[class*="content-id-"]`. No `a[href^="/@"]` inside the cards.
+- `/shorts`: 7 cards, each `ytd-rich-item-renderer` with an inner `ytm-shorts-lockup-view-model`; only `a[href^="/shorts/"]` links, no `content-id-*` class and no `/@` link.
+- Channel header: `#channel-handle` is absent (`null`); `link[rel="canonical"]` is `https://www.youtube.com/channel/UC5l7RouTQ60oUjLjt1Nh-UQ`; the `@handle` appears only in body text.
+- Adapter behaviour: the handle is taken from the URL path. A fresh load blocked 17 of 30 `/videos` cards near the viewport (viewport gating), and all 7 `/shorts` tab cards.
+- `/channel/UC...` pages are not matched: no offline `UC id -> @handle` mapping is available in the page.
