@@ -157,3 +157,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** The first run missed `**Label:**` templates because the colon sits inside the bold span; the pattern now accepts both `**x:**` and `**x**:`, and the AI fixture gained real bullet lines. Final: `tsc` clean, `npm test` 31/31, build clean.
 
 **Następny krok:** `M3-T3` — `tests/fixtures/text-pl.json` / `text-en.json` (30+30 per language), expanded tests and the `test:holdout` harness.
+
+## 2026-11-23 | M3-T3 | commity: 939df75
+
+**Zrobiono:** Added `tests/fixtures/text-pl.json` and `text-en.json` (30 `human` + 30 `ai` per language, synthetic/author-curated, schema documented in `tests/fixtures/README.md`), `tests/fixtures.test.ts` with the Phase 3 thresholds (0 human flagged at 0.80, >=95% human below 0.45, >=60% AI flagged at 0.80, language detection on >=80% of samples), and `tests/holdout.test.ts` + `npm run test:holdout` printing only totals and flagged ids split by `tricky`. `npm test` skips the holdout suite through `npm_lifecycle_event`.
+
+**Decyzje i powód:** The holdout harness accepts an array or `{ samples }` with `text`/`content`/`body` fields and optional `id`/`tricky`, because the file format is owner-supplied and must not be inspected. English clichés gained `comprehensive approach` and `key takeaways`: EN samples sat at 0.77, just under 0.80, while the equivalent PL slop already crossed it. Calibration used only the synthetic fixtures.
+
+**Odstępstwa od dokumentacji:** None. `tests/fixtures/text-pl-holdout.json` exists now but was not opened or read; it is used only at `M3-T10`.
+
+**Problemy / pytania otwarte:** Final: `tsc` clean, `npm test` 41 passed + 1 skipped (holdout), build clean.
+
+**Następny krok:** `M3-T4` — offscreen lifecycle, message router, `image-fetcher.ts`, stats/whitelist writers.
