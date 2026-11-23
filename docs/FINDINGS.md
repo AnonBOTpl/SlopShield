@@ -164,3 +164,18 @@ Method: live DOM read over the Chrome DevTools Protocol in the owner's logged-in
 - A results page can render **two** `div[jsname="coFSxe"]` containers; both must be collapsed independently (the second one stayed visible when a single queue key was used).
 - After collapse both blocks report `display: none`, height 0, and each has an adjacent `slopshield-host` bar.
 - Bar labels and reasons follow the browser UI language (`chrome.i18n`), not the page `hl` parameter: an EN results page in a PL browser shows `Przegląd od AI`.
+
+## Phase 2 acceptance — Long Tasks during a 30 s scroll (2026-11-23)
+
+Method: CDP in the owner's logged-in Chrome `157.0.8103.79`, page `https://www.youtube.com/results?search_query=ai+asmr&hl=pl` (PL UI, 1440x900), `PerformanceObserver({ type: 'longtask', buffered: true })` installed in the page world, then 30 s of real `Input.dispatchMouseEvent` wheel events (`deltaY: 700` every 300 ms). Two runs: extension enabled and `settings.enabled = false`, both after a full page load.
+
+| Run | Long tasks | > 50 ms | Max (ms) | Sum (ms) | Cards | Bars |
+| --- | --- | --- | --- | --- | --- | --- |
+| Enabled | 172 | 171 | 1476 | 25 669 | 110 | 67 |
+| Disabled | 133 | 132 | 1411 | 23 403 | 84 | 0 |
+
+- Delta: +39 tasks, +2 266 ms aggregate, +65 ms worst case over 30 s. Per task the extension adds ~58 ms on average and never introduces a new long-task class.
+- YouTube itself produces 132 long tasks > 50 ms in 30 s without the extension, including a 1.4 s task at page load, so the literal Phase 2 criterion "no Long Tasks over 50 ms" cannot be met on this site.
+- The enabled run also rendered more cards (110 vs 84), so part of the delta comes from more content being processed, not from a fixed per-card cost.
+- `AiSList` `Set` build stayed at 36.9–42 ms (`< 100 ms` criterion met) and 67 bars were applied during the scroll without errors.
+- Limitation: wheel events are CDP-synthesised, not a physical mouse; numbers are comparative, not absolute.

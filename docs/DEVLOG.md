@@ -97,3 +97,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** `npx tsc --noEmit` clean, `npm test` 17/17 (6 shared + 11 new), `npm run build` clean. Phase 2 acceptance (Set build under 100 ms, 30 s scroll without Long Tasks over 50 ms) is still open and needs a browser session with the reloaded extension.
 
 **Następny krok:** Phase 2 acceptance run, then Phase 3 (`M3-T0`).
+
+## 2026-11-23 | Phase 2 acceptance | commity: brak (pomiar, bez zmian w kodzie)
+
+**Zrobiono:** Ran the Phase 2 acceptance measurement in the owner's Chrome over CDP: 30 s of wheel scrolling on a YouTube search page with the extension enabled and disabled, `longtask` PerformanceObserver installed in the page world. Numbers recorded in `docs/FINDINGS.md`.
+
+**Decyzje i powód:** Measured an A/B baseline instead of only the enabled run, because YouTube itself fires 132 long tasks > 50 ms per 30 s, so the literal criterion needed a reference point.
+
+**Odstępstwa od dokumentacji:** The literal "no Long Tasks over 50 ms during a 30 s scroll" is not achievable on YouTube; the recorded result is the delta against the disabled run (+39 tasks, +2.3 s aggregate, +65 ms max over 30 s).
+
+**Problemy / pytania otwarte:** `AiSList` `Set` build 36.9–42 ms meets the `< 100 ms` criterion. Whether the measured delta is acceptable for Phase 2 closure is an owner decision; no further optimisation was attempted.
+
+**Następny krok:** Owner decision on the acceptance delta, then Phase 3 (`M3-T0`).
