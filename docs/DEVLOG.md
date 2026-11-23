@@ -169,3 +169,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Final: `tsc` clean, `npm test` 41 passed + 1 skipped (holdout), build clean.
 
 **Następny krok:** `M3-T4` — offscreen lifecycle, message router, `image-fetcher.ts`, stats/whitelist writers.
+
+## 2026-11-23 | M3-T4 | commity: 18fb80d
+
+**Zrobiono:** Implemented the offscreen plumbing: `background.ts` creates the offscreen document lazily (`reasons: ['WORKERS']`), checks it via `chrome.runtime.getContexts`, closes it after 5 idle minutes through the `offscreen-idle` alarm, and retries a forward once after recreating it. The router handles `FORCE_REFRESH_AISLIST`, `ADD_WHITELIST`, `INCREMENT_STATS` and forwards the offscreen-bound messages; `OFFSCREEN_STATUS` answers `{ ready: false, backend: 'none' }` without creating a document. `offscreen.ts` routes messages, returns `backend: 'none'` status, and runs Layer 1 `ANALYZE_IMAGE`; `ANALYZE_TEXT` returns `onnx:models-missing`. `image-fetcher.ts` is the single fetch point (`credentials: 'omit'`, `data:` decoding, 50 entries / 32 MB / 5 min byte cache, 10 min negative cache). `storage.ts` gained `writeWhitelist` / `writeStats`.
+
+**Decyzje i powód:** Stats writes are debounced 2 s and serialized through a promise chain, whitelist writes are serialized the same way to avoid lost updates across tabs. A failed forward closes and recreates the document exactly once before retrying. No ONNX import exists yet.
+
+**Odstępstwa od dokumentacji:** None. `CLEAR_MODEL_CACHE` currently clears only the image byte caches and returns `{ ok: true }`.
+
+**Problemy / pytania otwarte:** Runtime check after reload: `OFFSCREEN_STATUS` before any request returned `ready: false`; `ANALYZE_IMAGE` with a synthetic PNG returned `{ ai, 0.99, metadata:png-text }`; status then `ready: true, backend: 'none'`; `ADD_WHITELIST` and debounced `INCREMENT_STATS` persisted and were restored afterwards. Killing the document from the service worker and re-sending `ANALYZE_IMAGE` recreated it and returned the same verdict. `tsc` clean, `npm test` 41 passed + 1 skipped, build clean.
+
+**Następny krok:** `M3-T5` — `shared.ts` + `x.ts` adapter.

@@ -216,3 +216,13 @@ Method: CDP in the owner's logged-in Chrome `157.0.8103.79` (PL UI, 1440x900), e
 - The first listitem is the composer ("Zacznij publikację | Wideo | Zdjęcie | Napisz artykuł"); real feed items follow ("Publikacja w kanale | Polecane dla Ciebie | ...").
 - Images: `media.licdn.com/dms/image/...` (avatars 96/100 px sampled), below the 120x120 scan floor.
 - Classes are obfuscated (`cfskdo cfskdn ...`); use `role`/`data-testid`.
+
+## M3-T4 — Offscreen plumbing runtime check (2026-11-23)
+
+Method: extension reloaded unpacked in the owner's Chrome `157.0.8103.79`, messages sent from `chrome-extension://<id>/popup.html` over CDP, offscreen document killed from the service-worker target.
+
+- `OFFSCREEN_STATUS` with no document returns `{ ready: false, backend: 'none', loadedModels: [], downloadState: 'idle' }` and does not create one.
+- `ANALYZE_IMAGE` with a synthetic PNG carrying `tEXt parameters` returns `{ label: 'ai', score: 0.99, layer: 1, reason: 'metadata:png-text' }`; the document is created on demand and reports `backend: 'none'` afterwards.
+- `ADD_WHITELIST` persisted `{ keys: ['test:m3t4'] }`; `INCREMENT_STATS` with `count: 2` produced `{ blockedTotal: 2, blockedByModule: { 'test-module': 2 } }` after the 2 s debounce.
+- `chrome.offscreen.closeDocument()` from the service worker followed by another `ANALYZE_IMAGE` recreated the document and returned the same verdict.
+- Probe keys and counters were restored to their previous (empty) state afterwards.
