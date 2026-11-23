@@ -11,9 +11,17 @@ import { STORAGE_KEYS, getSettings, getWhitelist } from '../../shared/storage';
 import type { Settings, Verdict } from '../../shared/types';
 import { applyVerdict, cleanUpWithin } from '../ui-wrapper';
 import { ViewportQueue } from '../viewport-queue';
-import { startAdapter } from './shared';
+import {
+  analyzeImage,
+  isScanableImage,
+  reportBlocked,
+  requestWhitelist as requestImageWhitelist,
+  sha1Hex,
+  startAdapter,
+} from './shared';
 
 const OVERVIEW_SELECTOR = 'div[jsname="coFSxe"]';
+const IMAGE_HOSTS = new Set(['encrypted-tbn0.gstatic.com', 'lh3.google.com']);
 const QUEUE_KEY = 'google:ai-overview';
 const WHITELIST_KEY = 'google:ai-overview';
 
@@ -68,9 +76,38 @@ function consider(target: HTMLElement): void {
   });
 }
 
+function considerImage(img: HTMLImageElement): void {
+  const activeQueue = queue;
+  const activeSettings = settings;
+  if (!activeQueue || !activeSettings || !activeSettings.enabled) return;
+
+  const url = img.currentSrc || img.src;
+  if (!url || !isScanableImage(img)) return;
+
+  try {
+    if (!IMAGE_HOSTS.has(new URL(url).hostname)) return;
+  } catch {
+    return;
+  }
+
+  const mode = activeSettings.mode;
+  const skipMetadata = !activeSettings.modules.metadata;
+
+  activeQueue.enqueue(`google:img:${url}`, img, async () => {
+    const verdict = await analyzeImage(url, 'google', skipMetadata);
+    if (verdict?.label !== 'ai') return;
+    const hash = await sha1Hex(url);
+    applyVerdict(img, verdict, { mode, onNotAi: () => requestImageWhitelist(`hash:${hash}`) });
+    reportBlocked('google');
+  });
+}
+
 function scan(root: ParentNode): void {
   if (root instanceof HTMLElement && root.matches(OVERVIEW_SELECTOR)) consider(root);
   for (const block of root.querySelectorAll<HTMLElement>(OVERVIEW_SELECTOR)) consider(block);
+
+  if (root instanceof HTMLImageElement) considerImage(root);
+  for (const img of root.querySelectorAll<HTMLImageElement>('img')) considerImage(img);
 }
 
 async function start(): Promise<void> {
