@@ -13,3 +13,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Automated unpacked-load verification was impossible: branded Chrome `157.0.8103.79` ignores `--load-extension`, and Chrome for Testing is not installed. `dist/wasm/` holds only `.gitkeep` until `M4-T1`. `npm install` blocked postinstall scripts for `onnxruntime-node@1.30.0` and `protobufjs`; neither is bundled. `SPEC.md` §5 left `OFFSCREEN_STATUS` handling ambiguous when no offscreen document exists; clarified in this session (background answers `{ ready: false, backend: 'none', loadedModels: [], downloadState: 'idle' }` without creating the document). Open question for the owner: none.
 
 **Następny krok:** Start Phase 2 with `M2-T0` verification of the `AiSList` source and live YouTube/Google DOM.
+
+## 2026-11-23 | M2-T0 (verification) | commity: c1db62b
+
+**Zrobiono:** Verified the AiSList source (branch `main`, blocklist 70,807 `@handle` entries, `!` comment lines, LF, no BOM) and the live DOM of YouTube (home, search, watch sidebar, shorts shelves) and Google AI Overview in PL and EN. Selectors, hosts and disclosure findings are recorded in `docs/FINDINGS.md`; sanitized dumps stay in the gitignored `tests/fixtures/dom-dumps/`.
+
+**Decyzje i powód:** Read the DOM over CDP in the owner's logged-in Chrome instead of `browser-use` (not installed); the owner logged in once and the profile keeps sessions. Probed text matches and walked ancestor chains instead of guessing class names. The probe script was temporary and deleted after use.
+
+**Odstępstwa od dokumentacji:** `SPEC.md` §8 names `browser-use`; CDP substitutes it. The Shorts feed page, the native "Altered or synthetic content" disclosure and `google.pl` were not observed; recorded as not verified rather than assumed.
+
+**Problemy / pytania otwarte:** YouTube watch-sidebar cards expose no `a[href^="/@"]` in the sample, so `M2-T2` needs a fallback. Google AI Overview was sampled on three queries only; availability varies. No owner action needed.
+
+**Następny krok:** Implement `M2-T1` (`aislist.ts` parser plus 24h sync in `background.ts`).
