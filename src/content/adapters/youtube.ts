@@ -11,7 +11,7 @@
 import type { AddWhitelistMessage } from '../../shared/messages';
 import { STORAGE_KEYS, getAisListCache, getSettings, getWhitelist } from '../../shared/storage';
 import type { Settings, Verdict } from '../../shared/types';
-import { applyVerdict, cleanUpWithin } from '../ui-wrapper';
+import { applyOverlay, applyVerdict, cleanUpWithin } from '../ui-wrapper';
 import { ViewportQueue } from '../viewport-queue';
 import { startAdapter } from './shared';
 
@@ -20,6 +20,8 @@ const HANDLE_SELECTOR = 'a[href^="/@"]';
 const TARGET_SELECTOR = 'ytd-rich-item-renderer, ytd-video-renderer, yt-lockup-view-model';
 const CONTENT_ID_PREFIX = 'content-id-';
 const WHITELIST_PREFIX = 'youtube:';
+const SHORTS_REEL_SELECTOR = 'ytd-reel-video-renderer';
+const SHORTS_ID_PATTERN = /\/shorts\/([^/?#]+)/;
 
 const AISLIST_VERDICT = {
   label: 'ai',
@@ -101,9 +103,58 @@ function consider(card: HTMLElement): void {
   });
 }
 
+function dispatchNextShort(): void {
+  const event = new KeyboardEvent('keydown', {
+    key: 'ArrowDown',
+    code: 'ArrowDown',
+    keyCode: 40,
+    which: 40,
+    bubbles: true,
+    cancelable: true,
+  });
+  document.dispatchEvent(event);
+}
+
+/**
+ * Shorts feed reels expose their channel as a `/@handle/shorts` link, so no
+ * page-world data or extra request is needed (verified live; see DEVLOG).
+ * A reel cannot be hidden without breaking the swipe feed, so the verdict is
+ * drawn as an overlay with a "Skip" button.
+ */
+function considerShort(reel: HTMLElement): void {
+  const activeQueue = queue;
+  const activeSettings = settings;
+  if (!activeQueue || !activeSettings) return;
+  if (!location.pathname.startsWith('/shorts/')) return;
+
+  const shortsId = SHORTS_ID_PATTERN.exec(
+    reel.querySelector<HTMLAnchorElement>('a[href*="/shorts/"]')?.getAttribute('href') ?? '',
+  )?.[1];
+  const handle = handleFromHref(
+    reel.querySelector<HTMLAnchorElement>(HANDLE_SELECTOR)?.getAttribute('href') ?? null,
+  );
+  if (!shortsId || !handle || !handles.has(handle)) return;
+
+  const key = `${WHITELIST_PREFIX}short:${shortsId}`;
+  if (whitelist.has(`${WHITELIST_PREFIX}${handle}`)) {
+    activeQueue.markHandled(key);
+    return;
+  }
+
+  activeQueue.enqueue(key, reel, () => {
+    applyOverlay(reel, AISLIST_VERDICT, {
+      onNotAi: () => requestWhitelist(handle),
+      onSkip: dispatchNextShort,
+    });
+  });
+}
+
 function scan(root: ParentNode): void {
   if (root instanceof HTMLElement && root.matches(CARD_SELECTOR)) consider(root);
   for (const card of root.querySelectorAll<HTMLElement>(CARD_SELECTOR)) consider(card);
+
+  if (root instanceof HTMLElement && root.matches(SHORTS_REEL_SELECTOR)) considerShort(root);
+  for (const reel of root.querySelectorAll<HTMLElement>(SHORTS_REEL_SELECTOR)) considerShort(reel);
 }
 
 function buildHandleSet(next: Iterable<string>): Set<string> {
@@ -131,7 +182,15 @@ async function start(): Promise<void> {
     queue = new ViewportQueue({
       mutationRoot: document.body,
       onAddedNodes: (added) => {
-        for (const node of added) scan(node);
+        // Re-check ancestors too: YouTube hydrates cards and reels in several
+        // passes, so the handle link often arrives after the container.
+        for (const node of added) {
+          scan(node);
+          const reel = node.closest<HTMLElement>(SHORTS_REEL_SELECTOR);
+          if (reel) considerShort(reel);
+          const card = node.closest<HTMLElement>(CARD_SELECTOR);
+          if (card) consider(card);
+        }
       },
     });
     scan(document);
@@ -167,6 +226,10 @@ async function applySettings(): Promise<void> {
   }
   if (!queue) await start();
 }
+
+document.addEventListener('yt-navigate-finish', () => {
+  if (queue) scan(document);
+});
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;

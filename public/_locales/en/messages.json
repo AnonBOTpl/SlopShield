@@ -26,6 +26,9 @@
   "barNotAi": {
     "message": "Not AI"
   },
+  "barSkip": {
+    "message": "Skip"
+  },
   "reasonAiSList": {
     "message": "blocklist match"
   },

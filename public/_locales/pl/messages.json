@@ -26,6 +26,9 @@
   "barNotAi": {
     "message": "To nie AI"
   },
+  "barSkip": {
+    "message": "Następny"
+  },
   "reasonAiSList": {
     "message": "trafienie na liście blokad"
   },

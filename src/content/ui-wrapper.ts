@@ -13,6 +13,7 @@ const FALLBACK_TEXT: Record<string, string> = {
   barLabel: 'SlopShield: Likely AI',
   barShow: 'Show',
   barNotAi: 'Not AI',
+  barSkip: 'Skip',
   reasonAiSList: 'blocklist match',
   reasonMetadata: 'image metadata',
   reasonHeuristic: 'text heuristics',
@@ -37,14 +38,22 @@ export type ApplyVerdictOptions = {
   onNotAi?: () => void;
 };
 
+export type OverlayOptions = {
+  onNotAi?: () => void;
+  onSkip?: () => void;
+};
+
 export type ElementState = {
   target: HTMLElement;
   verdict: Verdict;
   host: HTMLElement | null;
   previousDisplay: string;
+  previousPosition: string;
+  kind: 'bar' | 'overlay';
   collapsed: boolean;
   mode: SettingsMode;
   onNotAi?: () => void;
+  onSkip?: () => void;
 };
 
 const states = new WeakMap<HTMLElement, ElementState>();
@@ -84,6 +93,8 @@ export function applyVerdict(
     verdict,
     host: null,
     previousDisplay: target.style.display,
+    previousPosition: target.style.position,
+    kind: 'bar',
     collapsed: true,
     mode: options.mode,
     onNotAi: options.onNotAi,
@@ -107,7 +118,8 @@ export function cleanUp(target: HTMLElement): void {
   const state = states.get(target);
   if (!state) return;
 
-  state.target.style.display = state.previousDisplay;
+  if (state.kind === 'bar') state.target.style.display = state.previousDisplay;
+  if (state.kind === 'overlay') state.target.style.position = state.previousPosition;
   state.host?.remove();
   if (state.host) hostStates.delete(state.host);
   states.delete(target);
@@ -127,6 +139,45 @@ export function cleanUpWithin(root: ParentNode): void {
     const state = hostStates.get(host);
     if (state) cleanUp(state.target);
   }
+}
+
+/**
+ * Full-screen Shorts feed overlay (SPEC §3, deviation logged in DEVLOG).
+ *
+ * A reel cannot be hidden without breaking the swipe feed, so the verdict is
+ * painted over the reel and the user can skip to the next Short instead.
+ */
+export function applyOverlay(
+  target: HTMLElement,
+  verdict: Verdict,
+  options: OverlayOptions,
+): ElementState | null {
+  if (verdict.label === 'unknown') return null;
+
+  const existing = states.get(target);
+  if (existing) return existing;
+
+  const state: ElementState = {
+    target,
+    verdict,
+    host: null,
+    previousDisplay: target.style.display,
+    previousPosition: target.style.position,
+    kind: 'overlay',
+    collapsed: false,
+    mode: 'collapse',
+    onNotAi: options.onNotAi,
+    onSkip: options.onSkip,
+  };
+
+  if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
+
+  const host = createOverlay(state);
+  state.host = host;
+  target.appendChild(host);
+  hostStates.set(host, state);
+  states.set(target, state);
+  return state;
 }
 
 function reveal(state: ElementState): void {
@@ -191,6 +242,86 @@ function createBar(state: ElementState): HTMLElement {
   if (showButton) {
     showButton.textContent = t('barShow');
     showButton.addEventListener('click', () => reveal(state));
+  }
+
+  if (notAiButton) {
+    notAiButton.textContent = t('barNotAi');
+    notAiButton.addEventListener('click', () => {
+      state.onNotAi?.();
+      cleanUp(state.target);
+    });
+  }
+
+  return host;
+}
+
+function createOverlay(state: ElementState): HTMLElement {
+  const host = document.createElement(HOST_TAG);
+  const root = host.attachShadow({ mode: 'open' });
+
+  root.innerHTML = `
+    <style>
+      :host {
+        all: initial;
+        position: absolute;
+        inset: 0;
+        z-index: 2147483000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      .overlay {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 20px 24px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.92);
+        color: #f8fafc;
+        text-align: center;
+        max-width: 80%;
+      }
+      .overlay__label { font-weight: 700; font-size: 16px; }
+      .overlay__reason { color: #cbd5e1; font-size: 13px; }
+      .overlay__buttons { display: flex; gap: 8px; margin-top: 4px; }
+      .overlay__button {
+        padding: 6px 14px;
+        border: 1px solid #64748b;
+        border-radius: 8px;
+        background: #1e293b;
+        color: #f8fafc;
+        font: inherit;
+        cursor: pointer;
+      }
+      .overlay__button--skip { background: #2563eb; border-color: #2563eb; }
+    </style>
+    <div class="overlay">
+      <span class="overlay__label"></span>
+      <span class="overlay__reason"></span>
+      <div class="overlay__buttons">
+        <button type="button" class="overlay__button overlay__button--skip" data-action="skip"></button>
+        <button type="button" class="overlay__button" data-action="not-ai"></button>
+      </div>
+    </div>
+  `;
+
+  const percent = Math.round(Math.min(1, Math.max(0, state.verdict.score)) * 100);
+  const label = root.querySelector<HTMLSpanElement>('.overlay__label');
+  const reason = root.querySelector<HTMLSpanElement>('.overlay__reason');
+  const skipButton = root.querySelector<HTMLButtonElement>('[data-action="skip"]');
+  const notAiButton = root.querySelector<HTMLButtonElement>('[data-action="not-ai"]');
+
+  if (label) label.textContent = `${t('barLabel')} (${percent}%)`;
+  if (reason) reason.textContent = reasonText(state.verdict.reason);
+
+  if (skipButton) {
+    skipButton.textContent = t('barSkip');
+    skipButton.addEventListener('click', () => {
+      state.onSkip?.();
+      cleanUp(state.target);
+    });
   }
 
   if (notAiButton) {
