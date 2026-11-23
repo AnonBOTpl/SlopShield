@@ -25,3 +25,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** YouTube watch-sidebar cards expose no `a[href^="/@"]` in the sample, so `M2-T2` needs a fallback. Google AI Overview was sampled on three queries only; availability varies. No owner action needed.
 
 **Następny krok:** Implement `M2-T1` (`aislist.ts` parser plus 24h sync in `background.ts`).
+
+## 2026-11-23 | M2-T1 | commity: af5b0bd
+
+**Zrobiono:** Added `src/modules/aislist.ts` (M2-T0 source URL, `!`-comment-aware parser, cache builder, backoff table 15m/1h/6h/24h) and the background sync: 24h `aislist-sync` alarm, one-shot `aislist-retry` alarm on failure, `FORCE_REFRESH_AISLIST` handler, and an initial/stale sync guarded by a pending retry. `writeAisListCache` added as the background-only writer.
+
+**Decyzje i powód:** The retry attempt counter lives in memory; the pending retry alarm is the persisted guard, so a worker restart restarts backoff at 15 min instead of adding a storage key outside SPEC §6. Failed fetches keep existing handles and only set `lastError`. An empty parse result (`empty-list`) is treated as a failure so a truncated or HTML error page never wipes the cache.
+
+**Odstępstwa od dokumentacji:** None in behaviour. Parser unit tests stay in `M2-T4` as planned; the parser was checked against the live list (70 807 handles, all `@`, lowercased, unique) and a synthetic sample.
+
+**Problemy / pytania otwarte:** The unpacked extension in `.chrome-profile/` still runs the Phase 1 build; reload it in `chrome://extensions` before browser-level checks. Backoff resets when the service worker restarts (documented limitation).
+
+**Następny krok:** `M2-T2` — `youtube.ts` adapter with the `Set<string>` built from `aislistCache`.
