@@ -193,3 +193,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Runtime smoke check after reload on `x.com/home`: 4 posts, 4 photos, 0 bars (the sampled feed is human), no `SlopShield`/`content/x.js` console errors. `tsc` clean, `npm test` 41 passed + 1 skipped, build clean. No AI-slop post was available to confirm a positive bar live.
 
 **Następny krok:** `M3-T6` — `reddit.ts`.
+
+## 2026-11-23 | M3-T6 | commity: 7da5d2f
+
+**Zrobiono:** `reddit.ts` matches `shreddit-post`, keys posts by `id="t3_..."` (falling back to the permalink), reads `[slot="title"]` and `[slot="text-body"]`, and uses `post-language` as a `pl`/`en` hint. Images are restricted to `preview.redd.it`, `i.redd.it` and `external-preview.redd.it` plus the 120x120 floor; community icons (`styles.redditmedia.com`), emoji (`emoji.redditmedia.com`) and `b.thumbs.redditmedia.com` are excluded by host. Whitelist keys are `reddit:u/<author>`, stats use module `reddit`, and recycled nodes clear their bar when the `t3` id changes.
+
+**Decyzje i powód:** The M3-T6 probe confirmed `id`, `post-title`, `post-language`, `author` and `permalink` on `shreddit-post`, so no obfuscated classes are used. Metadata scanning stays enabled for Reddit direct images per SPEC §3.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Runtime smoke check after reload: posts rendered, no `SlopShield`/`content/reddit.js` console errors; the sampled feed was human, so 0 bars is the expected result. `tsc` clean, `npm test` 41 passed + 1 skipped, build clean.
+
+**Następny krok:** `M3-T7` — extend `google.ts` with `ANALYZE_IMAGE` for result images.
