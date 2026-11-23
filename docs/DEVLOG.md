@@ -49,3 +49,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Runtime check in the owner's Chrome after an extension reload: cache synced (`count` 70 807, no `lastError`), `AiSList set built (70807) in 39.00 ms` (acceptance `< 100 ms`), PL bars show `SlopShield: Prawdopodobnie AI (100%)`, and bars grow 2 → 12 while scrolling an `ai asmr` search (viewport gating works). Long-task measurement on a 30 s home scroll is still pending; it needs the Phase 2 acceptance run.
 
 **Następny krok:** `M2-T3` — `google.ts` collapses the AI Overview block via `div[jsname="coFSxe"]`.
+
+## 2026-11-23 | M2-T2 (Shorts) | commity: c5f734c
+
+**Zrobiono:** Added Shorts support to `youtube.ts`: `ytd-reel-video-renderer` is matched through its `/@handle/shorts` DOM link and painted with a Shadow DOM overlay (`applyOverlay` in `ui-wrapper.ts`) carrying a localized `Skip` button that dispatches `ArrowDown`, plus `Not AI`. Added `barSkip` to both locales and re-check ancestors in the mutation observer because YouTube hydrates cards and reels in several passes.
+
+**Decyzje i powód:** Owner chose the no-network variant: read the channel from the DOM first. `M2-T0` plus this session's probe show the reel exposes `a[href="/@handle/shorts"]`, and the isolated world cannot read the page's Polymer `.data` (`typeof reel.data === 'undefined'`), so no MAIN-world script is needed. AiBlock (AiSList's extension) instead fetches each `/shorts/<id>` HTML and parses `ownerChannelName` / `webCommandMetadata.url`; that request is outside SlopShield's allowed outbound list, so it was not copied. Shorts shelf cards on Home expose only `entityId`, `accessibilityText` and `onTap` (no channel), so they stay unblocked until opened.
+
+**Odstępstwa od dokumentacji:** In the Shorts feed the verdict is an overlay, not the collapse bar: hiding a reel breaks the swipe feed. `settings.mode = 'hide'` therefore still uses the overlay for reels. Documented in `FINDINGS.md`.
+
+**Problemy / pytania otwarte:** Runtime check in the owner's Chrome after an extension reload: `/shorts/D1IvmRjOTr8` (`@airevolutionx`) shows `SlopShield: Prawdopodobnie AI (100%)` / `trafienie na liście blokad`, `Skip` moves to `/shorts/UtS6efra_Sk` and the next overlay appears. No exceptions in the console. `npm test` 6/6, `tsc` and build clean.
+
+**Następny krok:** `M2-T3` — `google.ts` collapses the AI Overview block via `div[jsname="coFSxe"]`.

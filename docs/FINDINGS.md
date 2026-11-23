@@ -121,3 +121,30 @@ Method: GitHub REST API plus a raw fetch of the blocklist; live DOM read over th
 - Shorts **feed** page (`/shorts/<id>`) structure; only home shorts shelves were inspected.
 - Any surface showing the native "Altered or synthetic content" disclosure.
 - Google AI Overview on the `google.pl` domain; only `google.com` with `hl=pl` was tested.
+
+## M2-T2 addendum — Shorts feed and AiBlock comparison (2026-11-23)
+
+Method: live DOM and Polymer data read over the Chrome DevTools Protocol in the owner's logged-in Chrome `157.0.8103.79` (PL UI), plus static inspection of the published AiBlock 1.1.6 XPI downloaded from `addons.mozilla.org` (`ai-channel-blocker-for-youtube`). The AiBlock repository `Override92/AiBlock` is empty ("Coming soon"), so the shipped bundle was the only source.
+
+### Shorts player page (`/shorts/<id>`)
+
+- Reel element: `ytd-reel-video-renderer` (also carries `id="reel-video-renderer"`, `class="style-scope ytd-shorts"`), computed `display: flex`.
+- Channel link inside the reel: `a[href="/@handle/shorts"]` (sampled `/@kagesori/shorts`, `/@airevolutionx/shorts`). Handle is the first path segment; no page-world data needed.
+- Video link: `a[href="https://www.youtube.com/shorts/<id>"]` (absolute in the DOM).
+- No `ytd-channel-name a` or `#channel-name a` on this surface; no `ytd-reel-player-header-renderer` element.
+- Isolated world (content-script world): `reel.data` and `reel.__data` are `undefined`, while the DOM handle link is visible. A MAIN-world script would be needed to read Polymer data.
+- Main world: `ytd-reel-video-renderer.data.reelPlayerOverlayRenderer.reelPlayerHeaderSupportedRenderers.reelPlayerHeaderRenderer` holds `accessibility.accessibilityData.label` (e.g. `… @kagesori 8 days ago`) and the page JSON contains `"canonicalBaseUrl":"/@kagesori/shorts"`. Not used by the adapter.
+- Hydration: the reel container appears before its channel link; a scan at container insertion finds neither id nor handle. The mutation observer must re-check `closest('ytd-reel-video-renderer')` for added descendants.
+
+### Shorts shelf on Home
+
+- Card: `ytm-shorts-lockup-view-model` inside `ytd-rich-item-renderer` under `ytd-rich-shelf-renderer[is-shorts]`.
+- Card data keys: `entityId`, `accessibilityText`, `onTap`, `inlinePlayerData`, `menuOnTap`, `indexInCollection`, `menuOnTapA11yLabel`, `overlayMetadata`, `thumbnailViewModel`, `stackedFrameData`, `titleTruncationStyle`, `loggingDirectives`.
+- No channel, byline or owner field, and no `/@` link in the card; only `/shorts/<id>` links. Shelf cards cannot be matched offline.
+
+### AiBlock 1.1.6 behaviour (for reference, not copied)
+
+- `processYtmShorts()` selects `ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2`, then calls `fetch(link.href)` for each `/shorts/<id>` and regexes `"ownerChannelName":"…"` and `"webCommandMetadata".*?"url":"(/@…)"` from the HTML; results are cached per URL in `shortsChannelCache`.
+- Blocking uses an overlay `.ai-blocker-shorts-overlay` with `Skip to Next`, which dispatches a synthetic `ArrowDown` keydown.
+- Card fast path: `extractChannelFromDataProperty()` reads `shortBylineText` / `longBylineText` / `ownerText` runs → `navigationEndpoint.browseEndpoint.canonicalBaseUrl` from Polymer `.data`.
+- SlopShield does not fetch `/shorts/<id>`: that request is outside the allowed outbound list in `AGENTS.md`. The overlay pattern and the `ArrowDown` skip were reused; the fetch and the `.data` fast path were not.
