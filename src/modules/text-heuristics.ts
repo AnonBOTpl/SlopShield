@@ -53,6 +53,8 @@ const EN_CLICHES = [
   'a testament to',
   'navigating the',
   'landscape of',
+  'comprehensive approach',
+  'key takeaways',
   'unlock the',
   'game-changer',
   'seamless',
