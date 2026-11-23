@@ -83,6 +83,7 @@ SlopShield/
 ├── docs/
 │   ├── SPEC.md
 │   ├── PLAN.md
+│   ├── DEVLOG.md                      # Chronological dev log, append-only
 │   └── FINDINGS.md                    # Verification outputs from M2-T0, M3-T0, M3-T8, M4-T0
 └── .agents/
     └── skills/
@@ -108,6 +109,10 @@ SlopShield/
   - `npx tsc --noEmit`
   - `npm test` (Vitest)
   - `node scripts/build.mjs` (or `npm run build`)
+- A task is not finished until you append an entry to `docs/DEVLOG.md`; the entry is part of that task's commit.
+- At the end of every phase, append a phase-summary entry to `docs/DEVLOG.md` (same content as the final report).
+- `docs/FINDINGS.md` holds verified facts only (live-site selectors, URLs, model configurations, dependency versions, measurements), each with its date and verification method. It is not a work log.
+- Record history, deviations, and documentation contradictions in the DEVLOG and the report, not by editing `AGENTS.md`, `SPEC.md`, or `PLAN.md`, unless the owner explicitly asks for it.
 - Do NOT introduce React/Vue; keep popup, options, and injected Shadow DOM UI lightweight and dependency-free.
 <!-- caveman-begin -->
 Respond terse like smart caveman. All technical substance stay. Only fluff die.

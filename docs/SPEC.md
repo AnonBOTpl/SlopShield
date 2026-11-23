@@ -20,12 +20,12 @@
     - `https://media.licdn.com/*` (LinkedIn)
     - `https://encrypted-tbn0.gstatic.com/*` (Google Search thumbnails; additional hosts verified in `M2-T0` / `M3-T0`)
 - **`content_scripts`:** Separate self-contained IIFE entries per platform:
-  - `youtube.js` → `["https://www.youtube.com/*"]`
-  - `google.js` → `["https://www.google.com/search*", "https://www.google.pl/search*"]` *(ccTLD scope verified in `M2-T0`)*
-  - `x.js` → `["https://x.com/*", "https://twitter.com/*"]`
-  - `reddit.js` → `["https://www.reddit.com/*"]`
-  - `facebook.js` → `["https://www.facebook.com/*"]`
-  - `linkedin.js` → `["https://www.linkedin.com/*"]`
+  - `content/youtube.js` → `["https://www.youtube.com/*"]`
+  - `content/google.js` → `["https://www.google.com/search*", "https://www.google.pl/search*"]` *(ccTLD scope verified in `M2-T0`)*
+  - `content/x.js` → `["https://x.com/*", "https://twitter.com/*"]`
+  - `content/reddit.js` → `["https://www.reddit.com/*"]`
+  - `content/facebook.js` → `["https://www.facebook.com/*"]`
+  - `content/linkedin.js` → `["https://www.linkedin.com/*"]`
 - **`background`:** `{ "service_worker": "background.js", "type": "module" }`
 - **`action`:** `{ "default_popup": "popup.html" }`
 - **`options_ui`:** `{ "page": "options.html", "open_in_tab": true }`
@@ -137,6 +137,7 @@ Typed discriminated unions. **Every message carries `target: 'background' | 'off
 Routing rules:
 - Content scripts, popup, and options send with `target: 'background'`.
 - `background.ts` handles its own messages and forwards offscreen-bound ones (`ANALYZE_IMAGE`, `ANALYZE_TEXT`, `DOWNLOAD_MODELS`, `CLEAR_MODEL_CACHE`, `OFFSCREEN_STATUS`) to the offscreen document with `target: 'offscreen'`, creating it lazily.
+  - `OFFSCREEN_STATUS` exception: if the offscreen document does not exist yet, `background.ts` answers directly with `{ ready: false, backend: 'none', loadedModels: [], downloadState: 'idle' }` and does NOT create the offscreen document just to answer the popup. If the offscreen document exists, the query is forwarded to it.
 - Each `chrome.runtime.onMessage` listener ignores messages whose `target` is not its own (all extension pages receive broadcasts). Async handlers return `true`.
 - A unit test covers the router: a message with a foreign `target` is ignored.
 
