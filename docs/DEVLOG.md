@@ -85,3 +85,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Runtime check after extension reload: PL query `co to jest fotosynteza` and EN `what is photosynthesis` each rendered 2 blocks, both `display: none`, height 0, 2 bars with `Przegląd od AI`. Labels stay in the browser UI language (PL), not the page language, per `chrome.i18n`. `tsc`, `npm test` 6/6 and build clean. Availability of AI Overview still varies per query and account.
 
 **Następny krok:** `M2-T4` — Vitest coverage for `parseAisList`, then Phase 2 acceptance.
+
+## 2026-11-23 | M2-T4 | commity: c273f8d
+
+**Zrobiono:** Added `tests/aislist.test.ts` with 11 cases: `!` comments and blank lines, whitespace trimming, lowercasing, duplicate removal with first-seen order, CRLF, lines without a leading `@`, empty/comment-only input, `createAisListCache` count/source/timestamp, and the 15m / 1h / 6h / 24h backoff including caps, negatives and fractional attempts.
+
+**Decyzje i powód:** Tests exercise the exported module directly, matching the existing `tests/shared.test.ts` style; no new fixtures were needed, so the sealed holdout is untouched.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** `npx tsc --noEmit` clean, `npm test` 17/17 (6 shared + 11 new), `npm run build` clean. Phase 2 acceptance (Set build under 100 ms, 30 s scroll without Long Tasks over 50 ms) is still open and needs a browser session with the reloaded extension.
+
+**Następny krok:** Phase 2 acceptance run, then Phase 3 (`M3-T0`).
