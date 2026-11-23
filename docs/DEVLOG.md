@@ -73,3 +73,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Runtime check after extension reload on `@airevolutionx`: `/videos` loaded 30 cards, 17 bars/hidden near the viewport (viewport gating, grows with scroll); `/shorts` tab 7 cards, 7 bars, 7 hidden. PL labels correct. `npm test` 6/6, `tsc` and build clean.
 
 **Następny krok:** `M2-T3` — `google.ts` collapses the AI Overview block via `div[jsname="coFSxe"]`.
+
+## 2026-11-23 | M2-T3 | commity: 394f913
+
+**Zrobiono:** Implemented `src/content/adapters/google.ts`: collapses every `div[jsname="coFSxe"]` block through the viewport queue, one key per block, with the standard Shadow DOM bar. Added a `platform:ai-overview` reason mapped to `reasonAiOverview` (PL `Przegląd od AI`, EN `AI Overview`). Settings and whitelist changes are observed; `Not AI` writes `google:ai-overview`.
+
+**Decyzje i powód:** Structural `jsname` selector only, as verified in `M2-T0`; no PL/EN heading matching is needed, so the heading text is not a selector. Each block gets its own queue key because Google renders two `coFSxe` containers on a results page; a single key left the second one visible.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Runtime check after extension reload: PL query `co to jest fotosynteza` and EN `what is photosynthesis` each rendered 2 blocks, both `display: none`, height 0, 2 bars with `Przegląd od AI`. Labels stay in the browser UI language (PL), not the page language, per `chrome.i18n`. `tsc`, `npm test` 6/6 and build clean. Availability of AI Overview still varies per query and account.
+
+**Następny krok:** `M2-T4` — Vitest coverage for `parseAisList`, then Phase 2 acceptance.

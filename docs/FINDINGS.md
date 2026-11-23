@@ -158,3 +158,9 @@ Method: live DOM read over the Chrome DevTools Protocol in the owner's logged-in
 - Channel header: `#channel-handle` is absent (`null`); `link[rel="canonical"]` is `https://www.youtube.com/channel/UC5l7RouTQ60oUjLjt1Nh-UQ`; the `@handle` appears only in body text.
 - Adapter behaviour: the handle is taken from the URL path. A fresh load blocked 17 of 30 `/videos` cards near the viewport (viewport gating), and all 7 `/shorts` tab cards.
 - `/channel/UC...` pages are not matched: no offline `UC id -> @handle` mapping is available in the page.
+
+### Google AI Overview adapter behaviour (2026-11-23)
+
+- A results page can render **two** `div[jsname="coFSxe"]` containers; both must be collapsed independently (the second one stayed visible when a single queue key was used).
+- After collapse both blocks report `display: none`, height 0, and each has an adjacent `slopshield-host` bar.
+- Bar labels and reasons follow the browser UI language (`chrome.i18n`), not the page `hl` parameter: an EN results page in a PL browser shows `Przegląd od AI`.
