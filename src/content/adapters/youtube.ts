@@ -22,6 +22,10 @@ const CONTENT_ID_PREFIX = 'content-id-';
 const WHITELIST_PREFIX = 'youtube:';
 const SHORTS_REEL_SELECTOR = 'ytd-reel-video-renderer';
 const SHORTS_ID_PATTERN = /\/shorts\/([^/?#]+)/;
+const CHANNEL_CARD_SELECTOR = 'ytd-rich-item-renderer, ytd-grid-video-renderer';
+const CHANNEL_TARGET_SELECTOR =
+  'ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, yt-lockup-view-model';
+const CHANNEL_HANDLE_PATTERN = /^\/(@[^/?#]+)/;
 
 const AISLIST_VERDICT = {
   label: 'ai',
@@ -61,7 +65,12 @@ function videoIdOf(card: HTMLElement): string | null {
     const id = new URL(link.href, location.href).searchParams.get('v');
     if (id) return id;
   }
-  return null;
+
+  const shortsLink = card.querySelector<HTMLAnchorElement>('a[href*="/shorts/"]');
+  const shortsId = shortsLink
+    ? SHORTS_ID_PATTERN.exec(shortsLink.getAttribute('href') ?? '')?.[1]
+    : undefined;
+  return shortsId ?? null;
 }
 
 function targetOf(card: HTMLElement): HTMLElement {
@@ -149,12 +158,52 @@ function considerShort(reel: HTMLElement): void {
   });
 }
 
+/**
+ * Channel tabs (`/@handle/videos`, `/@handle/shorts`) show no per-card channel
+ * link, so the page handle from the URL decides the match instead.
+ */
+function channelHandleFromPath(): string | null {
+  const match = CHANNEL_HANDLE_PATTERN.exec(location.pathname);
+  return match?.[1] ? handleFromHref(`/${match[1]}`) : null;
+}
+
+function considerChannelCard(card: HTMLElement): void {
+  const activeQueue = queue;
+  const activeSettings = settings;
+  if (!activeQueue || !activeSettings) return;
+
+  const handle = channelHandleFromPath();
+  if (!handle || !handles.has(handle)) return;
+
+  const videoId = videoIdOf(card);
+  if (!videoId) return;
+
+  const key = `${WHITELIST_PREFIX}${videoId}`;
+  if (whitelist.has(`${WHITELIST_PREFIX}${handle}`)) {
+    activeQueue.markHandled(key);
+    return;
+  }
+
+  const target = card.closest<HTMLElement>(CHANNEL_TARGET_SELECTOR) ?? card;
+  const mode = activeSettings.mode;
+  activeQueue.enqueue(key, target, () => {
+    applyVerdict(target, AISLIST_VERDICT, { mode, onNotAi: () => requestWhitelist(handle) });
+  });
+}
+
 function scan(root: ParentNode): void {
   if (root instanceof HTMLElement && root.matches(CARD_SELECTOR)) consider(root);
   for (const card of root.querySelectorAll<HTMLElement>(CARD_SELECTOR)) consider(card);
 
   if (root instanceof HTMLElement && root.matches(SHORTS_REEL_SELECTOR)) considerShort(root);
   for (const reel of root.querySelectorAll<HTMLElement>(SHORTS_REEL_SELECTOR)) considerShort(reel);
+
+  if (channelHandleFromPath()) {
+    if (root instanceof HTMLElement && root.matches(CHANNEL_CARD_SELECTOR)) considerChannelCard(root);
+    for (const card of root.querySelectorAll<HTMLElement>(CHANNEL_CARD_SELECTOR)) {
+      considerChannelCard(card);
+    }
+  }
 }
 
 function buildHandleSet(next: Iterable<string>): Set<string> {
@@ -190,6 +239,8 @@ async function start(): Promise<void> {
           if (reel) considerShort(reel);
           const card = node.closest<HTMLElement>(CARD_SELECTOR);
           if (card) consider(card);
+          const channelCard = node.closest<HTMLElement>(CHANNEL_CARD_SELECTOR);
+          if (channelCard) considerChannelCard(channelCard);
         }
       },
     });
