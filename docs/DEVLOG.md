@@ -145,3 +145,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** First run failed the JPEG XMP case because the segment header was truncated to 12 chars; fixed to 40. Final: `tsc` clean, `npm test` 25/25, build clean. No real-world hit rate measured yet — that is `M3-T8`.
 
 **Następny krok:** `M3-T2` — `language-detect.ts` and `text-heuristics.ts`.
+
+## 2026-11-23 | M3-T2 | commity: e160f2f
+
+**Zrobiono:** Added `src/modules/language-detect.ts` (PL/EN stopwords + Polish diacritics, `unknown` for short or mixed input) and `src/modules/text-heuristics.ts` with weighted signals: LLM clichés (0.10 each, cap 0.40), `**Label:**` templates (0.20), emoji/bullet spam (0.15 / 0.22), numbered lists (0.12), uniform sentence length (0.15), transition stacking (0.12), markdown headings (0.08), em-dash density (0.05) and colon density (0.06). Score is clamped to 0.95.
+
+**Decyzje i powód:** Every signal is weak on purpose so one cliché (`Podsumowując`), one `Warto zauważyć` or a bare em-dash stays below the 0.45 floor, as SPEC §3 requires. Em-dash and colon signals need volume plus text length before they count.
+
+**Odstępstwa od dokumentacji:** `tests/text-heuristics.test.ts` (6 cases) added here as verification; full fixture corpora remain `M3-T3`.
+
+**Problemy / pytania otwarte:** The first run missed `**Label:**` templates because the colon sits inside the bold span; the pattern now accepts both `**x:**` and `**x**:`, and the AI fixture gained real bullet lines. Final: `tsc` clean, `npm test` 31/31, build clean.
+
+**Następny krok:** `M3-T3` — `tests/fixtures/text-pl.json` / `text-en.json` (30+30 per language), expanded tests and the `test:holdout` harness.
