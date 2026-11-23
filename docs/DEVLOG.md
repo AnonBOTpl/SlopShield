@@ -205,3 +205,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Runtime smoke check after reload: posts rendered, no `SlopShield`/`content/reddit.js` console errors; the sampled feed was human, so 0 bars is the expected result. `tsc` clean, `npm test` 41 passed + 1 skipped, build clean.
 
 **Następny krok:** `M3-T7` — extend `google.ts` with `ANALYZE_IMAGE` for result images.
+
+## 2026-11-23 | M3-T7 | commity: 39b4b41
+
+**Zrobiono:** `google.ts` now also scans result images: `img` elements on the M3-T0 hosts `encrypted-tbn0.gstatic.com` and `lh3.google.com`, at least 120x120, are queued per URL and sent through `ANALYZE_IMAGE` with `surface: 'google'` and `skipMetadata` following `settings.modules.metadata`. An `ai` verdict collapses the image and adds `hash:<sha1(url)>` to the whitelist from `Not AI`. `shared.ts` gained `sha1Hex`.
+
+**Decyzje i powód:** Only the two hosts verified in M3-T0 are allowed; other Google image hosts stay untouched rather than guessed. The image itself is the collapse target because no stable result-container selector was verified.
+
+**Odstępstwa od dokumentacji:** Image whitelist keys are not checked before scanning (they need an async digest); `Not AI` still records them for later removal in the options page.
+
+**Problemy / pytania otwarte:** Runtime smoke check after reload on the PL photosynthesis query: AI Overview still collapsed, allowed-host images found, no `SlopShield`/`content/google.js` console errors, no false bars (Google strips metadata). `tsc` clean, `npm test` 41 passed + 1 skipped, build clean.
+
+**Następny krok:** `M3-T8` — dev-mode metadata hit-rate measurement on real posts.
