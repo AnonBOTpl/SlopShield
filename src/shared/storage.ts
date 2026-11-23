@@ -113,4 +113,9 @@ export async function getAisListCache(): Promise<AisListCache | null> {
   return value ?? null;
 }
 
-// TODO(phase-3): background-only writers for `whitelist`, `stats`, and `aislistCache`.
+/** Background-only writer for `aislistCache` (SPEC §6 write ownership). */
+export async function writeAisListCache(cache: AisListCache): Promise<void> {
+  await chrome.storage.local.set({ [STORAGE_KEYS.aislistCache]: cache });
+}
+
+// TODO(phase-3): background-only writers for `whitelist` and `stats`.
