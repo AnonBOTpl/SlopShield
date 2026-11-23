@@ -80,3 +80,44 @@ Manual steps for the owner:
 3. Confirm the SlopShield card shows no **Errors** button and the service worker appears under **Inspect views**.
 4. Click the toolbar icon: popup opens in the browser UI language (PL or EN), master toggle reflects `settings.enabled` (default on).
 5. Turn the toggle off, close the popup, fully quit and restart Chrome, reopen the popup: the toggle must still be off.
+
+## M2-T0 — AiSList source and live YouTube / Google DOM (2026-11-23)
+
+Method: GitHub REST API plus a raw fetch of the blocklist; live DOM read over the Chrome DevTools Protocol in the owner's logged-in Chrome `157.0.8103.79` (PL account UI, `hl=en` pages sampled too), window 1440x900. Sanitized dumps stay in `tests/fixtures/dom-dumps/` (gitignored).
+
+### AiSList
+
+- Repository `Override92/AiSList`, default branch `main`.
+- Blocklist raw URL: `https://raw.githubusercontent.com/Override92/AiSList/main/AiSList/aislist_blocklist.txt` (API reports 1,201,100 B; 615,391 B transferred compressed).
+- Warnlist exists at `AiSList/aislist_warnlist.txt` (22,808 B); not used in Phase 2.
+- Format: one `@handle` per line, LF, no BOM, no trailing spaces. 18 header comment lines start with `!` (e.g. `! Last Modified: 2026-07-19`, `! License: CC BY-NC 4.0`, `! Homepage: https://aisloplist.com`).
+- 70,807 entries; every entry starts with `@`; no spaces, commas or URLs; length 4–105; all unique after lowercasing.
+- Parser must skip lines starting with `!` (not `#`), trim, lowercase, drop empties.
+
+### YouTube (logged-in PL UI; EN sampled)
+
+- Feed/home card: `yt-lockup-view-model`, which also carries `ytd-rich-item-renderer lockup` classes (21 lockups, 34 `ytd-rich-item-renderer` on PL home). Video id: `[class*="content-id-"]` → `content-id-<videoId>`.
+- Channel handle: `a[href^="/@"]` inside `yt-lockup-metadata-view-model` (home and search lockups). Legacy search cards use `ytd-video-renderer` with `ytd-channel-name a[href^="/@"]`.
+- Search results mix both card types; sponsored cards may have no handle link at all.
+- Shorts shelves: `ytd-rich-shelf-renderer[is-shorts]`, 5 items each, links `a[href^="/shorts/"]`.
+- Watch sidebar: `ytd-watch-next-secondary-results-renderer` containing `yt-lockup-view-model`; the 3 sampled cards had `yt-lockup-metadata-view-model` but **no** `a[href^="/@"]`, so sidebar matching needs a fallback (channel name text or channel URL from the metadata row) in `M2-T2`.
+- "Altered or synthetic content" disclosure: absent from the DOM on sampled home, search and watch pages (`disclosureHits: []`, PL and EN). Do not rely on it in Phase 2; restrict detection to AiSList handle matching.
+- Thumbnail hosts observed: `i.ytimg.com`, `yt3.ggpht.com` (avatars), `lh3.googleusercontent.com` and `www.gstatic.com` (watch page); ads load from `tpc.googlesyndication.com` and are not scanned.
+- EN home keeps the same structure (39 rich items, 21 lockups, 3 shelves: 2 shorts + 1 non-shorts).
+
+### Google Search AI Overview
+
+- Block: outer `div[jsname="coFSxe"]`, inner `div[jsname="CS7uPe"].CKgc1d`; exactly one per page in all samples.
+- Heading: `[role="heading"]`, text PL `Przegląd od AI`, EN `AI Overview` (EN wraps the label in `strong.WJFise`).
+- Position: inside `section.bzXtMb`, under `div[jsname="dvXlsc"].pOOWX`; **not** inside `#rso` (`inRso: false`).
+- PL disclaimer inside the block: `Odpowiedzi wygenerowane przez AI mogą zawierać błędy.` (`div.v4bSkd.pvs7oe`, inner `div.DBd2Wb.Sp063d`).
+- `.SGF5Lb` matches 3 elements per page — not a container selector on its own.
+- Element ids (`_9ysEa9K…`) are random per load; never use them.
+- Sampled queries with AI Overview: PL `co to jest fotosynteza`, PL `co to jest blockchain`, EN `what is photosynthesis`. Availability varies by query, region and account — re-check when the adapter stops matching.
+- Image hosts on results pages: `encrypted-tbn0.gstatic.com`, `lh3.google.com`.
+
+### Not verified in M2-T0
+
+- Shorts **feed** page (`/shorts/<id>`) structure; only home shorts shelves were inspected.
+- Any surface showing the native "Altered or synthetic content" disclosure.
+- Google AI Overview on the `google.pl` domain; only `google.com` with `hl=pl` was tested.
