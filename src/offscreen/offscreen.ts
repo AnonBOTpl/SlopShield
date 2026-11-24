@@ -16,6 +16,12 @@ import type { OffscreenStatus, Verdict } from '../shared/types';
 import { clearImageCaches, fetchImageBytes } from './image-fetcher';
 import { configureOnnxRuntime } from './ort-env';
 import {
+  analyzeText,
+  clearTextCache,
+  downloadTextModel,
+  getTextStatus,
+} from './text';
+import {
   analyzeVision,
   clearVisionCache,
   downloadVisionModel,
@@ -33,13 +39,26 @@ const LAYER2_UNAVAILABLE: Verdict = {
 
 function currentStatus(): OffscreenStatus {
   const vision = getVisionStatus();
+  const text = getTextStatus();
+  const states = [vision.state, text.state];
+  const downloadState = states.includes('downloading')
+    ? 'downloading'
+    : states.includes('error')
+      ? 'error'
+      : states.includes('ready')
+        ? 'ready'
+        : 'idle';
+  const loadedModels: string[] = [];
+  if (vision.loaded) loadedModels.push('vision');
+  if (text.loaded) loadedModels.push('text');
+
   return {
     ready: true,
-    backend: vision.backend ?? 'none',
-    loadedModels: vision.loaded ? ['vision'] : [],
-    downloadState: vision.state,
-    progress: vision.progress,
-    error: vision.error,
+    backend: vision.backend ?? text.backend ?? 'none',
+    loadedModels,
+    downloadState,
+    progress: text.state === 'downloading' ? text.progress : vision.progress,
+    error: vision.error ?? text.error,
   };
 }
 
@@ -68,8 +87,7 @@ async function analyzeImage(message: AnalyzeImageMessage): Promise<Verdict> {
 async function handleDownloadModels(message: DownloadModelsMessage): Promise<DownloadModelsResponse> {
   try {
     if (message.targets.includes('vision')) await downloadVisionModel();
-    // Text model lands in M4-T3; report it as unavailable instead of pretending.
-    if (message.targets.includes('text')) return { ok: false, error: 'text-model-pending' };
+    if (message.targets.includes('text')) await downloadTextModel();
     return { ok: true };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : 'download-failed' };
@@ -89,16 +107,21 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       });
       return true;
     case 'ANALYZE_TEXT':
-      // Layer 2 text runtime arrives in M4-T3.
-      sendResponse(LAYER2_UNAVAILABLE);
-      return;
+      if (!message.textOnnx) {
+        sendResponse({ ...LAYER2_UNAVAILABLE, reason: 'text:disabled' } satisfies Verdict);
+        return;
+      }
+      void analyzeText(message.text, message.threshold ?? 0.8).then(sendResponse, () => {
+        sendResponse(LAYER2_UNAVAILABLE);
+      });
+      return true;
     case 'DOWNLOAD_MODELS':
       void handleDownloadModels(message).then(sendResponse);
       return true;
     case 'CLEAR_MODEL_CACHE':
       void (async () => {
         clearImageCaches();
-        await clearVisionCache();
+        await Promise.all([clearVisionCache(), clearTextCache()]);
         sendResponse({ ok: true });
       })();
       return true;

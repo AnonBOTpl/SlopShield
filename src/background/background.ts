@@ -185,6 +185,16 @@ async function forwardToOffscreen(message: OffscreenBoundMessage): Promise<Messa
     });
   }
 
+  if (message.type === 'ANALYZE_TEXT') {
+    const settings = await getSettings();
+    return deliver({
+      ...message,
+      target: 'offscreen',
+      textOnnx: settings.modules.textOnnx,
+      threshold: settings.threshold,
+    });
+  }
+
   return deliver({ ...message, target: 'offscreen' });
 }
 

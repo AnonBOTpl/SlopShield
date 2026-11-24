@@ -27,6 +27,9 @@ export type AnalyzeTextMessage = {
   id: string;
   text: string;
   langHint?: 'pl' | 'en';
+  /** Injected by background from settings; offscreen has no storage access. */
+  textOnnx?: boolean;
+  threshold?: number;
 };
 
 export type OffscreenStatusMessage = {
