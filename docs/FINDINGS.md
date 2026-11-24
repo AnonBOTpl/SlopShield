@@ -286,3 +286,15 @@ Method: extension reloaded unpacked in the owner's Chrome `157.0.8103.79`, messa
 - Label mapping: index 0 = human, index 1 = ai. max_position_embeddings 514, truncation 512. LFS redirect also 302 to us.aws.cdn.hf.co.
 
 **onnxruntime-web 1.31.0-dev.20260914-8d85527a0 dist (single deduped install):** ort-wasm-simd-threaded.wasm 14,264,838 / .mjs 24,381; ort-wasm-simd-threaded.jsep.wasm 28,352,885 / .jsep.mjs 46,851; ort-wasm-simd-threaded.jspi.wasm 16,811,691; ort-wasm-simd-threaded.asyncify.wasm 26,861,777; ort.all.min.mjs 819,606 (extern WASM); ort.all.bundle.min.mjs 865,411 (embedded).
+
+## M4-T2 — Vision pipeline runtime (2026-11-24)
+
+**Setup:** build copied ORT .wasm/.mjs files into dist/wasm; offscreen document created lazily by background on the first ANALYZE_IMAGE.
+
+**Observed (CDP, extension popup page):**
+- visionOnnx false in settings: ANALYZE_IMAGE on a 1x1 PNG returned metadata:no-markers (layer 1), so Layer 2 stayed off.
+- visionOnnx temporarily true, no cached model: ANALYZE_IMAGE returned { label: unknown, layer: 2, reason: onnx:models-missing }.
+- OFFSCREEN_STATUS returned ready: true, backend: none, loadedModels: [], downloadState: idle.
+- CLEAR_MODEL_CACHE returned { ok: true }; the temporary settings change was restored afterwards.
+
+**Not yet verified:** the 190 MB model download with progress, WebGPU session creation and real inference on an image, and the 15 s timeout path. These need a full download and are deferred to the M4-T4 runtime pass.

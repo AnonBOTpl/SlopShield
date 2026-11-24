@@ -277,3 +277,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** The offscreen bundle is 1.30 MB and still contains the Transformers.js jsdelivr fallback string, which is guarded by the wasmPaths we set; runtime Network check lands in M4-T2. tsc clean, npm test 41 passed + 1 skipped, build clean, dist/wasm has 4 files, npm ls shows one deduped ORT.
 
 **Następny krok:** M4-T2 — vision.ts with WebGPU to WASM fallback.
+
+## 2026-11-24 | M4-T2 | commity: afb9cd5
+
+**Zrobiono:** vision.ts downloads clearsnap_detector_v2_int8.onnx into Cache API only on demand with progress, creates a session with WebGPU then WASM fallback, preprocesses to float32 [1,3,256,256] with ImageNet mean/std, softmaxes logits (0 artificial, 1 real), enforces a 15 s inference timeout (30 s session creation) and returns onnx:models-missing / onnx:timeout verdicts. offscreen.ts runs Layer 1 first, then Layer 2 only when background marks the request. background.ts injects visionOnnx and threshold from settings because offscreen cannot read chrome.storage. DOWNLOAD_MODELS handles vision and reports text-model-pending; CLEAR_MODEL_CACHE clears image bytes and the model cache; OFFSCREEN_STATUS reports backend, loadedModels, downloadState and progress.
+
+**Decyzje i powód:** ANALYZE_IMAGE gained optional visionOnnx/threshold fields set by background; SPEC §5 does not carry them, but offscreen has no storage access and gating must follow settings.
+
+**Odstępstwa od dokumentacji:** Message shape extension above. Canvas high-quality resize approximates the model card's PIL bicubic resize.
+
+**Problemy / pytania otwarte:** Model download, WebGPU inference and timeout were not exercised yet; only the gate, models-missing, status and clear-cache paths were. tsc clean, npm test 41 passed + 1 skipped, build clean.
+
+**Następny krok:** M4-T3 — text.ts with Transformers.js q8.
