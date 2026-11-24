@@ -289,3 +289,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Model download, WebGPU inference and timeout were not exercised yet; only the gate, models-missing, status and clear-cache paths were. tsc clean, npm test 41 passed + 1 skipped, build clean.
 
 **Następny krok:** M4-T3 — text.ts with Transformers.js q8.
+
+## 2026-11-24 | M4-T3 | commity: 8d6555c
+
+**Zrobiono:** text.ts builds a Transformers.js text-classification pipeline for onnx-community/tmr-ai-text-detector-ONNX with dtype q8, tries WebGPU then WASM, maps label ai/LABEL_1 to a score and compares it with settings.threshold, truncates to 512 tokens, uses a 15 s inference timeout (120 s first load) and exposes download progress through progress_callback. DOWNLOAD_MODELS now warms the text pipeline; CLEAR_MODEL_CACHE disposes the pipeline and deletes the Transformers cache. OFFSCREEN_STATUS merges vision and text state and lists loaded models. Background injects textOnnx and threshold for ANALYZE_TEXT.
+
+**Decyzje i powód:** Text gating moved into offscreen because background already injects settings for images; a disabled module returns text:disabled without touching the model. First load gets 120 s because a 125 MB download cannot fit the 15 s per-request budget; inference itself keeps 15 s.
+
+**Odstępstwa od dokumentacji:** ANALYZE_TEXT gained optional textOnnx/threshold fields (same reason as M4-T2). SPEC §2.3 4a assumes the content script decides; adapters still do that in M4-T4.
+
+**Problemy / pytania otwarte:** Download, pipeline creation and inference were not exercised yet; only the gate, status and clear paths were. tsc clean, npm test 41 passed + 1 skipped, build clean, offscreen bundle 1.31 MB.
+
+**Następny krok:** M4-T4 — wire adapters to Layer 2 and run the full runtime pass.

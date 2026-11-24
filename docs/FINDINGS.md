@@ -298,3 +298,13 @@ Method: extension reloaded unpacked in the owner's Chrome `157.0.8103.79`, messa
 - CLEAR_MODEL_CACHE returned { ok: true }; the temporary settings change was restored afterwards.
 
 **Not yet verified:** the 190 MB model download with progress, WebGPU session creation and real inference on an image, and the 15 s timeout path. These need a full download and are deferred to the M4-T4 runtime pass.
+
+## M4-T3 — Text pipeline runtime (2026-11-24)
+
+**Observed (CDP, extension popup page):**
+- OFFSCREEN_STATUS before any request: ready false, backend none, loadedModels [], downloadState idle.
+- ANALYZE_TEXT with textOnnx false (default settings): { label: unknown, layer: 2, reason: text:disabled }.
+- CLEAR_MODEL_CACHE: { ok: true }; OFFSCREEN_STATUS afterwards: ready true, backend none, loadedModels [], downloadState idle.
+- No offscreen or SlopShield console errors.
+
+**Not yet verified:** the 125 MB q8 model download with progress, WebGPU/WASM pipeline creation, real English text inference and the 15 s timeout path. These require a full model download and belong to the M4-T4 runtime pass.
