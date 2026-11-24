@@ -308,3 +308,18 @@ Method: extension reloaded unpacked in the owner's Chrome `157.0.8103.79`, messa
 - No offscreen or SlopShield console errors.
 
 **Not yet verified:** the 125 MB q8 model download with progress, WebGPU/WASM pipeline creation, real English text inference and the 15 s timeout path. These require a full model download and belong to the M4-T4 runtime pass.
+
+## M4-T4 — Layer 2 runtime pass (2026-11-24)
+
+**Adapters:** x/reddit/facebook build a text plan and call ANALYZE_TEXT only for English text >= 120 chars whose Layer 1 score sits between 0.45 and max(threshold, 0.85); Layer 2 'unknown' falls back to the Layer 1 verdict. YouTube thumbnails call ANALYZE_IMAGE with skipMetadata true when visionOnnx is enabled. Google/X/Reddit image calls were already routed; background gates them with settings.visionOnnx.
+
+**Runtime (CDP, owner profile, both modules enabled):**
+- DOWNLOAD_MODELS ['vision','text'] returned { ok: true }; OFFSCREEN_STATUS then reported ready, backend webgpu, loadedModels [vision, text], downloadState ready, progress 1.
+- ANALYZE_TEXT with a text-en AI fixture returned { label: ai, score: 0.9865, layer: 2, reason: onnx:text:webgpu }.
+- ANALYZE_IMAGE on a 1x1 PNG returned { label: human, score: 0.3139, layer: 2, reason: onnx:vision:webgpu }.
+- Offscreen Network hosts during download/inference: huggingface.co, us.aws.cdn.hf.co and the extension origin for wasm files. No jsdelivr, unpkg or other CDN.
+- CLEAR_MODEL_CACHE returned { ok: true }; settings were restored to their previous value afterwards.
+
+**Issue found and fixed:** the first attempt failed with "Failed to fetch dynamically imported module .../wasm/ort-wasm-simd-threaded.asyncify.mjs". Transformers.js requests asyncify (and jspi) variants, so the build now copies all four ORT WASM variants.
+
+**Not verified:** simulated WebGPU failure falling back to WASM, and the 15 s timeout verdict; both need fault injection.

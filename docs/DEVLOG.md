@@ -301,3 +301,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Download, pipeline creation and inference were not exercised yet; only the gate, status and clear paths were. tsc clean, npm test 41 passed + 1 skipped, build clean, offscreen bundle 1.31 MB.
 
 **Następny krok:** M4-T4 — wire adapters to Layer 2 and run the full runtime pass.
+
+## 2026-11-24 | M4-T4 | commity: 57c5981
+
+**Zrobiono:** shared.ts adds planText/resolveTextPlan (SPEC 2.3 4a) and x/reddit/facebook use it, so English mid-band text reaches ANALYZE_TEXT and falls back to Layer 1 when Layer 2 is unknown. youtube.ts scans i.ytimg.com thumbnails through ANALYZE_IMAGE with skipMetadata true when visionOnnx is on. The build copies asyncify and jspi ORT variants after the first runtime attempt showed Transformers.js requesting ort-wasm-simd-threaded.asyncify.mjs.
+
+**Decyzje i powód:** Layer 2 eligibility is computed once per post before enqueueing, keeping the queue decision synchronous; the async resolution happens inside the queued task so the max-2 concurrency still applies. Thumbnail whitelist keys use youtube:thumb:<videoId>.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Full pass succeeded on WebGPU: text 0.9865 ai, vision 0.3139 human on a 1x1 PNG, hosts limited to huggingface.co, us.aws.cdn.hf.co and the extension origin. Simulated WebGPU failure and the 15 s timeout were not exercised. tsc clean, npm test 41 passed + 1 skipped, build clean.
+
+**Następny krok:** Phase 5 — popup/options/README.
