@@ -27,9 +27,15 @@ const LAYER2_UNAVAILABLE: Verdict = {
 
 async function analyzeImage(message: AnalyzeImageMessage): Promise<Verdict> {
   const fetched = await fetchImageBytes(message.url);
-  if (!fetched.ok) return { label: 'unknown', score: 0, layer: 1, reason: 'fetch:failed' };
+  if (!fetched.ok) {
+    console.debug('[SlopShield] metadata hit', message.surface, 'fetch:failed');
+    return { label: 'unknown', score: 0, layer: 1, reason: 'fetch:failed' };
+  }
   if (message.skipMetadata) return { label: 'unknown', score: 0, layer: 1, reason: 'metadata:no-markers' };
-  return scanImageMetadata(fetched.bytes);
+
+  const verdict = await scanImageMetadata(fetched.bytes);
+  console.debug('[SlopShield] metadata hit', message.surface, verdict.label, verdict.reason);
+  return verdict;
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
