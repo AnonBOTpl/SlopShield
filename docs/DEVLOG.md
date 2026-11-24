@@ -241,3 +241,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Holdout has 39 samples and no tricky flags, so it only proves no false positives at 0.8 on this set. tsc clean, npm test 41 passed + 1 skipped, build clean.
 
 **Następny krok:** Phase 4 (Layer 2 ONNX runtime) per docs/PLAN.md.
+
+## 2026-11-24 | M3-T9 | commity: bc64843
+
+**Zrobiono:** facebook.ts anchors on div[dir="auto"] text blocks (>= 60 chars), walks up to the nearest sized card (>= 150x250), keys cards by a text hash and collapses the card on an ai verdict. Images use fbcdn.net with skipMetadata true. Whitelist keys are facebook:<hash>, stats use module facebook.
+
+**Decyzje i powód:** role="article" and role="listitem" are zero-size placeholders on the live build, so geometry is the only stable anchor. Text is scored without collapsing whitespace because bullets, headings and colon density are signals: the same fixture text scored 0.72 collapsed and 0.95 raw.
+
+**Odstępstwa od dokumentacji:** LinkedIn part of M3-T9 stays unimplemented (out of scope for this request). Whitelist keys use a text hash instead of facebook:id because the placeholder nodes carry no post id.
+
+**Problemy / pytania otwarte:** Some page loads render no sized cards, so the positive check needs an injected block; the injected block produced one bar and hid the card. tsc clean, npm test 41 passed + 1 skipped, build clean.
+
+**Następny krok:** Phase 4, starting with M4-T0 model verification.

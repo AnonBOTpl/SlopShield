@@ -244,3 +244,13 @@ Method: extension reloaded unpacked in the owner's Chrome `157.0.8103.79`, messa
 **Method:** npm run test:holdout against the owner-supplied file, threshold 0.8, aggregates only.
 
 **Result:** total 39, flaggedAtThreshold 0, trickyTrue [], trickyFalse []. No weights or rules were changed after this run.
+
+## M3-T9 — Facebook feed DOM and adapter (2026-11-24)
+
+**Structure (owner profile, CDP):** div[role="article"] = 2 nodes, 286 px tall, 0 characters. div[role="listitem"] = 7 and [aria-posinset] = 7, all 0x0 px. Visible post text lives in div[dir="auto"] blocks whose nearest sized ancestors are 657-760 px tall and carry no role, aria or data attributes.
+
+**Adapter rule:** a text block with at least 60 characters is scored directly (line structure preserved) and its nearest ancestor of at least 150x250 px and textContent <= max(block*8, 1200) becomes the collapse target. Cards are keyed by a hash of the block text; images use *.fbcdn.net and skipMetadata true per SPEC §2.4.
+
+**Live check:** an injected block made of three fixture AI samples produced one collapse bar, hid the card (height 0) and logged no console errors. A single sample scored 0.72 while collapsed whitespace, and 0.95 with newlines preserved, which is why normalization now keeps line breaks.
+
+**Limitation:** some loads render no sized cards at all, so a positive test needs a rendered post to inject into. LinkedIn remains unimplemented.
