@@ -253,3 +253,27 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Some page loads render no sized cards, so the positive check needs an injected block; the injected block produced one bar and hid the card. tsc clean, npm test 41 passed + 1 skipped, build clean.
 
 **Następny krok:** Phase 4, starting with M4-T0 model verification.
+
+## 2026-11-24 | M4-T0 | commity: 86a11a7
+
+**Zrobiono:** verified both Hugging Face repositories through the API: file lists with byte sizes, licenses, LFS redirect host, vision preprocessing (256x256, ImageNet mean/std, bicubic), label indices and text tokenizer files. ORT dist filenames and sizes recorded too.
+
+**Decyzje i powód:** Vision uses clearsnap_detector_v2_int8.onnx logits (0 artificial, 1 real) because it is one self-contained file; the logistic heads need SwinV2 + SigLIP + CLIP features. Text model is English-only, matching SPEC §2.3 (PL text stays on Layer 1).
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Model downloads are large (190 MB vision, 126 MB text int8); lazy opt-in stays mandatory.
+
+**Następny krok:** M4-T1 bundling and runtime paths.
+
+## 2026-11-24 | M4-T1 | commity: 86a11a7
+
+**Zrobiono:** scripts/build.mjs copies ort-wasm-simd-threaded .mjs/.wasm and .jsep .mjs/.wasm from node_modules into dist/wasm. vite.config.ts aliases onnxruntime-web to its all build with the onnxruntime-web-use-extern-wasm condition. src/offscreen/ort-env.ts sets ort.env.wasm.wasmPaths and env.backends.onnx.wasm.wasmPaths to chrome.runtime.getURL('wasm/'), forces numThreads 1 on both, proxy false, allowLocalModels false, allowRemoteModels true, useBrowserCache true, useWasmCache false.
+
+**Decyzje i powód:** Runtime binaries are copied at build time instead of committed to public/wasm, keeping ~43 MB of binaries out of git while dist/wasm still ships locally. The alias uses the package subpath because a direct dist path is blocked by the exports field.
+
+**Odstępstwa od dokumentacji:** PLAN says bundle into public/wasm; the build now produces dist/wasm from node_modules.
+
+**Problemy / pytania otwarte:** The offscreen bundle is 1.30 MB and still contains the Transformers.js jsdelivr fallback string, which is guarded by the wasmPaths we set; runtime Network check lands in M4-T2. tsc clean, npm test 41 passed + 1 skipped, build clean, dist/wasm has 4 files, npm ls shows one deduped ORT.
+
+**Następny krok:** M4-T2 — vision.ts with WebGPU to WASM fallback.

@@ -254,3 +254,35 @@ Method: extension reloaded unpacked in the owner's Chrome `157.0.8103.79`, messa
 **Live check:** an injected block made of three fixture AI samples produced one collapse bar, hid the card (height 0) and logged no console errors. A single sample scored 0.72 while collapsed whitespace, and 0.95 with newlines preserved, which is why normalization now keeps line breaks.
 
 **Limitation:** some loads render no sized cards at all, so a positive test needs a rendered post to inject into. LinkedIn remains unimplemented.
+
+## M4-T0 — ONNX models and runtime (2026-11-24)
+
+**Vision: PatrickKillinni/clearsnap-detector** (Apache-2.0, base haywoodsloan/ai-image-detector-deploy SwinV2, sha 6e385e5, modified 2026-10-28). Resolve base: https://huggingface.co/PatrickKillinni/clearsnap-detector/resolve/main/
+
+| File | Bytes | Output |
+| --- | --- | --- |
+| clearsnap_detector_v2_int8.onnx | 198,820,392 | logits [1,2] + features [1,1536] |
+| clearsnap_siglip_w8.onnx | 89,027,951 | logits [1,2] + features [1,768] |
+| clearsnap_clip_int8.onnx | 86,930,214 | features [1,512] |
+| head_hay.json | 32,588 | Fast logistic head |
+| head_hay_ate_clip.json | 61,643 | parts hay/ate/clip, clipScale 10, 2816 weights, bias 3.3736355 |
+| preprocessing.json | 236 | size 256, mean [0.485,0.456,0.406], std [0.229,0.224,0.225], resample 3 (bicubic) |
+
+- Label mapping: index 0 = artificial, index 1 = real. Input pixel_values float32 [1,3,256,256], RGB, bicubic, 0-1, ImageNet mean/std.
+- SigLIP variant: 224x224 bilinear, mean/std 0.5. CLIP variant: bicubic shortest edge 224 + centre crop, CLIP mean/std.
+- LFS redirect: 302 to us.aws.cdn.hf.co (xet-bridge-us), covered by the existing *.hf.co host permission.
+- Decision: M4-T2 uses clearsnap_detector_v2_int8.onnx logits only; the heads need multi-model features and are out of scope.
+
+**Text: onnx-community/tmr-ai-text-detector-ONNX** (MIT, RoBERTa-base 125M, sha b9aa251, English-only per model card). Resolve base: https://huggingface.co/onnx-community/tmr-ai-text-detector-ONNX/resolve/main/
+
+| File | Bytes |
+| --- | --- |
+| onnx/model_int8.onnx | 125,855,418 |
+| tokenizer.json | 3,558,741 |
+| vocab.json | 798,293 |
+| merges.txt | 456,318 |
+| config.json | 866 |
+
+- Label mapping: index 0 = human, index 1 = ai. max_position_embeddings 514, truncation 512. LFS redirect also 302 to us.aws.cdn.hf.co.
+
+**onnxruntime-web 1.31.0-dev.20260914-8d85527a0 dist (single deduped install):** ort-wasm-simd-threaded.wasm 14,264,838 / .mjs 24,381; ort-wasm-simd-threaded.jsep.wasm 28,352,885 / .jsep.mjs 46,851; ort-wasm-simd-threaded.jspi.wasm 16,811,691; ort-wasm-simd-threaded.asyncify.wasm 26,861,777; ort.all.min.mjs 819,606 (extern WASM); ort.all.bundle.min.mjs 865,411 (embedded).
