@@ -10,6 +10,9 @@ import { isForTarget } from '../shared/messages';
 import type { AnalyzeImageMessage, DownloadModelsResponse } from '../shared/messages';
 import type { OffscreenStatus, Verdict } from '../shared/types';
 import { clearImageCaches, fetchImageBytes } from './image-fetcher';
+import { configureOnnxRuntime } from './ort-env';
+
+configureOnnxRuntime();
 
 const IDLE_STATUS: OffscreenStatus = {
   ready: true,

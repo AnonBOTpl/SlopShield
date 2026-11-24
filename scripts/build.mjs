@@ -46,6 +46,23 @@ async function cleanDistAndCopyPublic() {
   await fs.cp(path.join(projectRoot, 'public'), distDir, { recursive: true });
 }
 
+const ORT_DIST = path.join(projectRoot, 'node_modules', 'onnxruntime-web', 'dist');
+const ORT_RUNTIME_FILES = [
+  'ort-wasm-simd-threaded.mjs',
+  'ort-wasm-simd-threaded.wasm',
+  'ort-wasm-simd-threaded.jsep.mjs',
+  'ort-wasm-simd-threaded.jsep.wasm',
+];
+
+/** Copy the local ORT runtime (WASM + WebGPU JSEP) so nothing loads from a CDN. */
+async function copyOrtRuntime() {
+  const wasmDir = path.join(distDir, 'wasm');
+  await fs.mkdir(wasmDir, { recursive: true });
+  for (const file of ORT_RUNTIME_FILES) {
+    await fs.copyFile(path.join(ORT_DIST, file), path.join(wasmDir, file));
+  }
+}
+
 async function buildPage(page) {
   const pageRoot = path.join(projectRoot, 'src', page);
 
@@ -108,6 +125,7 @@ async function buildBackground() {
 }
 
 await cleanDistAndCopyPublic();
+await copyOrtRuntime();
 for (const page of PAGES) {
   await buildPage(page);
 }
