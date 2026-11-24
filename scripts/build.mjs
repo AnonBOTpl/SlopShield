@@ -52,6 +52,11 @@ const ORT_RUNTIME_FILES = [
   'ort-wasm-simd-threaded.wasm',
   'ort-wasm-simd-threaded.jsep.mjs',
   'ort-wasm-simd-threaded.jsep.wasm',
+  // Transformers.js picks these variants depending on backend/Safari support.
+  'ort-wasm-simd-threaded.asyncify.mjs',
+  'ort-wasm-simd-threaded.asyncify.wasm',
+  'ort-wasm-simd-threaded.jspi.mjs',
+  'ort-wasm-simd-threaded.jspi.wasm',
 ];
 
 /** Copy the local ORT runtime (WASM + WebGPU JSEP) so nothing loads from a CDN. */

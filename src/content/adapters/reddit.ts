@@ -6,18 +6,18 @@
  * `[slot="text-body"]`; post media is on `preview.redd.it` / `i.redd.it`.
  * Community icons, emoji and thumbnails are excluded by host.
  */
-import type { Verdict } from '../../shared/types';
 import { STORAGE_KEYS } from '../../shared/storage';
 import { applyVerdict, cleanUpWithin } from '../ui-wrapper';
 import { ViewportQueue } from '../viewport-queue';
 import type { AdapterContext } from './shared';
 import {
   analyzeImage,
-  evaluateText,
   isScanableImage,
   loadContext,
+  planText,
   reportBlocked,
   requestWhitelist,
+  resolveTextPlan,
   startAdapter,
 } from './shared';
 
@@ -74,20 +74,19 @@ function consider(post: HTMLElement): void {
 
   const language = post.getAttribute('post-language');
   const langHint = language === 'pl' || language === 'en' ? language : undefined;
-  const textVerdict: Verdict | null = text
-    ? evaluateText(text, activeContext.settings, langHint)
-    : null;
+  const plan = text ? planText(text, activeContext.settings, langHint) : null;
 
   const images = [...post.querySelectorAll<HTMLImageElement>(MEDIA_SELECTOR)].filter(
     (img) => isMediaUrl(img.currentSrc || img.src) && isScanableImage(img),
   );
 
-  if (textVerdict?.label !== 'ai' && images.length === 0) return;
+  if (plan?.verdict.label !== 'ai' && !plan?.tryOnnx && images.length === 0) return;
 
   const mode = activeContext.settings.mode;
   const skipMetadata = !activeContext.settings.modules.metadata;
 
   activeQueue.enqueue(key, post, async () => {
+    const textVerdict = plan ? await resolveTextPlan(plan) : null;
     if (textVerdict?.label === 'ai') {
       applyVerdict(post, textVerdict, {
         mode,

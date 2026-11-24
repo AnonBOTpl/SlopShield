@@ -6,18 +6,18 @@
  * nearest sized card (>= 150x250). Cards are keyed by a hash of the post text.
  * Metadata scanning is skipped for Facebook per SPEC §2.4.
  */
-import type { Verdict } from '../../shared/types';
 import { STORAGE_KEYS } from '../../shared/storage';
 import { applyVerdict, cleanUpWithin } from '../ui-wrapper';
 import { ViewportQueue } from '../viewport-queue';
 import type { AdapterContext } from './shared';
 import {
   analyzeImage,
-  evaluateText,
   isScanableImage,
   loadContext,
+  planText,
   reportBlocked,
   requestWhitelist,
+  resolveTextPlan,
   startAdapter,
 } from './shared';
 
@@ -81,16 +81,17 @@ function considerBlock(block: HTMLElement): void {
     return;
   }
 
-  const textVerdict: Verdict = evaluateText(text, activeContext.settings);
+  const plan = planText(text, activeContext.settings);
   const images = [...card.querySelectorAll<HTMLImageElement>(IMAGE_SELECTOR)].filter((img) =>
     isScanableImage(img),
   );
 
-  if (textVerdict.label !== 'ai' && images.length === 0) return;
+  if (plan.verdict.label !== 'ai' && !plan.tryOnnx && images.length === 0) return;
 
   const mode = activeContext.settings.mode;
 
   activeQueue.enqueue(key, card, async () => {
+    const textVerdict = await resolveTextPlan(plan);
     if (textVerdict.label === 'ai') {
       applyVerdict(card, textVerdict, { mode, onNotAi: () => requestWhitelist(key) });
       reportBlocked('facebook');

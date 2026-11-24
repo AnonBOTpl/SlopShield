@@ -6,18 +6,18 @@
  * `[data-testid="tweetPhoto"] img` on `pbs.twimg.com`. The timeline recycles
  * nodes, so a changed status key clears the old bar before rescanning.
  */
-import type { Verdict } from '../../shared/types';
 import { STORAGE_KEYS } from '../../shared/storage';
 import { applyVerdict, cleanUpWithin } from '../ui-wrapper';
 import { ViewportQueue } from '../viewport-queue';
 import type { AdapterContext } from './shared';
 import {
   analyzeImage,
-  evaluateText,
   isScanableImage,
   loadContext,
+  planText,
   reportBlocked,
   requestWhitelist,
+  resolveTextPlan,
   startAdapter,
 } from './shared';
 
@@ -87,16 +87,17 @@ function consider(post: HTMLElement): void {
   }
 
   const text = post.querySelector<HTMLElement>(TEXT_SELECTOR)?.textContent?.trim() ?? '';
-  const textVerdict: Verdict | null = text ? evaluateText(text, activeContext.settings) : null;
+  const plan = text ? planText(text, activeContext.settings) : null;
 
   const images = [...post.querySelectorAll<HTMLImageElement>(PHOTO_SELECTOR)].filter(isScanableImage);
 
-  if (textVerdict?.label !== 'ai' && images.length === 0) return;
+  if (plan?.verdict.label !== 'ai' && !plan?.tryOnnx && images.length === 0) return;
 
   const mode = activeContext.settings.mode;
   const skipMetadata = !activeContext.settings.modules.metadata;
 
   activeQueue.enqueue(key, post, async () => {
+    const textVerdict = plan ? await resolveTextPlan(plan) : null;
     if (textVerdict?.label === 'ai') {
       applyVerdict(post, textVerdict, {
         mode,
