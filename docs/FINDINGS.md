@@ -226,3 +226,21 @@ Method: extension reloaded unpacked in the owner's Chrome `157.0.8103.79`, messa
 - `ADD_WHITELIST` persisted `{ keys: ['test:m3t4'] }`; `INCREMENT_STATS` with `count: 2` produced `{ blockedTotal: 2, blockedByModule: { 'test-module': 2 } }` after the 2 s debounce.
 - `chrome.offscreen.closeDocument()` from the service worker followed by another `ANALYZE_IMAGE` recreated the document and returned the same verdict.
 - Probe keys and counters were restored to their previous (empty) state afterwards.
+
+## M3-T8 — Layer 1 image metadata hit rate (2026-11-24)
+
+**Method:** real image URLs collected with CDP from the owner profile (X home + explore, Reddit home, Google PL queries), fetched with credentials omit and scanned by scanImageMetadata. 124 images total, 0 fetch failures.
+
+| Surface | Sampled | ai | human | unknown |
+| --- | --- | --- | --- | --- |
+| X | 52 | 0 | 0 | 52 |
+| Reddit | 50 | 0 | 0 | 50 |
+| Google | 22 | 0 | 0 | 22 |
+
+**Result:** 0% AI provenance hits. Every sampled CDN image had no C2PA, XMP or IPTC markers, so Layer 1 image metadata contributes nothing on these feeds and text heuristics carry Layer 1 alone. Re-measure if the platforms start preserving provenance.
+
+## M3-T10 — Sealed PL holdout (2026-11-24)
+
+**Method:** npm run test:holdout against the owner-supplied file, threshold 0.8, aggregates only.
+
+**Result:** total 39, flaggedAtThreshold 0, trickyTrue [], trickyFalse []. No weights or rules were changed after this run.

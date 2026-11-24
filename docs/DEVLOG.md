@@ -217,3 +217,27 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Runtime smoke check after reload on the PL photosynthesis query: AI Overview still collapsed, allowed-host images found, no `SlopShield`/`content/google.js` console errors, no false bars (Google strips metadata). `tsc` clean, `npm test` 41 passed + 1 skipped, build clean.
 
 **Następny krok:** `M3-T8` — dev-mode metadata hit-rate measurement on real posts.
+
+## 2026-11-24 | M3-T8 | commity: 1cfa21f
+
+**Zrobiono:** offscreen analyzeImage now logs surface, verdict label and reason with console.debug, so metadata outcomes are visible in the offscreen DevTools. A temporary harness (CDP URL collection plus a throwaway Vitest file) scanned 124 real images and was deleted after the run.
+
+**Decyzje i powód:** Images were fetched with credentials omit, matching the extension fetcher. X needed home plus explore scrolling to pass 20 images; Google needed four PL queries.
+
+**Odstępstwa od dokumentacji:** The measurement harness is not committed, since it depends on a live logged-in profile.
+
+**Problemy / pytania otwarte:** 0 ai, 0 human, 124 unknown: all sampled CDNs strip provenance. No false positives, but also no Layer 1 image signal. tsc clean, npm test 41 passed + 1 skipped, build clean.
+
+**Następny krok:** M3-T9 stays deferred because Facebook is BLOCKED (no feed); M3-T10 closes Phase 3.
+
+## 2026-11-24 | M3-T10 | commity: 1cfa21f
+
+**Zrobiono:** confirmed tests/fixtures/text-pl-holdout.json exists, then ran npm run test:holdout. Aggregate output: total 39, flaggedAtThreshold 0, threshold 0.8, trickyTrue [], trickyFalse [].
+
+**Decyzje i powód:** The holdout was used once, after M3-T8, and no thresholds or weights were touched afterwards. Phase 3 is closed; M3-T9 remains optional and BLOCKED on Facebook HTML.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Holdout has 39 samples and no tricky flags, so it only proves no false positives at 0.8 on this set. tsc clean, npm test 41 passed + 1 skipped, build clean.
+
+**Następny krok:** Phase 4 (Layer 2 ONNX runtime) per docs/PLAN.md.
