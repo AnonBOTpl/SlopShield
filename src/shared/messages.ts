@@ -16,6 +16,9 @@ export type AnalyzeImageMessage = {
   url: string;
   surface: Surface;
   skipMetadata?: boolean;
+  /** Injected by background from settings; offscreen has no storage access. */
+  visionOnnx?: boolean;
+  threshold?: number;
 };
 
 export type AnalyzeTextMessage = {

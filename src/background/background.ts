@@ -26,6 +26,7 @@ import type {
 } from '../shared/messages';
 import {
   getAisListCache,
+  getSettings,
   getStats,
   getWhitelist,
   writeAisListCache,
@@ -162,15 +163,29 @@ async function forwardToOffscreen(message: OffscreenBoundMessage): Promise<Messa
   await ensureOffscreen();
   scheduleOffscreenIdleClose();
 
-  const payload = { ...message, target: 'offscreen' as const };
-  try {
-    return (await chrome.runtime.sendMessage(payload)) as MessageResponse;
-  } catch {
-    // Crash or a document torn down between the check and the send: recreate once and retry.
-    await closeOffscreen();
-    await ensureOffscreen();
-    return (await chrome.runtime.sendMessage(payload)) as MessageResponse;
+  const deliver = async (payload: OffscreenBoundMessage): Promise<MessageResponse> => {
+    try {
+      return (await chrome.runtime.sendMessage(payload)) as MessageResponse;
+    } catch {
+      // Crash or a document torn down between the check and the send: recreate once and retry.
+      await closeOffscreen();
+      await ensureOffscreen();
+      return (await chrome.runtime.sendMessage(payload)) as MessageResponse;
+    }
+  };
+
+  if (message.type === 'ANALYZE_IMAGE') {
+    // Offscreen documents cannot read chrome.storage, so gate Layer 2 here.
+    const settings = await getSettings();
+    return deliver({
+      ...message,
+      target: 'offscreen',
+      visionOnnx: settings.modules.visionOnnx,
+      threshold: settings.threshold,
+    });
   }
+
+  return deliver({ ...message, target: 'offscreen' });
 }
 
 async function addWhitelistKey(key: string): Promise<{ ok: boolean }> {
