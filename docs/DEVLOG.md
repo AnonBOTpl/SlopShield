@@ -336,3 +336,14 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Owner decision needed: keep ONNX text opt-in and documented as unsuitable for comment text, replace the text model, or raise the text Layer 2 gate. Vision needs a model that detects AI artwork, not only photographs. URLs and scores are in `docs/FINDINGS.md`.
 
 **Następny krok:** Wait for the owner's decision before Phase 5.
+## 2026-11-25 | Model candidate benchmark | commity: brak (docs)
+
+**Zrobiono:** Benchmarked 4 vision and 2 text ONNX candidates on the same 16 images and 15 texts as the failed quality pass, using a temporary extension page and WebGPU. Results are in `docs/FINDINGS.md`.
+
+**Decyzje i powód:** No text candidate works: HC3 and roberta-openai-detector flag 0/5 AI fixtures and 0/10 human texts, while the current model flags 9/10 humans. Vision: ai-image-detection (83 MB), SMOGY (89 MB) and distilled (15 MB) show no separation (SMOGY flags everything); only Organika/sdxl-detector separates (6/8 AI, 0/8 real) but ships only as fp32 337.3 MB. No model files or thresholds were changed in the extension.
+
+**Odstępstwa od dokumentacji:** The benchmark page lives in `dist/bench/` and is not committed; candidate files were fetched directly from Hugging Face.
+
+**Problemy / pytania otwarte:** Owner decision: switch vision to Organika (+147 MB, works on AI art), drop text Layer 2, or keep the current text model behind a warning.
+
+**Następny krok:** Implement the chosen option, then Phase 5.

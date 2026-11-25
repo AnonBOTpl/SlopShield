@@ -387,3 +387,30 @@ AI fixtures: 5/5 `ai`, scores 0.9859-0.9868. Clean 2021 article prose (Bitcoin, 
 ### D. Documentation corrections
 
 `docs/SPEC.md` §5 now lists the optional `visionOnnx`/`threshold` (image) and `textOnnx`/`threshold` (text) transport fields injected by background. §8 replaces `browser-use` with CDP against the owner profile. `docs/PLAN.md` now states that ORT files are copied from `node_modules` into `dist/wasm`, the Phase 2 long-task criterion is a delta versus the extension disabled, and `M3-T9` covers Facebook only (LinkedIn not implemented).
+## Model candidate benchmark (2026-11-25)
+
+Same 16 Wikimedia images (8 AI, 8 real) and 15 texts (5 Wikipedia 2021, 5 Hacker News 2015, 5 AI fixtures) as section B. Candidate models ran on WebGPU in a temporary extension page (`dist/bench/`, not committed). Baselines are the current models from section B.
+
+**Vision** (224 px, ImageNet normalization; `aiScore` = P(artificial) after label mapping):
+
+| Candidate | int8 size | AI mean | Real mean | AI flagged at 0.80 | Real flagged at 0.80 |
+| --- | --- | --- | --- | --- | --- |
+| current `clearsnap` | 189.6 MB | 0.34 | 0.32 | 0/4 reaching Layer 2 | 0/8 |
+| `onnx-community/ai-image-detection-ONNX` | 83.3 MB | 0.558 | 0.536 | 0/8 | 0/8 |
+| `onnx-community/SMOGY-Ai-images-detector-ONNX` | 88.9 MB | 0.991 | 0.994 | 8/8 | 8/8 |
+| `onnx-community/ai-image-detect-distilled-ONNX` | 14.6 MB | 0.465 | 0.474 | 0/8 | 0/8 |
+| `Organika/sdxl-detector` (fp32) | 337.3 MB | 0.753 | 0.031 | **6/8** | **0/8** |
+
+Only Organika separates the classes: AI images score 0.983-1.000 except "2023-03 AI images ZvD 01.png" (0.000) and "AI generated Logo experiment.jpg" (0.074); real photos score 0.000-0.220. Threshold sweep 0.50-0.90 gives the same 6/8 AI and 0/8 real. The model is Swin, 224 px, CC-BY-NC-3.0, and has no int8 ONNX in the repository (only fp32 337.3 MB).
+
+**Text** (`aiScore` = P(AI) from the top label and its score):
+
+| Candidate | int8 size | AI mean | Human mean | AI flagged at 0.80 | Human flagged at 0.80 |
+| --- | --- | --- | --- | --- | --- |
+| current `tmr` | 120.0 MB | 0.986 | 0.93 (wiki), 0.89 (HN) | 5/5 | 9/10 |
+| `onnx-community/chatgpt-detector-roberta-ONNX` | 120.0 MB | 0.005 | 0.036 | 0/5 | 0/10 |
+| `onnx-community/roberta-base-openai-detector-ONNX` | 120.0 MB | 0.007 | 0.027 | 0/5 | 0/10 |
+
+Both text candidates are safe on human comments but detect none of the AI fixtures (highest 0.030), so they are not usable as detectors. No tested text model combines low false positives with any AI recall.
+
+**Conclusion:** no text replacement exists among the tested candidates; the only working vision candidate is Organika at 337.3 MB fp32 (no int8 build available, and self-quantized files cannot be served from Hugging Face).
