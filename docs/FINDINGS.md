@@ -323,3 +323,67 @@ Method: extension reloaded unpacked in the owner's Chrome `157.0.8103.79`, messa
 **Issue found and fixed:** the first attempt failed with "Failed to fetch dynamically imported module .../wasm/ort-wasm-simd-threaded.asyncify.mjs". Transformers.js requests asyncify (and jspi) variants, so the build now copies all four ORT WASM variants.
 
 **Not verified:** simulated WebGPU failure falling back to WASM, and the 15 s timeout verdict; both need fault injection.
+## Pre-Phase 5 verification (2026-11-25)
+
+### A. Phase 4 fault injection
+
+- **A1 WebGPU -> WASM: PASS.** Deleted `Navigator.prototype.gpu` inside the offscreen document (verified `hasGpu: false`), then ran real inference. `ANALYZE_TEXT` returned `{ label: 'ai', score: 0.9865, reason: 'onnx:text:wasm' }`; `ANALYZE_IMAGE` returned `{ label: 'human', score: 0.1114, reason: 'onnx:vision:wasm' }`; `OFFSCREEN_STATUS.backend` became `wasm`. The temporary CDP override was not committed. Vision scores differ slightly between backends on the same 1x1 PNG (0.3139 WebGPU vs 0.1114 WASM); both stay `human`.
+- **A2 15 s timeout: PASS.** A temporary hook (not committed) added a 20 s delay inside the timed inference promise. `ANALYZE_TEXT` returned `{ label: 'unknown', score: 0, layer: 2, reason: 'onnx:timeout' }` after 16.7 s; `ANALYZE_IMAGE` returned the same verdict after 22.2 s (session setup included). With the hook removed, the next `ANALYZE_TEXT` returned `ai` in 0.7 s, so the offscreen slot was not stuck. The content-side `ViewportQueue` always decrements `running` in `finally`, but the max-2 queue itself was not instrumented in this pass (code-verified only).
+- **A3 Cache after restart: PASS.** Downloaded both models, closed Chrome through `Browser.close`, relaunched the same profile and port, then ran both models without `DOWNLOAD_MODELS`. Both returned Layer 2 verdicts on `webgpu`; offscreen Network hosts contained only the extension origin (`pbneenhibnnlmnfbkcjmdkohdjmdckoe`) for wasm files. No `huggingface.co` or `us.aws.cdn.hf.co` traffic.
+- **A4 Fresh defaults: PASS.** `CLEAR_MODEL_CACHE` then removed `settings` (defaults: `visionOnnx: false`, `textOnnx: false`). `ANALYZE_IMAGE` returned `{ label: 'unknown', layer: 1, reason: 'metadata:no-markers' }`, `ANALYZE_TEXT` returned `{ label: 'unknown', layer: 2, reason: 'text:disabled' }`, `OFFSCREEN_STATUS` reported `backend: 'none'`, `loadedModels: []`, and the offscreen Network log was empty (no Hugging Face traffic).
+
+### B. Quality measurement on real data (FAIL)
+
+No thresholds or weights were changed. All scores are the verdict `score`, i.e. P(artificial).
+
+**Vision (640 px thumbnails, `visionOnnx` on).** 8 AI-generated files from Wikimedia Commons and 8 pre-2022 photographs.
+
+| AI image | Date | Label | Score |
+| --- | --- | --- | --- |
+| [Algorithmically-generated AI-generated artwork of a futuristic city left in destruction.png](https://commons.wikimedia.org/wiki/File:Algorithmically-generated_AI-generated_artwork_of_a_futuristic_city_left_in_destruction.png) | 2022-10-03 | human | 0.3412 |
+| [AI generated Logo experiment.jpg](https://commons.wikimedia.org/wiki/File:AI_generated_Logo_experiment.jpg) | 2023-08-30 | human | 0.3467 |
+| [AI generated Logo experiment 18a.jpg](https://commons.wikimedia.org/wiki/File:AI_generated_Logo_experiment_18a.jpg) | 2023-08-30 | human | 0.3371 |
+| [AI golem waiting for tasks and providing advice.jpg](https://commons.wikimedia.org/wiki/File:AI_golem_waiting_for_tasks_and_providing_advice.jpg) | 2023-09-14 | human | 0.3411 |
+
+Four other AI files were caught earlier by Layer 1 (`metadata:png-text`, 0.99): the three "Algorithmically-generated landscape artwork..." PNGs (2022-09-29) and "2023-03 AI images ZvD 01.png" (2023-03-09).
+
+| Real photo | Date | Label | Score |
+| --- | --- | --- | --- |
+| [Dülmen, Umland, Sonnenaufgang -- 2012 -- 8084.jpg](https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Umland,_Sonnenaufgang_--_2012_--_8084.jpg) | 2012 | human | 0.3229 |
+| [Ganzenveer bedekt met dauw. (d.j.b.) 02.jpg](https://commons.wikimedia.org/wiki/File:Ganzenveer_bedekt_met_dauw._(d.j.b.)_02.jpg) | 2018 | human | 0.3144 |
+| [04-09-12-Schaupflügen-Fahrenwalde-RalfR-IMG 1232.jpg](https://commons.wikimedia.org/wiki/File:04-09-12-Schaupfl%C3%BCgen-Fahrenwalde-RalfR-IMG_1232.jpg) | 2004 | human | 0.3079 |
+| [A smoky day at the Sugar Bowl--Hupa.jpg](https://commons.wikimedia.org/wiki/File:A_smoky_day_at_the_Sugar_Bowl--Hupa.jpg) | 1923 | human | 0.3296 |
+| [CANADAMIKE.jpg](https://commons.wikimedia.org/wiki/File:CANADAMIKE.jpg) | 2009 | human | 0.3196 |
+| [A touareg at the Festival au Desert near Timbuktu, Mali 2012.jpg](https://commons.wikimedia.org/wiki/File:A_touareg_at_the_Festival_au_Desert_near_Timbuktu,_Mali_2012.jpg) | 2012 | human | 0.3158 |
+| [Capri - 7224.jpg](https://commons.wikimedia.org/wiki/File:Capri_-_7224.jpg) | 2008 | human | 0.3297 |
+| [Albert Reiss LOC ggbain-25651.jpg](https://commons.wikimedia.org/wiki/File:Albert_Reiss_LOC_ggbain-25651.jpg) | 1901-1919 | human | 0.3302 |
+
+Direction is not reversed: photographs score low (P(artificial) 0.31-0.33) and AI art is not scored high. But the model does not separate the two sets at all (AI 0.337-0.347 vs real 0.308-0.330), so all four AI images that reached Layer 2 were missed. **0/8 real photos would be flagged at `threshold = 0.80`.** Layer 1 caught half of the AI set by metadata alone.
+
+**Text (`textOnnx` on, truncation 512).** 5 dated Wikipedia talk-page paragraphs (2021), 5 dated Hacker News comments (2015), 5 AI fixtures from `text-en.json`, plus 5 clean Wikipedia article paragraphs as a control.
+
+| Human text | Date | Label | Score |
+| --- | --- | --- | --- |
+| [Talk:Main Page](https://en.wikipedia.org/w/index.php?title=Talk%3AMain_Page&oldid=1026205180) | 2021-05-31 | ai | 0.9396 |
+| [Talk:Python (programming language)](https://en.wikipedia.org/w/index.php?title=Talk%3APython%20(programming%20language)&oldid=1024963827) | 2021-05-25 | ai | 0.9195 |
+| [Talk:Bitcoin](https://en.wikipedia.org/w/index.php?title=Talk%3ABitcoin&oldid=1025655899) | 2021-05-28 | ai | 0.9463 |
+| [Talk:Climate change](https://en.wikipedia.org/w/index.php?title=Talk%3AClimate%20change&oldid=1025695887) | 2021-05-29 | ai | 0.8013 |
+| [Talk:Association football](https://en.wikipedia.org/w/index.php?title=Talk%3AAssociation%20football&oldid=1026052170) | 2021-05-31 | ai | 0.9856 |
+| [HN comment 9999999](https://news.ycombinator.com/item?id=9999999) | 2015-08-03 | ai | 0.9090 |
+| [HN comment 9999998](https://news.ycombinator.com/item?id=9999998) | 2015-08-03 | human | 0.5853 |
+| [HN comment 9999997](https://news.ycombinator.com/item?id=9999997) | 2015-08-03 | ai | 0.9718 |
+| [HN comment 9999989](https://news.ycombinator.com/item?id=9999989) | 2015-08-03 | ai | 0.9678 |
+| [HN comment 9999987](https://news.ycombinator.com/item?id=9999987) | 2015-08-03 | ai | 0.9830 |
+
+AI fixtures: 5/5 `ai`, scores 0.9859-0.9868. Clean 2021 article prose (Bitcoin, Python, Climate change, Association football, Capri): 5/5 `human`, score 0.0 (the pipeline reports 0 when the winning label is not AI). Removing wiki markup from the talk paragraphs did not help (still 0.88-0.98 `ai`). **4/5 Hacker News comments and 5/5 Wikipedia discussions would be flagged at `threshold = 0.80`**, so the text model is not usable for informal comment text in its current form.
+### C. Static audit (PASS)
+
+- **Network:** `fetch` calls exist only in `background.ts` (AiSList), `offscreen/image-fetcher.ts` (candidate images, `credentials: 'omit'`), `offscreen/vision.ts` (model download) and Transformers.js internals (model files, `useBrowserCache`). `src/content/ui-wrapper.ts:33` matches the word `fetch` only as a reason label (`reasonFetch`). No `XMLHttpRequest`, `WebSocket` or `sendBeacon` anywhere in `src/`.
+- **Manifest:** permissions are `offscreen`, `storage`, `unlimitedStorage`, `alarms`; no `<all_urls>`. `host_permissions` are `https://raw.githubusercontent.com/Override92/AiSList/*`, Hugging Face (`huggingface.co`, `*.hf.co`, `*.huggingface.co`), `i.ytimg.com`, `yt3.ggpht.com`, `pbs.twimg.com`, `i.redd.it`, `preview.redd.it`, `external-preview.redd.it`, `*.fbcdn.net`, `media.licdn.com`, `encrypted-tbn0.gstatic.com`. `media.licdn.com` is unused because LinkedIn is not implemented.
+- **Messaging:** every message type in `src/shared/messages.ts` carries `target`; `isForTarget` guards both listeners. `src/offscreen/` has no `chrome.storage` call (only a comment). `writeWhitelist`, `writeStats`, `writeAisListCache` are called only from `background.ts`.
+- **AiBlock provenance:** `git grep` for `ai-blocker`, `shortsChannelCache`, `ai-blocker-shorts-overlay`, `ownerChannelName` matches only `docs/DEVLOG.md` and `docs/FINDINGS.md`, where AiBlock behaviour is recorded for comparison. No AiBlock code, class names or cache names exist in `src/`.
+- **Repo hygiene:** `git ls-files` contains no `.chrome-profile`, no `text-pl-holdout.json` and no `dom-dumps/`; `git log --all --stat` for those paths is empty. No `sessionid`/`cookie`/`bearer`/`api_key` values. Docs contain only public creator handles (`@airevolutionx`, `@kagesori`) from live verification; commit identity is `SlopShield Dev <dev@localhost>`.
+
+### D. Documentation corrections
+
+`docs/SPEC.md` §5 now lists the optional `visionOnnx`/`threshold` (image) and `textOnnx`/`threshold` (text) transport fields injected by background. §8 replaces `browser-use` with CDP against the owner profile. `docs/PLAN.md` now states that ORT files are copied from `node_modules` into `dist/wasm`, the Phase 2 long-task criterion is a delta versus the extension disabled, and `M3-T9` covers Facebook only (LinkedIn not implemented).

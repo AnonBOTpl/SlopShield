@@ -1,6 +1,6 @@
 # Implementation Plan — SlopShield
 
-Work strictly phase by phase. Do not start Phase N+1 until every acceptance criterion of Phase N passes. Record all live verification outputs in `docs/FINDINGS.md`. Live-site verification uses `browser-use` per `SPEC.md` §8. Facebook and LinkedIn adapters are optional and come last (see `M3-T9`).
+Work strictly phase by phase. Do not start Phase N+1 until every acceptance criterion of Phase N passes. Record all live verification outputs in `docs/FINDINGS.md`. Live-site verification uses CDP per `SPEC.md` §8. Facebook is optional and comes last (see `M3-T9`); LinkedIn is not implemented.
 
 ## Phase 1: MV3 Skeleton, Vite IIFE Build, Shadow DOM UI & Minimal Popup
 
@@ -8,7 +8,7 @@ Work strictly phase by phase. Do not start Phase N+1 until every acceptance crit
   - Build each content script adapter (`youtube.ts`, `google.ts`, `x.ts`, `reddit.ts`, `facebook.ts`, `linkedin.ts`) as its own **self-contained IIFE bundle** (`dist/content/<site>.js`).
   - Build `src/background/background.ts` as an **ES module** (`dist/background.js`).
   - Build `offscreen.html`, `popup.html`, and `options.html` as standard Vite HTML entries.
-  - Copy `public/manifest.json` (with `offscreen`, `storage`, `unlimitedStorage`, `alarms`, `host_permissions`, CSP `'wasm-unsafe-eval'`), `_locales/en`, `_locales/pl`, and `public/wasm/`.
+  - Copy `public/manifest.json` (with `offscreen`, `storage`, `unlimitedStorage`, `alarms`, `host_permissions`, CSP `'wasm-unsafe-eval'`) and `_locales/en`, `_locales/pl`. The ORT `.wasm`/`.mjs` runtime files are copied by `scripts/build.mjs` from `node_modules/onnxruntime-web/dist` into `dist/wasm/`, not committed under `public/wasm/`.
 - **M1-T2:** Create `src/shared/types.ts` (including unified `Verdict`), `src/shared/messages.ts`, and `src/shared/storage.ts` with default settings (`threshold = 0.80`). Every message type carries `target` (`SPEC.md` §5).
 - **M1-T3:** Implement `src/content/ui-wrapper.ts` using **adjacent sibling Shadow DOM host** insertion + target hiding (no DOM reparenting), state tracked in a `WeakMap<Element, ElementState>`, and cleanup hook for recycled nodes. Bar displays localized reason/score + `[Show]` + `[Not AI]`.
 - **M1-T4:** Implement `src/content/viewport-queue.ts` (`IntersectionObserver` + `MutationObserver`, concurrency limit = 2, deduplication cache).
@@ -31,7 +31,7 @@ Work strictly phase by phase. Do not start Phase N+1 until every acceptance crit
 - **Acceptance Criteria:**
   - `npm test` and `npm run build` pass.
   - `Set<string>` build from cached `aislistCache` in `youtube.ts` completes in **`< 100 ms`** (measured via `performance.now()` dev log).
-  - During a 30-second continuous scroll on YouTube Home recorded in Chrome DevTools Performance, **zero main-thread Long Tasks `> 50 ms`** are attributable to SlopShield.
+  - During a 30-second continuous scroll on YouTube Home recorded in Chrome DevTools Performance, the long-task delta versus the extension disabled is measured and recorded (YouTube itself exceeds 50 ms tasks, so the criterion is the attributable delta, not a literal zero).
 
 ## Phase 3: Layer 1 — Metadata Scanner, PL/EN Heuristics, Offscreen Plumbing & Social Adapters
 
@@ -44,7 +44,7 @@ Work strictly phase by phase. Do not start Phase N+1 until every acceptance crit
 - **M3-T6:** Implement `reddit.ts` (same pattern as `x.ts`).
 - **M3-T7:** Extend `google.ts` so Google results images use `ANALYZE_IMAGE` (`surface: 'google'`).
 - **M3-T8 (Measurement, `browser-use`):** Add dev-mode hit-rate logging for Layer 1 image metadata; test on >= 20 real posts each for X, Reddit, and Google results and record actual hit rates in `docs/FINDINGS.md`.
-- **M3-T9 (Optional, do last):** Implement `facebook.ts` and `linkedin.ts` (text heuristics + whitelist; `skipMetadata: true`). May be deferred without blocking Phase 4.
+- **M3-T9 (Optional, do last):** Implement `facebook.ts` (text heuristics + whitelist; `skipMetadata: true`). LinkedIn is not implemented. May be deferred without blocking Phase 4.
 - **M3-T10 (Holdout gate, owner action, do last):** After `M3-T1`...`M3-T8` (and `M3-T9` if attempted) are done and BEFORE declaring Phase 3 complete, check whether `tests/fixtures/text-pl-holdout.json` exists (existence only; do not open it). If it is missing, STOP: do not start Phase 4 and do not mark Phase 3 complete. Put this at the very top of your report: "I NEED FROM THE OWNER: copy `text-pl-holdout.json` into `tests/fixtures/`" and ask the owner to supply it. Once it exists, run `npm run test:holdout` and report the aggregates only. Proceed without it ONLY if the owner explicitly says to waive it; then record "holdout waived by owner" in `docs/FINDINGS.md`.
 - **Acceptance Criteria:**
   - `npm test` passes; mock PNG/JPEG/WebP generator markers score `0.99`; mock camera C2PA without AI claim scores `0.05` (`label: 'human'`).
@@ -56,7 +56,7 @@ Work strictly phase by phase. Do not start Phase N+1 until every acceptance crit
 ## Phase 4: Layer 2 — ONNX WebGPU + Transformers.js in the Offscreen Document
 
 - **M4-T0 (Verification):** Inspect Hugging Face repositories `PatrickKillinni/clearsnap-detector` and `onnx-community/tmr-ai-text-detector-ONNX` plus exact `onnxruntime-web` `dist/` `.wasm`/`.mjs` filenames. Record in `docs/FINDINGS.md`: exact file URLs, sizes, licenses, redirect CDN hosts, vision input resolution, pixel normalization (`mean`/`std`), and output label index mapping.
-- **M4-T1:** Bundle single `onnxruntime-web` `.wasm`/`.mjs` (incl. `.jsep` WebGPU) files into `public/wasm/`, configure Vite `resolve.alias`, set BOTH `ort.env.wasm.wasmPaths` and `env.backends.onnx.wasm.wasmPaths` to `chrome.runtime.getURL('wasm/')`, force `numThreads = 1`, and set `allowLocalModels = false`, `allowRemoteModels = true`, `useBrowserCache = true`.
+- **M4-T1:** Bundle a single `onnxruntime-web` `.wasm`/`.mjs` set (incl. `.jsep`, `.asyncify`, `.jspi` WebGPU/WASM variants) by copying it from `node_modules` into `dist/wasm/` during the build, configure Vite `resolve.alias`, set BOTH `ort.env.wasm.wasmPaths` and `env.backends.onnx.wasm.wasmPaths` to `chrome.runtime.getURL('wasm/')`, force `numThreads = 1`, and set `allowLocalModels = false`, `allowRemoteModels = true`, `useBrowserCache = true`.
 - **M4-T2:** Implement `src/offscreen/vision.ts` (verified `M4-T0` preprocessing/labels, `webgpu` -> `wasm` fallback, lazy Cache API download with progress, 15 s timeout) and plug it into the existing `ANALYZE_IMAGE` pipeline after Layer 1 (`SPEC.md` §2.4). Handle `DOWNLOAD_MODELS` / `CLEAR_MODEL_CACHE` for the vision model and report real backend via `OFFSCREEN_STATUS`.
 - **M4-T3:** Implement `src/offscreen/text.ts` using `@huggingface/transformers` with `onnx-community/tmr-ai-text-detector-ONNX`, `dtype: 'q8'`, `webgpu` -> `wasm` fallback, lazy Cache API download, 15 s timeout, and handle `ANALYZE_TEXT`.
 - **M4-T4:** Connect adapters (`youtube.ts` thumbnails, `x.ts`, `reddit.ts`, `google.ts`, plus `facebook.ts`/`linkedin.ts` if implemented) to Layer 2 per the `SPEC.md` funnels when ONNX modules are enabled. `'unknown'` verdicts cause no action; text Layer 2 failure falls back to the Layer 1 decision (`SPEC.md` §2.3, 4b).

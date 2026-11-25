@@ -142,8 +142,8 @@ Routing rules:
 - A unit test covers the router: a message with a foreign `target` is ignored.
 
 Messages:
-- `ANALYZE_IMAGE`: `{ type: 'ANALYZE_IMAGE', target, id: string, url: string, surface: 'youtube-thumb' | 'x' | 'reddit' | 'google' | 'facebook' | 'linkedin', skipMetadata?: boolean }` → `Verdict` (runs Layer 1 then Layer 2 per §2.4)
-- `ANALYZE_TEXT`: `{ type: 'ANALYZE_TEXT', target, id: string, text: string, langHint?: 'pl' | 'en' }` → `Verdict` (**Layer 2 only**; Layer 1 heuristics run in the content script)
+- `ANALYZE_IMAGE`: `{ type: 'ANALYZE_IMAGE', target, id: string, url: string, surface: 'youtube-thumb' | 'x' | 'reddit' | 'google' | 'facebook' | 'linkedin', skipMetadata?: boolean, visionOnnx?: boolean, threshold?: number }` → `Verdict` (runs Layer 1 then Layer 2 per §2.4). `visionOnnx` and `threshold` are optional transport fields injected by `background.ts` from `settings` before forwarding, because the offscreen document has no `chrome.storage` access.
+- `ANALYZE_TEXT`: `{ type: 'ANALYZE_TEXT', target, id: string, text: string, langHint?: 'pl' | 'en', textOnnx?: boolean, threshold?: number }` → `Verdict` (**Layer 2 only**; Layer 1 heuristics run in the content script). `textOnnx` and `threshold` are injected by `background.ts` the same way.
 - `OFFSCREEN_STATUS`: `{ type: 'OFFSCREEN_STATUS', target }` → `{ ready: boolean, backend: 'webgpu' | 'wasm' | 'none', loadedModels: string[], downloadState: 'idle' | 'downloading' | 'ready' | 'error', progress?: number, error?: string }` (popup polls this)
 - `DOWNLOAD_MODELS`: `{ type: 'DOWNLOAD_MODELS', target, targets: ('vision' | 'text')[] }` → `{ ok: boolean, error?: string }`
 - `CLEAR_MODEL_CACHE`: `{ type: 'CLEAR_MODEL_CACHE', target }` → `{ ok: boolean }`
@@ -189,7 +189,7 @@ Messages:
 
 ## 8. Live Verification Method (`M2-T0`, `M3-T0`, `M4-T0`)
 
-- Live-site checks are performed by the implementing agent with **`browser-use`**, in the owner's Chrome profile where login is required (X, Facebook, LinkedIn; Reddit as needed).
+- Live-site checks are performed by the implementing agent over the **Chrome DevTools Protocol** (CDP) against the owner's Chrome profile (`--remote-debugging-port`), where login is required (X, Facebook, LinkedIn; Reddit as needed). The profile is read-only: no posts, reactions, or account changes.
 - Check both **EN and PL** browser/site UI languages for YouTube and Google (labels and headings differ).
 - For every surface record in `docs/FINDINGS.md`: date, URL pattern, selector(s) chosen, fallback selector(s), and a trimmed `outerHTML` sample (strip names, handles of private persons, tokens, and cookies).
 - Prefer `data-*` attributes, ARIA roles, and structure over class names. Note any selector that depends on localized text.

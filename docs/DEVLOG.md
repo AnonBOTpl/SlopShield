@@ -313,3 +313,26 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Full pass succeeded on WebGPU: text 0.9865 ai, vision 0.3139 human on a 1x1 PNG, hosts limited to huggingface.co, us.aws.cdn.hf.co and the extension origin. Simulated WebGPU failure and the 15 s timeout were not exercised. tsc clean, npm test 41 passed + 1 skipped, build clean.
 
 **Następny krok:** Phase 5 — popup/options/README.
+## 2026-11-25 | M3-T10 correction | commity: brak (docs)
+
+**Zrobiono:** Corrected the earlier M3-T10 reading. Empty `trickyTrue`/`trickyFalse` lists in the holdout output mean that no samples were flagged in those groups, not that the file lacks tricky samples. The holdout only measures whether samples are flagged at 0.80; it is not a recall measurement.
+
+**Decyzje i powód:** The output format never printed group sizes, so the empty lists were misread. No test or fixture was changed.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** None.
+
+**Następny krok:** Phase 4 closure entry.
+
+## 2026-11-25 | Phase 4 closure | commity: brak (docs)
+
+**Zrobiono:** Completed the Phase 4 acceptance pass. PASS: WebGPU failure falls back to WASM for both models (text 0.9865 ai, vision 0.1114 human, backend wasm); the 15 s timeout returns `unknown` with `onnx:timeout` for both models and a following request succeeds in 0.7 s; cached models infer after a Chrome restart with no Hugging Face traffic (only extension-origin wasm requests); fresh defaults with an empty cache produce no network traffic and Layer 1/`text:disabled` verdicts. Static audit PASS: network calls are limited to AiSList, image fetching and model downloads; no `<all_urls>`; AiSList host is narrowed; no AiBlock code; no secrets or sealed files in git. Documentation exceptions applied to SPEC §5/§8 and PLAN (dist/wasm, Phase 2 delta, M3-T9 without LinkedIn).
+
+**Decyzje i powód:** FAIL on quality measurement B: the text model flags 5/5 dated Wikipedia discussions and 4/5 dated Hacker News comments as AI (0.80-0.99), while clean article prose scores 0.0 human; the vision model puts 4/4 AI artwork/logo images at 0.337-0.347 and 8/8 real photos at 0.308-0.330, so it does not separate the classes. Label direction is correct (score = P(artificial)); no thresholds or weights were changed. Phase 5 was not started because this is a model-quality blocker, not a tuning task.
+
+**Odstępstwa od dokumentacji:** The max-2 `ViewportQueue` slot release is code-verified only (`finally` always decrements); the offscreen recovery after timeout was measured. Vision was exercised with 640 px Wikimedia thumbnails through data URLs, so host permissions were not part of that test.
+
+**Problemy / pytania otwarte:** Owner decision needed: keep ONNX text opt-in and documented as unsuitable for comment text, replace the text model, or raise the text Layer 2 gate. Vision needs a model that detects AI artwork, not only photographs. URLs and scores are in `docs/FINDINGS.md`.
+
+**Następny krok:** Wait for the owner's decision before Phase 5.
