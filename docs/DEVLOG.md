@@ -371,3 +371,38 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Optional cleanup: remove the unused dependencies and the Vite ORT alias. The 16-image benchmark is small; the decision is based on a clear false-positive signal, not a precise accuracy estimate.
 
 **Następny krok:** Phase 5 — popup without model controls, options page, README.
+## 2026-11-25 | M5-T1 | commity: 5072e21
+
+**Zrobiono:** Full popup: module toggles (`youtubeAiSList`, `googleAiOverview`, `metadata`, `textHeuristics`), threshold slider 0.50–0.95 with live value, collapse/hide radios, blocked counter, options link. No model controls remain after Layer 2 removal.
+
+**Decyzje i powód:** Settings writes are serialized in `storage.ts`; the first runtime check lost a threshold change when a module toggle wrote a stale snapshot, so `setSettings` now chains read-modify-write cycles.
+
+**Odstępstwa od dokumentacji:** `M5-T1` lists a WebGPU/WASM badge and model download/progress UI; both are gone with ONNX, so the popup shows local status only.
+
+**Problemy / pytania otwarte:** None.
+
+**Następny krok:** M5-T2 options.
+
+## 2026-11-25 | M5-T2 | commity: 5072e21
+
+**Zrobiono:** Options page with AiSList count/update time/last error and a force-refresh button, whitelist list plus manual add, blocked stats, and the AiSList CC BY-NC 4.0 attribution link. All strings localized in PL/EN.
+
+**Decyzje i powód:** Removal of whitelist entries and a stats reset would need new background messages; left out to keep the write-ownership surface unchanged.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** None.
+
+**Następny krok:** M5-T3 README.
+
+## 2026-11-25 | M5-T3 | commity: 5072e21
+
+**Zrobiono:** README with features, unpacked install, privacy/network list, permissions, dev commands, Layer 2 removal note and the AiSList CC BY-NC 4.0 attribution. Manifest trimmed to the permissions the remaining layers use.
+
+**Decyzje i powód:** Removed Hugging Face, YouTube image, Facebook/LinkedIn hosts, `unlimitedStorage`, `wasm-unsafe-eval` and the LinkedIn adapter stub because nothing uses them now.
+
+**Odstępstwa od dokumentacji:** SPEC/PLAN still describe Layer 2; untouched without owner authorisation.
+
+**Problemy / pytania otwarte:** `package.json` still lists `onnxruntime-web` and `@huggingface/transformers` with no imports; optional cleanup. Popup/options restart persistence rides on `chrome.storage.local` and was not separately re-tested after a browser restart.
+
+**Następny krok:** Owner review; optional dependency cleanup and SPEC/PLAN alignment.

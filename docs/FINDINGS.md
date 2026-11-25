@@ -449,3 +449,11 @@ Conclusion: Organika catches AI art but produces too many false positives on rea
 Owner decision after the benchmark corrections: remove ONNX inference entirely. Both text candidates had no AI recall (0/5 fixtures), the current text model flagged 9/10 human comments, and the only working vision candidate (Organika) flagged 4/8 real photos. The extension now uses Layer 0 (`AiSList`) + Layer 1 (image metadata, PL/EN text heuristics). `dist/` dropped from ~86 MB of ORT runtime to 111 KB.
 
 The offscreen document remains for Layer 1 metadata scanning. `docs/SPEC.md` and `docs/PLAN.md` still describe Phase 4 Layer 2 and were not edited (no owner authorisation for those sections).
+## Phase 5 — popup, options, README (2026-11-25)
+
+**Popup** (PL UI, rebuilt extension over CDP): heading and status localized, module checkboxes reflect stored settings, threshold shows 0.80, mode `collapse`, blocked counter reads stats, no console exceptions. Changing the slider to 0.90 and disabling text heuristics in one burst persisted both values after `setSettings` was serialized (`threshold: 0.9`, `textHeuristics: false`); before the fix the second write overwrote the first.
+
+**Options**: blocklist info shows `Handle: 70941` and the refresh timestamp, whitelist renders empty, stats show the blocked total, attribution links to `https://github.com/Override92/AiSList`; no console exceptions.
+
+**Manifest**: permissions are now `offscreen`, `storage`, `alarms`; hosts are AiSList plus the X/Reddit/Google image CDNs. Removed the Hugging Face hosts, YouTube image hosts, Facebook/LinkedIn hosts, `unlimitedStorage`, the `wasm-unsafe-eval` CSP token and the LinkedIn content script. `dist/` is 117 KB.
+
