@@ -1,62 +1,54 @@
 {
-  "extName": {
-    "message": "SlopShield"
-  },
+  "extName": { "message": "SlopShield" },
   "extDescription": {
     "message": "Lokalny filtr prywatnościowy, który zwija lub ukrywa treści wygenerowane przez AI. Bez telemetrii."
   },
-  "popupTagline": {
-    "message": "Lokalne wykrywanie. Zero telemetrii."
-  },
-  "popupMasterToggle": {
-    "message": "Ochrona włączona"
-  },
-  "popupStatusEnabled": {
-    "message": "SlopShield działa."
-  },
-  "popupStatusDisabled": {
-    "message": "SlopShield jest wstrzymany."
-  },
-  "barLabel": {
-    "message": "SlopShield: Prawdopodobnie AI"
-  },
-  "barShow": {
-    "message": "Pokaż"
-  },
-  "barNotAi": {
-    "message": "To nie AI"
-  },
-  "barSkip": {
-    "message": "Następny"
-  },
-  "reasonAiSList": {
-    "message": "trafienie na liście blokad"
-  },
-  "reasonMetadata": {
-    "message": "metadane obrazu"
-  },
-  "reasonHeuristic": {
-    "message": "heurystyki tekstu"
-  },
-  "reasonOnnx": {
-    "message": "model lokalny"
-  },
-  "reasonC2pa": {
-    "message": "poświadczenia treści"
-  },
-  "reasonFetch": {
-    "message": "obraz niedostępny"
-  },
-  "reasonText": {
-    "message": "sygnał tekstowy"
-  },
-  "reasonAiOverview": {
-    "message": "Przegląd od AI"
-  },
-  "optionsTitle": {
-    "message": "Ustawienia SlopShield"
-  },
-  "optionsPlaceholder": {
-    "message": "Pełne ustawienia pojawią się w Phase 5. Przełącznik główny jest w popupie na pasku narzędzi."
+  "popupTagline": { "message": "Lokalne wykrywanie. Zero telemetrii." },
+  "popupMasterToggle": { "message": "Ochrona włączona" },
+  "popupStatusEnabled": { "message": "SlopShield działa." },
+  "popupStatusDisabled": { "message": "SlopShield jest wstrzymany." },
+  "popupModules": { "message": "Moduły" },
+  "popupYoutube": { "message": "Lista blokad YouTube" },
+  "popupGoogle": { "message": "Przegląd AI Google" },
+  "popupMetadata": { "message": "Metadane obrazów" },
+  "popupText": { "message": "Heurystyki tekstu" },
+  "popupThreshold": { "message": "Próg czułości" },
+  "popupThresholdHint": { "message": "Niżej łapie więcej, wyżej jest ostrzej." },
+  "popupMode": { "message": "Akcja" },
+  "popupModeCollapse": { "message": "Zwiń z paskiem" },
+  "popupModeHide": { "message": "Ukryj całkowicie" },
+  "popupBlocked": { "message": "Zablokowane" },
+  "popupOptions": { "message": "Ustawienia" },
+  "barLabel": { "message": "SlopShield: Prawdopodobnie AI" },
+  "barShow": { "message": "Pokaż" },
+  "barNotAi": { "message": "To nie AI" },
+  "barSkip": { "message": "Następny" },
+  "reasonAiSList": { "message": "trafienie na liście blokad" },
+  "reasonMetadata": { "message": "metadane obrazu" },
+  "reasonHeuristic": { "message": "heurystyki tekstu" },
+  "reasonOnnx": { "message": "model lokalny" },
+  "reasonC2pa": { "message": "poświadczenia treści" },
+  "reasonFetch": { "message": "obraz niedostępny" },
+  "reasonText": { "message": "sygnał tekstowy" },
+  "reasonAiOverview": { "message": "Przegląd od AI" },
+  "optionsTitle": { "message": "Ustawienia SlopShield" },
+  "optionsAislist": { "message": "Lista blokad AiSList" },
+  "optionsAislistCount": { "message": "Handle" },
+  "optionsAislistUpdated": { "message": "Zaktualizowano" },
+  "optionsAislistRefresh": { "message": "Odśwież teraz" },
+  "optionsAislistError": { "message": "Ostatni błąd" },
+  "optionsRefreshing": { "message": "Odświeżanie..." },
+  "optionsRefreshed": { "message": "Zaktualizowano" },
+  "optionsRefreshFailed": { "message": "Odświeżanie nie powiodło się" },
+  "optionsNoData": { "message": "Brak zapisanej listy blokad." },
+  "optionsWhitelist": { "message": "Biała lista" },
+  "optionsWhitelistEmpty": { "message": "Nic nie jest jeszcze na białej liście." },
+  "optionsWhitelistAdd": { "message": "Dodaj" },
+  "optionsWhitelistAdded": { "message": "Dodano (lub już było)." },
+  "optionsStats": { "message": "Statystyki" },
+  "optionsStatsTotal": { "message": "Zwinięte lub ukryte elementy" },
+  "optionsAttribution": { "message": "Dane listy blokad" },
+  "optionsAttributionText": {
+    "message": "AiSList autorstwa Override92, licencja CC BY-NC 4.0. Projekt niekomercyjny."
   }
 }

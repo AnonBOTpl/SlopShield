@@ -4,31 +4,125 @@
     <meta charset="utf-8" />
     <title data-i18n="optionsTitle">SlopShield settings</title>
     <style>
+      :root {
+        color-scheme: light dark;
+      }
       body {
         margin: 0;
         padding: 32px;
-        font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font: 14px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif;
         background: #ffffff;
         color: #1f2933;
       }
       main {
-        max-width: 640px;
+        max-width: 680px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
       }
       h1 {
-        margin-top: 0;
-        font-size: 22px;
+        margin: 0;
+        font-size: 24px;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      section {
+        border: 1px solid #d9e2ec;
+        border-radius: 10px;
+        padding: 14px 16px;
       }
       p {
+        margin: 0 0 8px;
         color: #52606d;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      button {
+        font: inherit;
+        padding: 6px 12px;
+        border: 1px solid #9fb3c8;
+        border-radius: 6px;
+        background: #f5f7fa;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #e4ebf2;
+      }
+      input[type='text'] {
+        flex: 1 1 260px;
+        font: inherit;
+        padding: 6px 8px;
+        border: 1px solid #9fb3c8;
+        border-radius: 6px;
+        background: transparent;
+        color: inherit;
+      }
+      ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+      }
+      .muted {
+        font-size: 12px;
+        color: #7b8794;
+      }
+      a {
+        color: #2563eb;
       }
     </style>
   </head>
   <body>
     <main>
       <h1 data-i18n="optionsTitle">SlopShield settings</h1>
-      <p data-i18n="optionsPlaceholder">
-        Full settings arrive in Phase 5. Use the toolbar popup for the master toggle.
-      </p>
+
+      <section>
+        <h2 data-i18n="optionsAislist">AiSList blocklist</h2>
+        <p id="aislist-info" class="muted"></p>
+        <div class="row">
+          <button id="refresh-aislist" type="button" data-i18n="optionsAislistRefresh">Refresh now</button>
+          <span id="aislist-status" class="muted" role="status"></span>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-i18n="optionsWhitelist">Whitelist</h2>
+        <p id="whitelist-empty" data-i18n="optionsWhitelistEmpty">Nothing whitelisted yet.</p>
+        <ul id="whitelist"></ul>
+        <div class="row">
+          <input id="whitelist-input" type="text" placeholder="platform:@handle" />
+          <button id="whitelist-add" type="button" data-i18n="optionsWhitelistAdd">Add</button>
+          <span id="whitelist-status" class="muted" role="status"></span>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-i18n="optionsStats">Statistics</h2>
+        <p id="stats-total"></p>
+        <ul id="stats-modules"></ul>
+      </section>
+
+      <section>
+        <h2 data-i18n="optionsAttribution">Blocklist data</h2>
+        <p data-i18n="optionsAttributionText">
+          AiSList by Override92, licensed CC BY-NC 4.0. This project is non-commercial.
+        </p>
+        <p>
+          <a href="https://github.com/Override92/AiSList" target="_blank" rel="noreferrer">
+            github.com/Override92/AiSList
+          </a>
+        </p>
+      </section>
     </main>
     <script type="module" src="./options.ts"></script>
   </body>

@@ -1,62 +1,54 @@
 {
-  "extName": {
-    "message": "SlopShield"
-  },
+  "extName": { "message": "SlopShield" },
   "extDescription": {
     "message": "Privacy-first local filter that collapses or hides AI-generated content. No telemetry."
   },
-  "popupTagline": {
-    "message": "Local detection. Zero telemetry."
-  },
-  "popupMasterToggle": {
-    "message": "Protection enabled"
-  },
-  "popupStatusEnabled": {
-    "message": "SlopShield is active."
-  },
-  "popupStatusDisabled": {
-    "message": "SlopShield is paused."
-  },
-  "barLabel": {
-    "message": "SlopShield: Likely AI"
-  },
-  "barShow": {
-    "message": "Show"
-  },
-  "barNotAi": {
-    "message": "Not AI"
-  },
-  "barSkip": {
-    "message": "Skip"
-  },
-  "reasonAiSList": {
-    "message": "blocklist match"
-  },
-  "reasonMetadata": {
-    "message": "image metadata"
-  },
-  "reasonHeuristic": {
-    "message": "text heuristics"
-  },
-  "reasonOnnx": {
-    "message": "local model"
-  },
-  "reasonC2pa": {
-    "message": "content credentials"
-  },
-  "reasonFetch": {
-    "message": "image unavailable"
-  },
-  "reasonText": {
-    "message": "text signal"
-  },
-  "reasonAiOverview": {
-    "message": "AI Overview"
-  },
-  "optionsTitle": {
-    "message": "SlopShield settings"
-  },
-  "optionsPlaceholder": {
-    "message": "Full settings arrive in Phase 5. Use the toolbar popup for the master toggle."
+  "popupTagline": { "message": "Local detection. Zero telemetry." },
+  "popupMasterToggle": { "message": "Protection enabled" },
+  "popupStatusEnabled": { "message": "SlopShield is active." },
+  "popupStatusDisabled": { "message": "SlopShield is paused." },
+  "popupModules": { "message": "Modules" },
+  "popupYoutube": { "message": "YouTube blocklist" },
+  "popupGoogle": { "message": "Google AI Overview" },
+  "popupMetadata": { "message": "Image metadata" },
+  "popupText": { "message": "Text heuristics" },
+  "popupThreshold": { "message": "Sensitivity threshold" },
+  "popupThresholdHint": { "message": "Lower catches more, higher is stricter." },
+  "popupMode": { "message": "Action" },
+  "popupModeCollapse": { "message": "Collapse with bar" },
+  "popupModeHide": { "message": "Hide completely" },
+  "popupBlocked": { "message": "Blocked" },
+  "popupOptions": { "message": "Open settings" },
+  "barLabel": { "message": "SlopShield: Likely AI" },
+  "barShow": { "message": "Show" },
+  "barNotAi": { "message": "Not AI" },
+  "barSkip": { "message": "Skip" },
+  "reasonAiSList": { "message": "blocklist match" },
+  "reasonMetadata": { "message": "image metadata" },
+  "reasonHeuristic": { "message": "text heuristics" },
+  "reasonOnnx": { "message": "local model" },
+  "reasonC2pa": { "message": "content credentials" },
+  "reasonFetch": { "message": "image unavailable" },
+  "reasonText": { "message": "text signal" },
+  "reasonAiOverview": { "message": "AI Overview" },
+  "optionsTitle": { "message": "SlopShield settings" },
+  "optionsAislist": { "message": "AiSList blocklist" },
+  "optionsAislistCount": { "message": "Handles" },
+  "optionsAislistUpdated": { "message": "Updated" },
+  "optionsAislistRefresh": { "message": "Refresh now" },
+  "optionsAislistError": { "message": "Last error" },
+  "optionsRefreshing": { "message": "Refreshing..." },
+  "optionsRefreshed": { "message": "Updated" },
+  "optionsRefreshFailed": { "message": "Refresh failed" },
+  "optionsNoData": { "message": "No blocklist cached yet." },
+  "optionsWhitelist": { "message": "Whitelist" },
+  "optionsWhitelistEmpty": { "message": "Nothing whitelisted yet." },
+  "optionsWhitelistAdd": { "message": "Add" },
+  "optionsWhitelistAdded": { "message": "Added (or already present)." },
+  "optionsStats": { "message": "Statistics" },
+  "optionsStatsTotal": { "message": "Items collapsed or hidden" },
+  "optionsAttribution": { "message": "Blocklist data" },
+  "optionsAttributionText": {
+    "message": "AiSList by Override92, licensed CC BY-NC 4.0. This project is non-commercial."
   }
 }

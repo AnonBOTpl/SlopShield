@@ -70,15 +70,22 @@ export async function getSettings(): Promise<Settings> {
   return normalizeSettings(stored[STORAGE_KEYS.settings]);
 }
 
-export async function setSettings(patch: SettingsPatch): Promise<Settings> {
-  const current = await getSettings();
-  const next = normalizeSettings({
-    ...current,
-    ...patch,
-    modules: { ...current.modules, ...(patch.modules ?? {}) },
+let settingsWriteChain: Promise<unknown> = Promise.resolve();
+
+/** Serializes read-modify-write cycles so rapid popup changes cannot overwrite each other. */
+export function setSettings(patch: SettingsPatch): Promise<Settings> {
+  const write = settingsWriteChain.then(async () => {
+    const current = await getSettings();
+    const next = normalizeSettings({
+      ...current,
+      ...patch,
+      modules: { ...current.modules, ...(patch.modules ?? {}) },
+    });
+    await chrome.storage.local.set({ [STORAGE_KEYS.settings]: next });
+    return next;
   });
-  await chrome.storage.local.set({ [STORAGE_KEYS.settings]: next });
-  return next;
+  settingsWriteChain = write.catch(() => undefined);
+  return write;
 }
 
 export async function getWhitelist(): Promise<Whitelist> {

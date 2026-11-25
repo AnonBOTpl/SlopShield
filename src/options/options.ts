@@ -1,10 +1,9 @@
-// TODO(phase-5): whitelist management, AiSList force refresh, stats reset,
-// and CC BY-NC 4.0 / model license attributions (M5-T2).
+import { getAisListCache, getStats, getWhitelist } from '../shared/storage';
+import type { ForceRefreshAisListResponse, AddWhitelistMessage } from '../shared/messages';
 
 function localize(): void {
-  document.documentElement.lang = chrome.i18n.getUILanguage().toLowerCase().startsWith('pl')
-    ? 'pl'
-    : 'en';
+  const language = chrome.i18n.getUILanguage().toLowerCase().startsWith('pl') ? 'pl' : 'en';
+  document.documentElement.lang = language;
 
   for (const element of document.querySelectorAll<HTMLElement>('[data-i18n]')) {
     const key = element.dataset.i18n;
@@ -14,4 +13,126 @@ function localize(): void {
   }
 }
 
-localize();
+function message(key: string): string {
+  return chrome.i18n.getMessage(key);
+}
+
+async function renderAisList(): Promise<void> {
+  const info = document.querySelector<HTMLElement>('#aislist-info');
+  if (!info) return;
+  const cache = await getAisListCache();
+
+  if (!cache) {
+    info.textContent = message('optionsNoData');
+    return;
+  }
+
+  const updated = cache.updatedAt ? new Date(cache.updatedAt).toLocaleString() : '—';
+  const lines = [
+    `${message('optionsAislistCount')}: ${cache.count}`,
+    `${message('optionsAislistUpdated')}: ${updated}`,
+  ];
+  if (cache.lastError) lines.push(`${message('optionsAislistError')}: ${cache.lastError}`);
+  info.textContent = lines.join(' · ');
+}
+
+async function renderWhitelist(): Promise<void> {
+  const list = document.querySelector<HTMLUListElement>('#whitelist');
+  const empty = document.querySelector<HTMLElement>('#whitelist-empty');
+  if (!list || !empty) return;
+
+  const whitelist = await getWhitelist();
+  list.replaceChildren();
+  empty.hidden = whitelist.keys.length > 0;
+  for (const key of whitelist.keys) {
+    const item = document.createElement('li');
+    const code = document.createElement('code');
+    code.textContent = key;
+    item.append(code);
+    list.append(item);
+  }
+}
+
+async function renderStats(): Promise<void> {
+  const total = document.querySelector<HTMLElement>('#stats-total');
+  const modules = document.querySelector<HTMLUListElement>('#stats-modules');
+  if (!total || !modules) return;
+
+  const stats = await getStats();
+  total.textContent = `${message('optionsStatsTotal')}: ${stats.blockedTotal}`;
+  modules.replaceChildren();
+  for (const [name, count] of Object.entries(stats.blockedByModule).sort(([a], [b]) =>
+    a.localeCompare(b),
+  )) {
+    const item = document.createElement('li');
+    item.textContent = `${name}: ${count}`;
+    modules.append(item);
+  }
+}
+
+async function refreshAisList(): Promise<void> {
+  const status = document.querySelector<HTMLElement>('#aislist-status');
+  const button = document.querySelector<HTMLButtonElement>('#refresh-aislist');
+  if (status) status.textContent = message('optionsRefreshing');
+  if (button) button.disabled = true;
+
+  try {
+    const response = (await chrome.runtime.sendMessage({
+      type: 'FORCE_REFRESH_AISLIST',
+      target: 'background',
+    })) as ForceRefreshAisListResponse;
+
+    if (status) {
+      status.textContent = response.ok
+        ? `${message('optionsRefreshed')} (${response.count ?? 0})`
+        : `${message('optionsRefreshFailed')}: ${response.error ?? ''}`;
+    }
+  } catch (error) {
+    if (status) {
+      status.textContent = `${message('optionsRefreshFailed')}: ${
+        error instanceof Error ? error.message : 'error'
+      }`;
+    }
+  } finally {
+    if (button) button.disabled = false;
+    await renderAisList();
+  }
+}
+
+async function addWhitelist(): Promise<void> {
+  const input = document.querySelector<HTMLInputElement>('#whitelist-input');
+  const status = document.querySelector<HTMLElement>('#whitelist-status');
+  if (!input) return;
+
+  const key = input.value.trim();
+  if (!key) return;
+
+  const payload: AddWhitelistMessage = { type: 'ADD_WHITELIST', target: 'background', key };
+  try {
+    await chrome.runtime.sendMessage(payload);
+    input.value = '';
+    if (status) status.textContent = message('optionsWhitelistAdded');
+    await renderWhitelist();
+  } catch (error) {
+    if (status) status.textContent = error instanceof Error ? error.message : 'error';
+  }
+}
+
+function init(): void {
+  localize();
+  document.querySelector('#refresh-aislist')?.addEventListener('click', () => {
+    void refreshAisList();
+  });
+  document.querySelector('#whitelist-add')?.addEventListener('click', () => {
+    void addWhitelist();
+  });
+  document.querySelector('#whitelist-input')?.addEventListener('keydown', (event) => {
+    if ((event as KeyboardEvent).key === 'Enter') void addWhitelist();
+  });
+
+  void Promise.all([renderAisList(), renderWhitelist(), renderStats()]).catch((error: unknown) => {
+    console.error('[SlopShield] options init failed', error);
+  });
+}
+
+init();

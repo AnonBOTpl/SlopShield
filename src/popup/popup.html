@@ -9,8 +9,8 @@
       }
       body {
         margin: 0;
-        min-width: 260px;
-        font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        min-width: 300px;
+        font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
         background: #ffffff;
         color: #1f2933;
       }
@@ -20,40 +20,114 @@
         flex-direction: column;
         gap: 10px;
       }
-      .popup__title {
+      h1 {
         margin: 0;
         font-size: 16px;
-        font-weight: 700;
       }
-      .popup__tagline {
+      .tagline,
+      .status,
+      .hint {
         margin: 0;
         font-size: 12px;
         color: #52606d;
       }
-      .popup__toggle {
+      .toggle {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding-top: 4px;
         font-weight: 600;
         cursor: pointer;
       }
-      .popup__status {
+      fieldset {
         margin: 0;
-        font-size: 12px;
+        padding: 8px 10px;
+        border: 1px solid #d9e2ec;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      legend {
+        padding: 0 4px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
         color: #52606d;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .row label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+      input[type='range'] {
+        width: 100%;
+      }
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      button {
+        font: inherit;
+        padding: 5px 10px;
+        border: 1px solid #9fb3c8;
+        border-radius: 6px;
+        background: #f5f7fa;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #e4ebf2;
       }
     </style>
   </head>
   <body>
     <main class="popup">
-      <h1 class="popup__title" data-i18n="extName">SlopShield</h1>
-      <p class="popup__tagline" data-i18n="popupTagline">Local detection. Zero telemetry.</p>
-      <label class="popup__toggle">
+      <h1 data-i18n="extName">SlopShield</h1>
+      <p class="tagline" data-i18n="popupTagline">Local detection. Zero telemetry.</p>
+      <label class="toggle">
         <input id="enabled" type="checkbox" />
         <span data-i18n="popupMasterToggle">Protection enabled</span>
       </label>
-      <p id="status" class="popup__status" role="status"></p>
+      <p id="status" class="status" role="status"></p>
+
+      <fieldset>
+        <legend data-i18n="popupModules">Modules</legend>
+        <label><input id="module-youtube" type="checkbox" /> <span data-i18n="popupYoutube">YouTube blocklist</span></label>
+        <label><input id="module-google" type="checkbox" /> <span data-i18n="popupGoogle">Google AI Overview</span></label>
+        <label><input id="module-metadata" type="checkbox" /> <span data-i18n="popupMetadata">Image metadata</span></label>
+        <label><input id="module-text" type="checkbox" /> <span data-i18n="popupText">Text heuristics</span></label>
+      </fieldset>
+
+      <div>
+        <div class="row">
+          <span data-i18n="popupThreshold">Sensitivity threshold</span>
+          <strong id="threshold-value">0.80</strong>
+        </div>
+        <input id="threshold" type="range" min="0.5" max="0.95" step="0.01" />
+        <p class="hint" data-i18n="popupThresholdHint">Lower catches more, higher is stricter.</p>
+      </div>
+
+      <fieldset>
+        <legend data-i18n="popupMode">Action</legend>
+        <div class="row">
+          <label><input type="radio" name="mode" value="collapse" /> <span data-i18n="popupModeCollapse">Collapse with bar</span></label>
+          <label><input type="radio" name="mode" value="hide" /> <span data-i18n="popupModeHide">Hide completely</span></label>
+        </div>
+      </fieldset>
+
+      <div class="footer">
+        <span id="blocked" class="hint"></span>
+        <button id="open-options" type="button" data-i18n="popupOptions">Open settings</button>
+      </div>
     </main>
     <script type="module" src="./popup.ts"></script>
   </body>

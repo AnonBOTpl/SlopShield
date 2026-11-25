@@ -19,14 +19,14 @@ const STATUS: OffscreenStatus = {
 };
 
 async function analyzeImage(message: AnalyzeImageMessage): Promise<Verdict> {
+  if (message.skipMetadata) {
+    return { label: 'unknown', score: 0, layer: 1, reason: 'metadata:no-markers' };
+  }
+
   const fetched = await fetchImageBytes(message.url);
   if (!fetched.ok) {
     console.debug('[SlopShield] metadata hit', message.surface, 'fetch:failed');
     return { label: 'unknown', score: 0, layer: 1, reason: 'fetch:failed' };
-  }
-
-  if (message.skipMetadata) {
-    return { label: 'unknown', score: 0, layer: 1, reason: 'metadata:no-markers' };
   }
 
   const verdict = await scanImageMetadata(fetched.bytes);

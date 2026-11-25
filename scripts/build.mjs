@@ -21,7 +21,7 @@ import { build, loadConfigFromFile } from 'vite';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(projectRoot, 'dist');
-const CONTENT_SITES = ['youtube', 'google', 'x', 'reddit', 'facebook', 'linkedin'];
+const CONTENT_SITES = ['youtube', 'google', 'x', 'reddit', 'facebook'];
 const PAGES = ['popup', 'options', 'offscreen'];
 
 const loaded = await loadConfigFromFile(
