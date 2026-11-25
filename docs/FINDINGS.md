@@ -443,3 +443,9 @@ The Organika row above is wrong. Re-running Organika alone in a clean page and t
 At `threshold = 0.80`: 6/8 AI flagged, **4/8 real photos flagged**. At 0.99: 6/8 AI, 2/8 real. The extension runtime reproduces the same scores (city 0.997, logo 0.752, Dülmen 0.995, Sugar Bowl 0.034), so this is the real model behaviour, not a harness artefact.
 
 Conclusion: Organika catches AI art but produces too many false positives on real photographs, and the other three candidates do not separate the classes at all. No tested vision model is acceptable.
+
+## Layer 2 removal (2026-11-25)
+
+Owner decision after the benchmark corrections: remove ONNX inference entirely. Both text candidates had no AI recall (0/5 fixtures), the current text model flagged 9/10 human comments, and the only working vision candidate (Organika) flagged 4/8 real photos. The extension now uses Layer 0 (`AiSList`) + Layer 1 (image metadata, PL/EN text heuristics). `dist/` dropped from ~86 MB of ORT runtime to 111 KB.
+
+The offscreen document remains for Layer 1 metadata scanning. `docs/SPEC.md` and `docs/PLAN.md` still describe Phase 4 Layer 2 and were not edited (no owner authorisation for those sections).

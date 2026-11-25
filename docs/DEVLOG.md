@@ -359,3 +359,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** No tested vision model is acceptable. Text ONNX removal is implemented but uncommitted; the Organika swap is also uncommitted pending the owner's decision.
 
 **Następny krok:** Owner decision: drop ONNX vision as well, or keep it opt-in with documented false positives.
+
+## 2026-11-25 | Layer 2 removal | commity: cbe0343
+
+**Zrobiono:** Removed `src/offscreen/text.ts`, `vision.ts`, `ort-env.ts`, the `ANALYZE_TEXT`/`DOWNLOAD_MODELS`/`CLEAR_MODEL_CACHE` messages, `textOnnx`/`visionOnnx` settings, YouTube thumbnail scanning, and the ORT wasm copy step. The offscreen document now only runs Layer 1 metadata scanning and reports `backend: 'none'`.
+
+**Decyzje i powód:** No tested model passed the quality bar: text candidates had 0/5 AI recall, `tmr` flagged 9/10 humans, and Organika flagged 4/8 real photos (2/8 at 0.99). Keeping a feature that hides real content is worse than dropping it. Layer 0 and Layer 1 stay.
+
+**Odstępstwa od dokumentacji:** SPEC §2.3/§2.4/§5 and PLAN Phase 4 still describe ONNX; not edited without owner authorisation. `package.json` still lists `onnxruntime-web` and `@huggingface/transformers`; no code imports them.
+
+**Problemy / pytania otwarte:** Optional cleanup: remove the unused dependencies and the Vite ORT alias. The 16-image benchmark is small; the decision is based on a clear false-positive signal, not a precise accuracy estimate.
+
+**Następny krok:** Phase 5 — popup without model controls, options page, README.
