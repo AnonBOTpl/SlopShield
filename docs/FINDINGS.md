@@ -414,3 +414,32 @@ Only Organika separates the classes: AI images score 0.983-1.000 except "2023-03
 Both text candidates are safe on human comments but detect none of the AI fixtures (highest 0.030), so they are not usable as detectors. No tested text model combines low false positives with any AI recall.
 
 **Conclusion:** no text replacement exists among the tested candidates; the only working vision candidate is Organika at 337.3 MB fp32 (no int8 build available, and self-quantized files cannot be served from Hugging Face).
+### Correction to the vision benchmark (2026-11-25)
+
+The Organika row above is wrong. Re-running Organika alone in a clean page and through the extension gives different numbers than the multi-model benchmark page, so the earlier "6/8 AI, 0/8 real" result is invalid (the multi-model page most likely mixed WebGPU sessions). Corrected single-model results on the same 16 images:
+
+| AI image | Score |
+| --- | --- |
+| Algorithmically-generated landscape artwork of forest with Shinto shrine.png | 1.000 |
+| ...using negative prompt for green trees.png | 1.000 |
+| ...using negative prompt for round stones.png | 1.000 |
+| Algorithmically-generated AI-generated artwork of a futuristic city left in destruction.png | 0.997 |
+| 2023-03 AI images ZvD 01.png | 0.000 |
+| AI generated Logo experiment.jpg | 0.752 |
+| AI generated Logo experiment 18a.jpg | 0.996 |
+| AI golem waiting for tasks and providing advice.jpg | 1.000 |
+
+| Real photo | Score |
+| --- | --- |
+| Dülmen, Umland, Sonnenaufgang -- 2012 -- 8084.jpg | 0.995 |
+| Ganzenveer bedekt met dauw. (d.j.b.) 02.jpg | 0.000 |
+| 04-09-12-Schaupflügen-Fahrenwalde-RalfR-IMG 1232.jpg | 0.000 |
+| A smoky day at the Sugar Bowl--Hupa.jpg | 0.034 |
+| CANADAMIKE.jpg | 0.918 |
+| A touareg at the Festival au Desert near Timbuktu, Mali 2012.jpg | 0.000 |
+| Capri - 7224.jpg | 0.935 |
+| Albert Reiss LOC ggbain-25651.jpg | 1.000 |
+
+At `threshold = 0.80`: 6/8 AI flagged, **4/8 real photos flagged**. At 0.99: 6/8 AI, 2/8 real. The extension runtime reproduces the same scores (city 0.997, logo 0.752, Dülmen 0.995, Sugar Bowl 0.034), so this is the real model behaviour, not a harness artefact.
+
+Conclusion: Organika catches AI art but produces too many false positives on real photographs, and the other three candidates do not separate the classes at all. No tested vision model is acceptable.

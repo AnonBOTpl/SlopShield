@@ -347,3 +347,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Owner decision: switch vision to Organika (+147 MB, works on AI art), drop text Layer 2, or keep the current text model behind a warning.
 
 **Następny krok:** Implement the chosen option, then Phase 5.
+
+## 2026-11-25 | Vision benchmark correction | commity: brak (docs)
+
+**Zrobiono:** Re-ran Organika/sdxl-detector alone in a clean extension page and through the extension runtime. Corrected numbers are in `docs/FINDINGS.md`: 6/8 AI flagged, but 4/8 real photos flagged at 0.80 (2/8 at 0.99).
+
+**Decyzje i powód:** The earlier multi-model benchmark page reported 0/8 real photos, which the extension runtime contradicted. A single-model rerun matches the runtime exactly, so the multi-model page was unreliable (likely WebGPU session interference). The earlier table is marked wrong rather than deleted.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** No tested vision model is acceptable. Text ONNX removal is implemented but uncommitted; the Organika swap is also uncommitted pending the owner's decision.
+
+**Następny krok:** Owner decision: drop ONNX vision as well, or keep it opt-in with documented false positives.
