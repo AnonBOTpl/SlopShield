@@ -86,9 +86,3 @@ export async function fetchImageBytes(url: string): Promise<FetchResult> {
   }
 }
 
-/** Drops cached bytes; used by `CLEAR_MODEL_CACHE` before Phase 4 exists. */
-export function clearImageCaches(): void {
-  cache.clear();
-  negative.clear();
-  totalBytes = 0;
-}

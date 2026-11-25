@@ -26,7 +26,6 @@ import type {
 } from '../shared/messages';
 import {
   getAisListCache,
-  getSettings,
   getStats,
   getWhitelist,
   writeAisListCache,
@@ -174,27 +173,6 @@ async function forwardToOffscreen(message: OffscreenBoundMessage): Promise<Messa
     }
   };
 
-  if (message.type === 'ANALYZE_IMAGE') {
-    // Offscreen documents cannot read chrome.storage, so gate Layer 2 here.
-    const settings = await getSettings();
-    return deliver({
-      ...message,
-      target: 'offscreen',
-      visionOnnx: settings.modules.visionOnnx,
-      threshold: settings.threshold,
-    });
-  }
-
-  if (message.type === 'ANALYZE_TEXT') {
-    const settings = await getSettings();
-    return deliver({
-      ...message,
-      target: 'offscreen',
-      textOnnx: settings.modules.textOnnx,
-      threshold: settings.threshold,
-    });
-  }
-
   return deliver({ ...message, target: 'offscreen' });
 }
 
@@ -278,10 +256,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       sendResponse({ ok: true });
       return;
     case 'ANALYZE_IMAGE':
-    case 'ANALYZE_TEXT':
     case 'OFFSCREEN_STATUS':
-    case 'DOWNLOAD_MODELS':
-    case 'CLEAR_MODEL_CACHE':
       void forwardToOffscreen(message).then(sendResponse, (error: unknown) => {
         sendResponse({ ok: false, error: errorMessage(error) });
       });

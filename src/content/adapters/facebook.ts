@@ -12,12 +12,11 @@ import { ViewportQueue } from '../viewport-queue';
 import type { AdapterContext } from './shared';
 import {
   analyzeImage,
+  evaluateText,
   isScanableImage,
   loadContext,
-  planText,
   reportBlocked,
   requestWhitelist,
-  resolveTextPlan,
   startAdapter,
 } from './shared';
 
@@ -81,19 +80,18 @@ function considerBlock(block: HTMLElement): void {
     return;
   }
 
-  const plan = planText(text, activeContext.settings);
+  const verdict = evaluateText(text, activeContext.settings);
   const images = [...card.querySelectorAll<HTMLImageElement>(IMAGE_SELECTOR)].filter((img) =>
     isScanableImage(img),
   );
 
-  if (plan.verdict.label !== 'ai' && !plan.tryOnnx && images.length === 0) return;
+  if (verdict.label !== 'ai' && images.length === 0) return;
 
   const mode = activeContext.settings.mode;
 
   activeQueue.enqueue(key, card, async () => {
-    const textVerdict = await resolveTextPlan(plan);
-    if (textVerdict.label === 'ai') {
-      applyVerdict(card, textVerdict, { mode, onNotAi: () => requestWhitelist(key) });
+    if (verdict.label === 'ai') {
+      applyVerdict(card, verdict, { mode, onNotAi: () => requestWhitelist(key) });
       reportBlocked('facebook');
       return;
     }

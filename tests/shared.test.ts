@@ -13,8 +13,6 @@ describe('DEFAULT_SETTINGS', () => {
         googleAiOverview: true,
         metadata: true,
         textHeuristics: true,
-        visionOnnx: false,
-        textOnnx: false,
       },
     });
   });
@@ -34,16 +32,16 @@ describe('normalizeSettings', () => {
   });
 
   it('keeps module overrides and ignores unknown module flags', () => {
-    const settings = normalizeSettings({ modules: { textOnnx: true, bogus: true } });
-    expect(settings.modules.textOnnx).toBe(true);
-    expect(settings.modules.visionOnnx).toBe(false);
+    const settings = normalizeSettings({ modules: { metadata: false, bogus: true } });
+    expect(settings.modules.metadata).toBe(false);
+    expect(settings.modules.textHeuristics).toBe(true);
     expect(settings.modules).not.toHaveProperty('bogus');
   });
 });
 
 describe('isForTarget', () => {
   it('ignores messages addressed to another context', () => {
-    const message = { type: 'ANALYZE_TEXT', target: 'offscreen', id: 'a', text: 'x' };
+    const message = { type: 'ANALYZE_IMAGE', target: 'offscreen', id: 'a', url: 'data:,', surface: 'x' };
     expect(isForTarget(message, 'background')).toBe(false);
     expect(isForTarget(message, 'offscreen')).toBe(true);
   });

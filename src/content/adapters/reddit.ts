@@ -12,12 +12,11 @@ import { ViewportQueue } from '../viewport-queue';
 import type { AdapterContext } from './shared';
 import {
   analyzeImage,
+  evaluateText,
   isScanableImage,
   loadContext,
-  planText,
   reportBlocked,
   requestWhitelist,
-  resolveTextPlan,
   startAdapter,
 } from './shared';
 
@@ -74,21 +73,20 @@ function consider(post: HTMLElement): void {
 
   const language = post.getAttribute('post-language');
   const langHint = language === 'pl' || language === 'en' ? language : undefined;
-  const plan = text ? planText(text, activeContext.settings, langHint) : null;
+  const verdict = text ? evaluateText(text, activeContext.settings, langHint) : null;
 
   const images = [...post.querySelectorAll<HTMLImageElement>(MEDIA_SELECTOR)].filter(
     (img) => isMediaUrl(img.currentSrc || img.src) && isScanableImage(img),
   );
 
-  if (plan?.verdict.label !== 'ai' && !plan?.tryOnnx && images.length === 0) return;
+  if (verdict?.label !== 'ai' && images.length === 0) return;
 
   const mode = activeContext.settings.mode;
   const skipMetadata = !activeContext.settings.modules.metadata;
 
   activeQueue.enqueue(key, post, async () => {
-    const textVerdict = plan ? await resolveTextPlan(plan) : null;
-    if (textVerdict?.label === 'ai') {
-      applyVerdict(post, textVerdict, {
+    if (verdict?.label === 'ai') {
+      applyVerdict(post, verdict, {
         mode,
         onNotAi: () => requestWhitelist(whitelistKey),
       });

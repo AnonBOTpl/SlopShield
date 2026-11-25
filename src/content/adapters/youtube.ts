@@ -13,11 +13,10 @@ import { STORAGE_KEYS, getAisListCache, getSettings, getWhitelist } from '../../
 import type { Settings, Verdict } from '../../shared/types';
 import { applyOverlay, applyVerdict, cleanUpWithin } from '../ui-wrapper';
 import { ViewportQueue } from '../viewport-queue';
-import { analyzeImage, isScanableImage, startAdapter } from './shared';
+import { startAdapter } from './shared';
 
 const CARD_SELECTOR = 'yt-lockup-view-model, ytd-video-renderer';
 const HANDLE_SELECTOR = 'a[href^="/@"]';
-const THUMB_SELECTOR = 'img[src*="ytimg.com"]';
 const TARGET_SELECTOR = 'ytd-rich-item-renderer, ytd-video-renderer, yt-lockup-view-model';
 const CONTENT_ID_PREFIX = 'content-id-';
 const WHITELIST_PREFIX = 'youtube:';
@@ -98,10 +97,7 @@ function consider(card: HTMLElement): void {
   const videoId = videoIdOf(card);
   if (!videoId) return;
 
-  if (!handle || !handles.has(handle)) {
-    if (activeSettings.modules.visionOnnx) considerThumbnail(card, videoId, activeSettings.mode);
-    return;
-  }
+  if (!handle || !handles.has(handle)) return;
 
   const key = `${WHITELIST_PREFIX}${videoId}`;
   if (whitelist.has(`${WHITELIST_PREFIX}${handle}`)) {
@@ -113,25 +109,6 @@ function consider(card: HTMLElement): void {
   const mode = activeSettings.mode;
   activeQueue.enqueue(key, target, () => {
     applyVerdict(target, AISLIST_VERDICT, { mode, onNotAi: () => requestWhitelist(handle) });
-  });
-}
-
-function considerThumbnail(card: HTMLElement, videoId: string, mode: Settings['mode']): void {
-  const activeQueue = queue;
-  if (!activeQueue) return;
-
-  const image = card.querySelector<HTMLImageElement>(THUMB_SELECTOR);
-  if (!image || !isScanableImage(image)) return;
-
-  const target = targetOf(card);
-  const key = `${WHITELIST_PREFIX}thumb:${videoId}`;
-  activeQueue.enqueue(key, target, async () => {
-    const verdict = await analyzeImage(image.currentSrc || image.src, 'youtube-thumb', true);
-    if (verdict?.label !== 'ai') return;
-    applyVerdict(target, verdict, {
-      mode,
-      onNotAi: () => requestWhitelist(`thumb:${videoId}`),
-    });
   });
 }
 

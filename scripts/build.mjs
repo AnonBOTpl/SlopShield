@@ -2,7 +2,7 @@
 /**
  * Multi-pass build for the SlopShield MV3 extension.
  *
- * 1. Clear `dist/` and copy `public/` (manifest, `_locales/`, `wasm/`).
+ * 1. Clear `dist/` and copy `public/` (manifest, `_locales/`).
  * 2. Build `popup.html`, `options.html`, `offscreen.html` as standard Vite HTML
  *    entries. Each page is its own Vite root so its HTML lands at the extension
  *    root (`dist/popup.html`), which the manifest requires.
@@ -44,28 +44,6 @@ const sharedBuild = {
 async function cleanDistAndCopyPublic() {
   await fs.rm(distDir, { recursive: true, force: true });
   await fs.cp(path.join(projectRoot, 'public'), distDir, { recursive: true });
-}
-
-const ORT_DIST = path.join(projectRoot, 'node_modules', 'onnxruntime-web', 'dist');
-const ORT_RUNTIME_FILES = [
-  'ort-wasm-simd-threaded.mjs',
-  'ort-wasm-simd-threaded.wasm',
-  'ort-wasm-simd-threaded.jsep.mjs',
-  'ort-wasm-simd-threaded.jsep.wasm',
-  // Transformers.js picks these variants depending on backend/Safari support.
-  'ort-wasm-simd-threaded.asyncify.mjs',
-  'ort-wasm-simd-threaded.asyncify.wasm',
-  'ort-wasm-simd-threaded.jspi.mjs',
-  'ort-wasm-simd-threaded.jspi.wasm',
-];
-
-/** Copy the local ORT runtime (WASM + WebGPU JSEP) so nothing loads from a CDN. */
-async function copyOrtRuntime() {
-  const wasmDir = path.join(distDir, 'wasm');
-  await fs.mkdir(wasmDir, { recursive: true });
-  for (const file of ORT_RUNTIME_FILES) {
-    await fs.copyFile(path.join(ORT_DIST, file), path.join(wasmDir, file));
-  }
 }
 
 async function buildPage(page) {
@@ -130,7 +108,6 @@ async function buildBackground() {
 }
 
 await cleanDistAndCopyPublic();
-await copyOrtRuntime();
 for (const page of PAGES) {
   await buildPage(page);
 }

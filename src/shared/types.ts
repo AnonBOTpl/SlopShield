@@ -20,8 +20,6 @@ export type ModuleSettings = {
   googleAiOverview: boolean;
   metadata: boolean;
   textHeuristics: boolean;
-  visionOnnx: boolean;
-  textOnnx: boolean;
 };
 
 export type Settings = {

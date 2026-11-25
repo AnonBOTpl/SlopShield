@@ -10,7 +10,6 @@ import { getSettings, getWhitelist } from '../../shared/storage';
 import type {
   AddWhitelistMessage,
   AnalyzeImageMessage,
-  AnalyzeTextMessage,
   IncrementStatsMessage,
 } from '../../shared/messages';
 import type { Settings, Surface, Verdict } from '../../shared/types';
@@ -37,18 +36,14 @@ export async function loadContext(): Promise<AdapterContext> {
   return { settings, whitelist: new Set(whitelist.keys) };
 }
 
-/** SPEC §2.3 text funnel, Layer 1 only (Layer 2 lands in Phase 4). */
+/** SPEC §2.3 text funnel, Layer 1 only. */
 export function evaluateText(
   text: string,
   settings: Settings,
   langHint?: 'pl' | 'en',
 ): Verdict {
-  if (!settings.modules.textHeuristics && !settings.modules.textOnnx) {
-    return { label: 'unknown', score: 0, layer: 1, reason: 'text:modules-off' };
-  }
-
   if (!settings.modules.textHeuristics) {
-    return { label: 'unknown', score: 0, layer: 1, reason: 'text:not-eligible' };
+    return { label: 'unknown', score: 0, layer: 1, reason: 'text:modules-off' };
   }
 
   const lang = langHint ?? detectLanguage(text);
@@ -68,51 +63,6 @@ export function evaluateText(
     layer: 1,
     reason: result.reason,
   };
-}
-
-/** SPEC §2.3: Layer 1 verdict plus whether step 4a should ask Layer 2. */
-export type TextPlan = {
-  verdict: Verdict;
-  text: string;
-  tryOnnx: boolean;
-};
-
-export function planText(text: string, settings: Settings, langHint?: 'pl' | 'en'): TextPlan {
-  const verdict = evaluateText(text, settings, langHint);
-  const language = langHint ?? detectLanguage(text);
-  const ceiling = Math.max(settings.threshold, 0.85);
-  const tryOnnx =
-    settings.modules.textOnnx &&
-    language === 'en' &&
-    text.length >= 120 &&
-    verdict.label !== 'ai' &&
-    verdict.score >= 0.45 &&
-    verdict.score < ceiling;
-
-  return { verdict, text, tryOnnx };
-}
-
-async function analyzeTextOnnx(text: string): Promise<Verdict | null> {
-  const message: AnalyzeTextMessage = {
-    type: 'ANALYZE_TEXT',
-    target: 'background',
-    id: `text:${text.length}:${text.slice(0, 32)}`,
-    text,
-  };
-
-  try {
-    return (await chrome.runtime.sendMessage(message)) as Verdict;
-  } catch {
-    return null;
-  }
-}
-
-/** Resolves a plan: Layer 2 when eligible, otherwise the Layer 1 verdict (4b). */
-export async function resolveTextPlan(plan: TextPlan): Promise<Verdict> {
-  if (!plan.tryOnnx) return plan.verdict;
-  const layer2 = await analyzeTextOnnx(plan.text);
-  if (!layer2 || layer2.label === 'unknown') return plan.verdict;
-  return layer2;
 }
 
 /** SPEC §2.4 step 1: skip icons, avatars and SVG. */

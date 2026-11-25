@@ -24,8 +24,6 @@ export const DEFAULT_SETTINGS: Settings = {
     googleAiOverview: true,
     metadata: true,
     textHeuristics: true,
-    visionOnnx: false,
-    textOnnx: false,
   },
 };
 
@@ -63,8 +61,6 @@ export function normalizeSettings(raw: unknown): Settings {
       ),
       metadata: asBoolean(modules.metadata, DEFAULT_SETTINGS.modules.metadata),
       textHeuristics: asBoolean(modules.textHeuristics, DEFAULT_SETTINGS.modules.textHeuristics),
-      visionOnnx: asBoolean(modules.visionOnnx, DEFAULT_SETTINGS.modules.visionOnnx),
-      textOnnx: asBoolean(modules.textOnnx, DEFAULT_SETTINGS.modules.textOnnx),
     },
   };
 }

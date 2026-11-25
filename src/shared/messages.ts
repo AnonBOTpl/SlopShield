@@ -16,35 +16,10 @@ export type AnalyzeImageMessage = {
   url: string;
   surface: Surface;
   skipMetadata?: boolean;
-  /** Injected by background from settings; offscreen has no storage access. */
-  visionOnnx?: boolean;
-  threshold?: number;
-};
-
-export type AnalyzeTextMessage = {
-  type: 'ANALYZE_TEXT';
-  target: MessageTarget;
-  id: string;
-  text: string;
-  langHint?: 'pl' | 'en';
-  /** Injected by background from settings; offscreen has no storage access. */
-  textOnnx?: boolean;
-  threshold?: number;
 };
 
 export type OffscreenStatusMessage = {
   type: 'OFFSCREEN_STATUS';
-  target: MessageTarget;
-};
-
-export type DownloadModelsMessage = {
-  type: 'DOWNLOAD_MODELS';
-  target: MessageTarget;
-  targets: ('vision' | 'text')[];
-};
-
-export type ClearModelCacheMessage = {
-  type: 'CLEAR_MODEL_CACHE';
   target: MessageTarget;
 };
 
@@ -68,10 +43,7 @@ export type IncrementStatsMessage = {
 
 export type RuntimeMessage =
   | AnalyzeImageMessage
-  | AnalyzeTextMessage
   | OffscreenStatusMessage
-  | DownloadModelsMessage
-  | ClearModelCacheMessage
   | ForceRefreshAisListMessage
   | AddWhitelistMessage
   | IncrementStatsMessage;
@@ -79,21 +51,11 @@ export type RuntimeMessage =
 /** Messages `background.ts` forwards to the offscreen document. */
 export type OffscreenBoundMessage =
   | AnalyzeImageMessage
-  | AnalyzeTextMessage
-  | OffscreenStatusMessage
-  | DownloadModelsMessage
-  | ClearModelCacheMessage;
+  | OffscreenStatusMessage;
 
 export type OkResponse = { ok: boolean };
 export type ForceRefreshAisListResponse = { ok: boolean; count?: number; error?: string };
-export type DownloadModelsResponse = { ok: boolean; error?: string };
-
-export type MessageResponse =
-  | Verdict
-  | OffscreenStatus
-  | OkResponse
-  | ForceRefreshAisListResponse
-  | DownloadModelsResponse;
+export type MessageResponse = Verdict | OffscreenStatus | OkResponse | ForceRefreshAisListResponse;
 
 /**
  * True only when `message` is an object addressed to `target`. Listeners use
