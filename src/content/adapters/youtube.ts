@@ -13,7 +13,7 @@ import { STORAGE_KEYS, getAisListCache, getSettings, getWhitelist } from '../../
 import type { Settings, Verdict } from '../../shared/types';
 import { applyOverlay, applyVerdict, cleanUpWithin } from '../ui-wrapper';
 import { ViewportQueue } from '../viewport-queue';
-import { startAdapter } from './shared';
+import { reportBlocked, startAdapter } from './shared';
 
 const CARD_SELECTOR = 'yt-lockup-view-model, ytd-video-renderer';
 const HANDLE_SELECTOR = 'a[href^="/@"]';
@@ -109,6 +109,7 @@ function consider(card: HTMLElement): void {
   const mode = activeSettings.mode;
   activeQueue.enqueue(key, target, () => {
     applyVerdict(target, AISLIST_VERDICT, { mode, onNotAi: () => requestWhitelist(handle) });
+    reportBlocked('youtube');
   });
 }
 
@@ -155,6 +156,7 @@ function considerShort(reel: HTMLElement): void {
       onNotAi: () => requestWhitelist(handle),
       onSkip: dispatchNextShort,
     });
+    reportBlocked('youtube');
   });
 }
 
@@ -188,6 +190,7 @@ function considerChannelCard(card: HTMLElement): void {
   const mode = activeSettings.mode;
   activeQueue.enqueue(key, target, () => {
     applyVerdict(target, AISLIST_VERDICT, { mode, onNotAi: () => requestWhitelist(handle) });
+    reportBlocked('youtube');
   });
 }
 

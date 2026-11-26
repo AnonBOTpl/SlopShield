@@ -119,8 +119,26 @@
       .footer {
         display: flex;
         align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .module-stats {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 12px;
+        color: var(--ss-muted);
+      }
+      .module-stats li {
+        display: flex;
         justify-content: space-between;
         gap: 8px;
+      }
+      .module-stats:empty {
+        display: none;
       }
       button {
         font: inherit;
@@ -176,8 +194,17 @@
         <label><input type="radio" name="mode" value="hide" /> <span data-i18n="popupModeHide">Hide completely</span></label>
       </fieldset>
 
+      <fieldset>
+        <legend data-i18n="popupBlocked">Blocked</legend>
+        <div class="row">
+          <span data-i18n="popupBlockedTotal">Total</span>
+          <strong id="blocked-total">0</strong>
+        </div>
+        <p id="blocked-empty" class="hint" data-i18n="popupBlockedEmpty">Nothing blocked yet.</p>
+        <ul id="blocked-modules" class="module-stats"></ul>
+      </fieldset>
+
       <div class="footer">
-        <span id="blocked" class="hint"></span>
         <button id="open-options" type="button" data-i18n="popupOptions">Open settings</button>
       </div>
     </main>

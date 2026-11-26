@@ -19,6 +19,13 @@
   "popupModeCollapse": { "message": "Collapse with bar" },
   "popupModeHide": { "message": "Hide completely" },
   "popupBlocked": { "message": "Blocked" },
+  "popupBlockedTotal": { "message": "Total" },
+  "popupBlockedEmpty": { "message": "Nothing blocked yet." },
+  "statYoutube": { "message": "YouTube" },
+  "statGoogle": { "message": "Google" },
+  "statX": { "message": "X" },
+  "statReddit": { "message": "Reddit" },
+  "statFacebook": { "message": "Facebook" },
   "popupOptions": { "message": "Open settings" },
   "barLabel": { "message": "SlopShield: Likely AI" },
   "barShow": { "message": "Show" },
@@ -67,6 +74,7 @@
   "optionsStatsTotal": { "message": "Items collapsed or hidden" },
   "optionsStatsResetButton": { "message": "Reset counters" },
   "optionsStatsReset": { "message": "Counters reset." },
+  "optionsStatsEmpty": { "message": "Nothing blocked yet." },
   "optionsAttribution": { "message": "Blocklist data" },
   "optionsAttributionText": {
     "message": "AiSList by Override92, licensed CC BY-NC 4.0. This project is non-commercial."

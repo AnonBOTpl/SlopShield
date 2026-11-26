@@ -5,6 +5,7 @@ import {
   getWhitelist,
   getXSlopCache,
 } from '../shared/storage';
+import { sortedStatsEntries, statsModuleLabel } from '../shared/stats-display';
 import type {
   AddWhitelistMessage,
   ForceRefreshAisListResponse,
@@ -172,18 +173,18 @@ async function removeManualBlock(key: string): Promise<void> {
 async function renderStats(): Promise<void> {
   const total = document.querySelector<HTMLElement>('#stats-total');
   const modules = document.querySelector<HTMLUListElement>('#stats-modules');
+  const empty = document.querySelector<HTMLElement>('#stats-empty');
   if (!total || !modules) return;
 
   const stats = await getStats();
   total.textContent = `${message('optionsStatsTotal')}: ${stats.blockedTotal}`;
   modules.replaceChildren();
-  for (const [name, count] of Object.entries(stats.blockedByModule).sort(([a], [b]) =>
-    a.localeCompare(b),
-  )) {
+  for (const [name, count] of sortedStatsEntries(stats.blockedByModule)) {
     const item = document.createElement('li');
-    item.textContent = `${name}: ${count}`;
+    item.textContent = `${statsModuleLabel(name)}: ${count}`;
     modules.append(item);
   }
+  if (empty) empty.hidden = stats.blockedTotal > 0;
 }
 
 async function refreshAisList(): Promise<void> {

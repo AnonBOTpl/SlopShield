@@ -1,5 +1,6 @@
 import { getSettings, getStats, setSettings } from '../shared/storage';
-import type { ModuleSettings, SettingsMode } from '../shared/types';
+import { sortedStatsEntries, statsModuleLabel } from '../shared/stats-display';
+import type { ModuleSettings, SettingsMode, Stats } from '../shared/types';
 
 function localize(): void {
   const language = chrome.i18n.getUILanguage().toLowerCase().startsWith('pl') ? 'pl' : 'en';
@@ -21,10 +22,24 @@ function renderStatus(enabled: boolean): void {
   );
 }
 
-function renderBlocked(total: number): void {
-  const blocked = document.querySelector<HTMLElement>('#blocked');
-  if (!blocked) return;
-  blocked.textContent = `${chrome.i18n.getMessage('popupBlocked')}: ${total}`;
+function renderStats(stats: Stats): void {
+  const total = document.querySelector<HTMLElement>('#blocked-total');
+  const list = document.querySelector<HTMLUListElement>('#blocked-modules');
+  const empty = document.querySelector<HTMLElement>('#blocked-empty');
+  if (total) total.textContent = String(stats.blockedTotal);
+  if (!list) return;
+
+  list.replaceChildren();
+  for (const [name, count] of sortedStatsEntries(stats.blockedByModule)) {
+    const item = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = statsModuleLabel(name);
+    const value = document.createElement('strong');
+    value.textContent = String(count);
+    item.append(label, value);
+    list.append(item);
+  }
+  if (empty) empty.hidden = stats.blockedTotal > 0;
 }
 
 function bindModule(id: string, key: keyof ModuleSettings): void {
@@ -49,7 +64,7 @@ async function init(): Promise<void> {
   const [settings, stats] = await Promise.all([getSettings(), getStats()]);
   enabled.checked = settings.enabled;
   renderStatus(settings.enabled);
-  renderBlocked(stats.blockedTotal);
+  renderStats(stats);
 
   threshold.value = String(settings.threshold);
   if (thresholdValue) thresholdValue.textContent = settings.threshold.toFixed(2);

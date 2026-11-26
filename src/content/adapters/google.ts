@@ -73,6 +73,7 @@ function consider(target: HTMLElement): void {
   const mode = activeSettings.mode;
   activeQueue.enqueue(key, target, () => {
     applyVerdict(target, OVERVIEW_VERDICT, { mode, onNotAi: requestWhitelist });
+    reportBlocked('google');
   });
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isForTarget } from '../src/shared/messages';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/shared/storage';
+import { sortedStatsEntries } from '../src/shared/stats-display';
 
 describe('DEFAULT_SETTINGS', () => {
   it('matches the SPEC §6 defaults', () => {
@@ -37,6 +38,25 @@ describe('normalizeSettings', () => {
     expect(settings.modules.metadata).toBe(false);
     expect(settings.modules.textHeuristics).toBe(true);
     expect(settings.modules).not.toHaveProperty('bogus');
+  });
+});
+
+describe('sortedStatsEntries', () => {
+  it('drops zero counters and orders known modules first', () => {
+    expect(
+      sortedStatsEntries({ facebook: 2, x: 5, google: 0, zzz: 1, youtube: 9, reddit: 3 }),
+    ).toEqual([
+      ['youtube', 9],
+      ['x', 5],
+      ['reddit', 3],
+      ['facebook', 2],
+      ['zzz', 1],
+    ]);
+  });
+
+  it('returns an empty list when nothing was blocked', () => {
+    expect(sortedStatsEntries({ youtube: 0 })).toEqual([]);
+    expect(sortedStatsEntries({})).toEqual([]);
   });
 });
 

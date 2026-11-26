@@ -19,6 +19,13 @@
   "popupModeCollapse": { "message": "Zwiń z paskiem" },
   "popupModeHide": { "message": "Ukryj całkowicie" },
   "popupBlocked": { "message": "Zablokowane" },
+  "popupBlockedTotal": { "message": "Razem" },
+  "popupBlockedEmpty": { "message": "Nic nie zablokowano." },
+  "statYoutube": { "message": "YouTube" },
+  "statGoogle": { "message": "Google" },
+  "statX": { "message": "X" },
+  "statReddit": { "message": "Reddit" },
+  "statFacebook": { "message": "Facebook" },
   "popupOptions": { "message": "Ustawienia" },
   "barLabel": { "message": "SlopShield: Prawdopodobnie AI" },
   "barShow": { "message": "Pokaż" },
@@ -67,6 +74,7 @@
   "optionsStatsTotal": { "message": "Zwinięte lub ukryte elementy" },
   "optionsStatsResetButton": { "message": "Wyzeruj liczniki" },
   "optionsStatsReset": { "message": "Liczniki wyzerowane." },
+  "optionsStatsEmpty": { "message": "Nic nie zablokowano." },
   "optionsAttribution": { "message": "Dane listy blokad" },
   "optionsAttributionText": {
     "message": "AiSList autorstwa Override92, licencja CC BY-NC 4.0. Projekt niekomercyjny."
