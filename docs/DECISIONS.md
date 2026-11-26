@@ -44,3 +44,13 @@ Recorded here so a future session does not silently pick a direction:
 - Facebook may become default-off/experimental or be removed.
 - A sealed positive set of real AI slop must be collected by a separate session before any recall measurement; the human holdout stays untouched.
 - The project license is still TBD; AiSList data stays CC BY-NC 4.0 with attribution.
+
+## 2026-11-26 — KillSlop X list, not the unlicensed blockedforaireply data
+
+**Context:** The owner may publish the extension on GitHub later. `blockedforaireply.com` has no data licence; the MIT userscript found on Greasy Fork covers script code only (see `FINDINGS.md`). KillSlop publishes its X export under CC BY-SA 4.0 with an explicit attribution string.
+
+**Decision:** Ship the KillSlop X export (`export/x-accounts.json`) as an opt-out Layer 0 list for X. Fetch it in the background every 6 h, reject the payload when the `license` field is not `CC-BY-SA-4.0`, credit KillSlop in options and README, and never bundle the data. Skip `x:u:<id>` rows.
+
+**Consequences:** No licence risk and share-alike is satisfied because nothing is redistributed. Coverage is small today: 29 accounts, 10 of them with a handle, so the list hides few replies. The unlicensed levelsio data is not used. The Sync path is source-agnostic: a larger CC-licensed list is a URL and parser change.
+
+**Revisit if:** KillSlop publishes the merged levelsio/Clankwall rows in the export, or a larger CC0/CC BY-SA X list appears.

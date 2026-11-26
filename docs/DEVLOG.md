@@ -488,3 +488,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Still unresolved whether the owner accepts an unlicensed data source for personal use. The X adapter would consume `api/usernames.txt`; IDs would need a mapping table.
 
 **Następny krok:** Owner decides between this list and the CC BY-SA KillSlop X export.
+
+## 2026-11-26 | KillSlop X blocklist | commity: 5bb1130
+
+**Zrobiono:** Added `src/modules/xslop.ts`: fetch `api.killslop.app/api/v1/export/x-accounts.json`, refuse a payload whose `license` is not `CC-BY-SA-4.0`, keep `x:@handle` rows and skip `x:u:` ids. `background.ts` syncs it on install/startup and a 6-hour alarm into `xslopCache`; `x.ts` matches the handle before text heuristics with reason `xslop:handle`, whitelist first and manual marks before the list. New `modules.xBlocklist` toggle, options section with count/date/licence/refresh, PL/EN strings, host permission, attribution in README, 7 parser tests.
+
+**Decyzje i powód:** Owner asked for the option that stays safe if the project is published. KillSlop's export is explicitly CC BY-SA 4.0; the levelsio list has no data licence. See `DECISIONS.md`.
+
+**Odstępstwa od dokumentacji:** `docs/SPEC.md` §3/§7 and the `AGENTS.md` directory tree do not yet mention this source; editing them needs owner approval. Recorded the live sizes in `FINDINGS.md`.
+
+**Problemy / pytania otwarte:** The export is small (29 accounts, 10 handles), so the X list barely fires; the 19 numeric-id rows stay unused because the DOM exposes handles. Not exercised in a browser this session.
+
+**Następny krok:** Reload the unpacked build, check options shows the count and that a listed handle collapses as `lista odpowiedzi AI na X`.
