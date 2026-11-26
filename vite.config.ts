@@ -8,12 +8,6 @@ import { defineConfig } from 'vitest/config';
  */
 export default defineConfig({
   publicDir: 'public',
-  resolve: {
-    // Single ORT build with WebGPU + WASM; runtime files are copied to dist/wasm.
-    alias: [{ find: /^onnxruntime-web$/, replacement: 'onnxruntime-web/all' }],
-    // Pick the extern-WASM build so binaries load from dist/wasm, not a CDN.
-    conditions: ['onnxruntime-web-use-extern-wasm'],
-  },
   base: '/',
   build: {
     outDir: 'dist',
