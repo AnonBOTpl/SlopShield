@@ -500,3 +500,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** The export is small (29 accounts, 10 handles), so the X list barely fires; the 19 numeric-id rows stay unused because the DOM exposes handles. Not exercised in a browser this session.
 
 **Następny krok:** Reload the unpacked build, check options shows the count and that a listed handle collapses as `lista odpowiedzi AI na X`.
+
+## 2026-11-26 | Working block counters | commity: 124e154
+
+**Zrobiono:** The statistics section stayed at zero because the YouTube adapter never sent `INCREMENT_STATS` and the Google adapter reported only image hits, not the AI Overview collapse. Both now report on every collapse. Added `src/shared/stats-display.ts`: localized module names, fixed order, zero counters hidden. The popup shows a total plus a per-module list; options shows the same split with an empty state. Two tests for the ordering helper.
+
+**Decyzje i powód:** The owner reads the counters to judge whether the extension does anything, so a permanently zero panel is worse than no panel. Counters stay aggregate, with no per-item history, to keep the privacy claim.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Totals are debounced 2 s and flushed by the service worker, so a kill inside that window can drop increments. Counters were already persisted before this change; no migration needed. Not exercised in a browser this session.
+
+**Następny krok:** Reload the unpacked build and confirm YouTube collapses raise the YouTube counter.
