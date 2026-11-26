@@ -476,3 +476,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** The fix was not re-run in a browser in this session; `tsc`, `npm test` (41 passed, 1 skipped) and `npm run build` passed. A page reload still re-collapses the item, because reveal state is memory-only.
 
 **Następny krok:** Owner reloads the unpacked extension and confirms the bar disappears and the thumbnail fills its cell.
+
+## 2026-11-26 | Blocked for AI Reply licence check | commity: brak (docs)
+
+**Zrobiono:** Read the Greasy Fork userscript `606296-blocked-for-ai-reply` and the `blockedforaireply.com` page. Confirmed it is the same list we already recorded, that its MIT licence covers glaurossi's script code only, and that the script downloads `api/ids.txt` (numeric X user IDs) instead of embedding the data. Details in `FINDINGS.md`.
+
+**Decyzje i powód:** The owner asked whether the found MIT licence changes the earlier "no explicit data licence" note. It does not: MIT on the script says nothing about the list, and the site offers no data licence. Recorded the ID-versus-handle point because our X adapter only reads handles.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Still unresolved whether the owner accepts an unlicensed data source for personal use. The X adapter would consume `api/usernames.txt`; IDs would need a mapping table.
+
+**Następny krok:** Owner decides between this list and the CC BY-SA KillSlop X export.
