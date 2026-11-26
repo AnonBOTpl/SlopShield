@@ -1,7 +1,14 @@
-import { getAisListCache, getManualBlocklist, getStats, getWhitelist } from '../shared/storage';
+import {
+  getAisListCache,
+  getManualBlocklist,
+  getStats,
+  getWhitelist,
+  getXSlopCache,
+} from '../shared/storage';
 import type {
   AddWhitelistMessage,
   ForceRefreshAisListResponse,
+  ForceRefreshXSlopResponse,
   OkResponse,
   RemoveManualBlockMessage,
   RemoveWhitelistMessage,
@@ -38,6 +45,30 @@ async function renderAisList(): Promise<void> {
   const lines = [
     `${message('optionsAislistCount')}: ${cache.count}`,
     `${message('optionsAislistUpdated')}: ${updated}`,
+  ];
+  if (cache.lastError) lines.push(`${message('optionsAislistError')}: ${cache.lastError}`);
+  info.textContent = lines.join(' · ');
+}
+
+async function renderXSlop(): Promise<void> {
+  const info = document.querySelector<HTMLElement>('#xslop-info');
+  if (!info) return;
+  const cache = await getXSlopCache();
+
+  if (!cache || cache.count === 0) {
+    info.textContent = message('optionsNoData');
+    if (cache?.lastError) {
+      info.textContent += ` · ${message('optionsAislistError')}: ${cache.lastError}`;
+      return;
+    }
+    return;
+  }
+
+  const updated = cache.updatedAt ? new Date(cache.updatedAt).toLocaleString() : '—';
+  const lines = [
+    `${message('optionsXSlopCount')}: ${cache.count}`,
+    `${message('optionsAislistUpdated')}: ${updated}`,
+    cache.license,
   ];
   if (cache.lastError) lines.push(`${message('optionsAislistError')}: ${cache.lastError}`);
   info.textContent = lines.join(' · ');
@@ -184,6 +215,35 @@ async function refreshAisList(): Promise<void> {
   }
 }
 
+async function refreshXSlop(): Promise<void> {
+  const status = document.querySelector<HTMLElement>('#xslop-status');
+  const button = document.querySelector<HTMLButtonElement>('#refresh-xslop');
+  if (status) status.textContent = message('optionsRefreshing');
+  if (button) button.disabled = true;
+
+  try {
+    const response = (await chrome.runtime.sendMessage({
+      type: 'FORCE_REFRESH_XSLOP',
+      target: 'background',
+    })) as ForceRefreshXSlopResponse;
+
+    if (status) {
+      status.textContent = response.ok
+        ? `${message('optionsRefreshed')} (${response.count ?? 0})`
+        : `${message('optionsRefreshFailed')}: ${response.error ?? ''}`;
+    }
+  } catch (error) {
+    if (status) {
+      status.textContent = `${message('optionsRefreshFailed')}: ${
+        error instanceof Error ? error.message : 'error'
+      }`;
+    }
+  } finally {
+    if (button) button.disabled = false;
+    await renderXSlop();
+  }
+}
+
 async function addWhitelist(): Promise<void> {
   const input = document.querySelector<HTMLInputElement>('#whitelist-input');
   const status = document.querySelector<HTMLElement>('#whitelist-status');
@@ -208,6 +268,9 @@ function init(): void {
   document.querySelector('#refresh-aislist')?.addEventListener('click', () => {
     void refreshAisList();
   });
+  document.querySelector('#refresh-xslop')?.addEventListener('click', () => {
+    void refreshXSlop();
+  });
   document.querySelector('#whitelist-add')?.addEventListener('click', () => {
     void addWhitelist();
   });
@@ -220,6 +283,7 @@ function init(): void {
 
   void Promise.all([
     renderAisList(),
+    renderXSlop(),
     renderWhitelist(),
     renderManualBlocklist(),
     renderStats(),

@@ -9,6 +9,7 @@
   "popupStatusDisabled": { "message": "SlopShield jest wstrzymany." },
   "popupModules": { "message": "Moduły" },
   "popupYoutube": { "message": "Lista blokad YouTube" },
+  "popupXBlocklist": { "message": "Lista odpowiedzi AI na X" },
   "popupGoogle": { "message": "Przegląd AI Google" },
   "popupMetadata": { "message": "Metadane obrazów" },
   "popupText": { "message": "Heurystyki tekstu" },
@@ -26,6 +27,7 @@
   "barMarkedSlop": { "message": "Oznaczono" },
   "barSkip": { "message": "Następny" },
   "reasonAiSList": { "message": "trafienie na liście blokad" },
+  "reasonXSlop": { "message": "lista odpowiedzi AI na X" },
   "reasonMetadata": { "message": "metadane obrazu" },
   "reasonHeuristic": { "message": "heurystyki tekstu" },
   "reasonOnnx": { "message": "model lokalny" },
@@ -44,6 +46,12 @@
   "optionsRefreshed": { "message": "Zaktualizowano" },
   "optionsRefreshFailed": { "message": "Odświeżanie nie powiodło się" },
   "optionsNoData": { "message": "Brak zapisanej listy blokad." },
+  "optionsXSlop": { "message": "Lista odpowiedzi AI na X" },
+  "optionsXSlopCount": { "message": "Konta z handle" },
+  "optionsXSlopRefresh": { "message": "Odśwież teraz" },
+  "optionsXSlopAttribution": {
+    "message": "Lista autorstwa KillSlop, licencja CC BY-SA 4.0. Używane są tylko konta już przez nią publikowane; wpisy bez handle są pomijane."
+  },
   "optionsWhitelist": { "message": "Biała lista" },
   "optionsWhitelistEmpty": { "message": "Nic nie jest jeszcze na białej liście." },
   "optionsWhitelistAdd": { "message": "Dodaj" },

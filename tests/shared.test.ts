@@ -10,6 +10,7 @@ describe('DEFAULT_SETTINGS', () => {
       mode: 'collapse',
       modules: {
         youtubeAiSList: true,
+        xBlocklist: true,
         googleAiOverview: true,
         metadata: true,
         textHeuristics: true,

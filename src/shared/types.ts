@@ -17,6 +17,7 @@ export type SettingsMode = 'collapse' | 'hide';
 
 export type ModuleSettings = {
   youtubeAiSList: boolean;
+  xBlocklist: boolean;
   googleAiOverview: boolean;
   metadata: boolean;
   textHeuristics: boolean;
@@ -50,6 +51,17 @@ export type AisListCache = {
   handles: string[];
   count: number;
   sourceUrl: string;
+  lastError?: string;
+};
+
+/** KillSlop X reply list, fetched at runtime under CC BY-SA 4.0. */
+export type XSlopCache = {
+  updatedAt: number;
+  handles: string[];
+  count: number;
+  sourceUrl: string;
+  license: string;
+  attribution: string;
   lastError?: string;
 };
 

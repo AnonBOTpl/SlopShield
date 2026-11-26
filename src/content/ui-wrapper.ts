@@ -17,6 +17,7 @@ const FALLBACK_TEXT: Record<string, string> = {
   barMarkedSlop: 'Marked',
   barSkip: 'Skip',
   reasonAiSList: 'blocklist match',
+  reasonXSlop: 'X reply blocklist',
   reasonMetadata: 'image metadata',
   reasonHeuristic: 'text heuristics',
   reasonOnnx: 'local model',
@@ -29,6 +30,7 @@ const FALLBACK_TEXT: Record<string, string> = {
 
 const REASON_KEYS: Record<string, string> = {
   aislist: 'reasonAiSList',
+  xslop: 'reasonXSlop',
   metadata: 'reasonMetadata',
   heuristic: 'reasonHeuristic',
   onnx: 'reasonOnnx',

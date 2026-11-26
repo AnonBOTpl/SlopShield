@@ -18,9 +18,18 @@ import {
   createAisListCache,
   parseAisList,
 } from '../modules/aislist';
+import {
+  XSLOP_LICENSE,
+  XSLOP_SOURCE_URL,
+  XSLOP_SYNC_ALARM,
+  XSLOP_SYNC_PERIOD_MINUTES,
+  createXSlopCache,
+  parseXSlopExport,
+} from '../modules/xslop';
 import { isForTarget } from '../shared/messages';
 import type {
   ForceRefreshAisListResponse,
+  ForceRefreshXSlopResponse,
   MessageResponse,
   OffscreenBoundMessage,
 } from '../shared/messages';
@@ -29,10 +38,12 @@ import {
   getManualBlocklist,
   getStats,
   getWhitelist,
+  getXSlopCache,
   writeAisListCache,
   writeManualBlocklist,
   writeStats,
   writeWhitelist,
+  writeXSlopCache,
 } from '../shared/storage';
 import type { OffscreenStatus } from '../shared/types';
 
@@ -50,6 +61,7 @@ const IDLE_OFFSCREEN_STATUS: OffscreenStatus = {
 
 let retryAttempt = 0;
 let syncInFlight: Promise<ForceRefreshAisListResponse> | null = null;
+let xSlopInFlight: Promise<ForceRefreshXSlopResponse> | null = null;
 let creatingOffscreen: Promise<void> | null = null;
 let statsTimer: ReturnType<typeof setTimeout> | null = null;
 let statsChain: Promise<void> = Promise.resolve();
@@ -59,11 +71,20 @@ const pendingStats = new Map<string, number>();
 
 async function ensurePeriodicAlarm(): Promise<void> {
   const existing = await chrome.alarms.get(AISLIST_SYNC_ALARM);
-  if (existing) return;
-  chrome.alarms.create(AISLIST_SYNC_ALARM, {
-    delayInMinutes: AISLIST_SYNC_PERIOD_MINUTES,
-    periodInMinutes: AISLIST_SYNC_PERIOD_MINUTES,
-  });
+  if (!existing) {
+    chrome.alarms.create(AISLIST_SYNC_ALARM, {
+      delayInMinutes: AISLIST_SYNC_PERIOD_MINUTES,
+      periodInMinutes: AISLIST_SYNC_PERIOD_MINUTES,
+    });
+  }
+
+  const xSlopAlarm = await chrome.alarms.get(XSLOP_SYNC_ALARM);
+  if (!xSlopAlarm) {
+    chrome.alarms.create(XSLOP_SYNC_ALARM, {
+      delayInMinutes: XSLOP_SYNC_PERIOD_MINUTES,
+      periodInMinutes: XSLOP_SYNC_PERIOD_MINUTES,
+    });
+  }
 }
 
 function errorMessage(error: unknown): string {
@@ -112,11 +133,56 @@ async function syncAisList(): Promise<ForceRefreshAisListResponse> {
 async function ensureInitialSync(): Promise<void> {
   const cache = await getAisListCache();
   const stale = !cache || Date.now() - cache.updatedAt > AISLIST_SYNC_PERIOD_MINUTES * 60_000;
-  if (!stale) return;
-  // A pending retry alarm means a failed attempt is already scheduled; do not hammer the source.
-  const retryPending = await chrome.alarms.get(AISLIST_RETRY_ALARM);
-  if (retryPending) return;
-  await syncAisList();
+  if (stale) {
+    // A pending retry alarm means a failed attempt is already scheduled; do not hammer the source.
+    const retryPending = await chrome.alarms.get(AISLIST_RETRY_ALARM);
+    if (!retryPending) await syncAisList();
+  }
+
+  const xSlopCache = await getXSlopCache();
+  const xSlopStale =
+    !xSlopCache || Date.now() - xSlopCache.updatedAt > XSLOP_SYNC_PERIOD_MINUTES * 60_000;
+  if (xSlopStale) await syncXSlop();
+}
+
+/**
+ * KillSlop X list sync (CC BY-SA 4.0, never bundled). The licence field is
+ * checked before caching, so a relicensed or replaced source is rejected
+ * instead of silently used. A failure keeps the previous list and schedules
+ * the next attempt on the regular alarm instead of a dedicated retry chain.
+ */
+async function syncXSlop(): Promise<ForceRefreshXSlopResponse> {
+  if (xSlopInFlight) return xSlopInFlight;
+
+  xSlopInFlight = (async (): Promise<ForceRefreshXSlopResponse> => {
+    try {
+      const response = await fetch(XSLOP_SOURCE_URL, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const parsed = parseXSlopExport(await response.json());
+
+      await writeXSlopCache(createXSlopCache(parsed.handles));
+      console.debug('[SlopShield] KillSlop X list synced', parsed.handles.length);
+      return { ok: true, count: parsed.handles.length };
+    } catch (error) {
+      const message = errorMessage(error);
+      const existing = await getXSlopCache();
+      await writeXSlopCache({
+        updatedAt: existing?.updatedAt ?? 0,
+        handles: existing?.handles ?? [],
+        count: existing?.count ?? 0,
+        sourceUrl: XSLOP_SOURCE_URL,
+        license: existing?.license ?? XSLOP_LICENSE,
+        attribution: existing?.attribution ?? '',
+        lastError: message,
+      });
+      console.warn('[SlopShield] KillSlop X list sync failed:', message);
+      return { ok: false, error: message };
+    } finally {
+      xSlopInFlight = null;
+    }
+  })();
+
+  return xSlopInFlight;
 }
 
 async function hasOffscreen(): Promise<boolean> {
@@ -280,6 +346,10 @@ chrome.alarms.onAlarm.addListener((alarm) => {
     void syncAisList();
     return;
   }
+  if (alarm.name === XSLOP_SYNC_ALARM) {
+    void syncXSlop();
+    return;
+  }
   if (alarm.name === OFFSCREEN_IDLE_ALARM) {
     void closeOffscreen();
   }
@@ -292,6 +362,11 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     case 'FORCE_REFRESH_AISLIST':
       void syncAisList().then(sendResponse, (error: unknown) => {
         sendResponse({ ok: false, error: errorMessage(error) } satisfies ForceRefreshAisListResponse);
+      });
+      return true;
+    case 'FORCE_REFRESH_XSLOP':
+      void syncXSlop().then(sendResponse, (error: unknown) => {
+        sendResponse({ ok: false, error: errorMessage(error) } satisfies ForceRefreshXSlopResponse);
       });
       return true;
     case 'ADD_WHITELIST':

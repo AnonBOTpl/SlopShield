@@ -7,6 +7,7 @@
   "permissions": ["offscreen", "storage", "alarms"],
   "host_permissions": [
     "https://raw.githubusercontent.com/Override92/AiSList/*",
+    "https://api.killslop.app/*",
     "https://pbs.twimg.com/*",
     "https://i.redd.it/*",
     "https://preview.redd.it/*",

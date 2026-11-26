@@ -6,7 +6,12 @@
  */
 import { detectLanguage } from '../../modules/language-detect';
 import { scoreTextHeuristics } from '../../modules/text-heuristics';
-import { getManualBlocklist, getSettings, getWhitelist } from '../../shared/storage';
+import {
+  getManualBlocklist,
+  getSettings,
+  getWhitelist,
+  getXSlopCache,
+} from '../../shared/storage';
 import type {
   AddManualBlockMessage,
   AddWhitelistMessage,
@@ -22,6 +27,8 @@ export type AdapterContext = {
   settings: Settings;
   whitelist: Set<string>;
   manualBlocklist: Set<string>;
+  /** KillSlop X handles, normalized as `@handle`. Empty until the first sync. */
+  xSlopHandles: Set<string>;
 };
 
 type SlopShieldScope = typeof globalThis & {
@@ -34,15 +41,17 @@ export function startAdapter(platform: AdapterPlatform): void {
 }
 
 export async function loadContext(): Promise<AdapterContext> {
-  const [settings, whitelist, manualBlocklist] = await Promise.all([
+  const [settings, whitelist, manualBlocklist, xSlopCache] = await Promise.all([
     getSettings(),
     getWhitelist(),
     getManualBlocklist(),
+    getXSlopCache(),
   ]);
   return {
     settings,
     whitelist: new Set(whitelist.keys),
     manualBlocklist: new Set(manualBlocklist.keys),
+    xSlopHandles: new Set(xSlopCache?.handles ?? []),
   };
 }
 

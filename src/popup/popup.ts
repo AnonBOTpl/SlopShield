@@ -56,6 +56,7 @@ async function init(): Promise<void> {
 
   const moduleInputs: [string, keyof ModuleSettings][] = [
     ['module-youtube', 'youtubeAiSList'],
+    ['module-xslop', 'xBlocklist'],
     ['module-google', 'googleAiOverview'],
     ['module-metadata', 'metadata'],
     ['module-text', 'textHeuristics'],

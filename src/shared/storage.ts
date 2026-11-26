@@ -13,11 +13,13 @@ import type {
   Settings,
   Stats,
   Whitelist,
+  XSlopCache,
 } from './types';
 
 export const STORAGE_KEYS = {
   settings: 'settings',
   aislistCache: 'aislistCache',
+  xslopCache: 'xslopCache',
   whitelist: 'whitelist',
   manualBlocklist: 'manualBlocklist',
   stats: 'stats',
@@ -29,6 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mode: 'collapse',
   modules: {
     youtubeAiSList: true,
+    xBlocklist: true,
     googleAiOverview: true,
     metadata: true,
     textHeuristics: true,
@@ -63,6 +66,7 @@ export function normalizeSettings(raw: unknown): Settings {
     mode: source.mode === 'hide' ? 'hide' : 'collapse',
     modules: {
       youtubeAiSList: asBoolean(modules.youtubeAiSList, DEFAULT_SETTINGS.modules.youtubeAiSList),
+      xBlocklist: asBoolean(modules.xBlocklist, DEFAULT_SETTINGS.modules.xBlocklist),
       googleAiOverview: asBoolean(
         modules.googleAiOverview,
         DEFAULT_SETTINGS.modules.googleAiOverview,
@@ -136,6 +140,17 @@ export async function getAisListCache(): Promise<AisListCache | null> {
 /** Background-only writer for `aislistCache` (SPEC §6 write ownership). */
 export async function writeAisListCache(cache: AisListCache): Promise<void> {
   await chrome.storage.local.set({ [STORAGE_KEYS.aislistCache]: cache });
+}
+
+export async function getXSlopCache(): Promise<XSlopCache | null> {
+  const stored = await chrome.storage.local.get(STORAGE_KEYS.xslopCache);
+  const value = stored[STORAGE_KEYS.xslopCache] as XSlopCache | undefined;
+  return value ?? null;
+}
+
+/** Background-only writer for `xslopCache` (SPEC §6 write ownership). */
+export async function writeXSlopCache(cache: XSlopCache): Promise<void> {
+  await chrome.storage.local.set({ [STORAGE_KEYS.xslopCache]: cache });
 }
 
 /** Background-only writer for `whitelist` (SPEC §6 write ownership). */

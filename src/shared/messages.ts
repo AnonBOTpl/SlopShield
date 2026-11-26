@@ -28,6 +28,12 @@ export type ForceRefreshAisListMessage = {
   target: 'background';
 };
 
+export type ForceRefreshXSlopMessage = {
+  type: 'FORCE_REFRESH_XSLOP';
+  target: 'background';
+};
+
+
 export type AddWhitelistMessage = {
   type: 'ADD_WHITELIST';
   target: 'background';
@@ -68,6 +74,7 @@ export type RuntimeMessage =
   | AnalyzeImageMessage
   | OffscreenStatusMessage
   | ForceRefreshAisListMessage
+  | ForceRefreshXSlopMessage
   | AddWhitelistMessage
   | RemoveWhitelistMessage
   | AddManualBlockMessage
@@ -82,7 +89,13 @@ export type OffscreenBoundMessage =
 
 export type OkResponse = { ok: boolean };
 export type ForceRefreshAisListResponse = { ok: boolean; count?: number; error?: string };
-export type MessageResponse = Verdict | OffscreenStatus | OkResponse | ForceRefreshAisListResponse;
+export type ForceRefreshXSlopResponse = { ok: boolean; count?: number; error?: string };
+export type MessageResponse =
+  | Verdict
+  | OffscreenStatus
+  | OkResponse
+  | ForceRefreshAisListResponse
+  | ForceRefreshXSlopResponse;
 
 /**
  * True only when `message` is an object addressed to `target`. Listeners use

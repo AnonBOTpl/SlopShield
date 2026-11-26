@@ -9,6 +9,7 @@
   "popupStatusDisabled": { "message": "SlopShield is paused." },
   "popupModules": { "message": "Modules" },
   "popupYoutube": { "message": "YouTube blocklist" },
+  "popupXBlocklist": { "message": "X reply blocklist" },
   "popupGoogle": { "message": "Google AI Overview" },
   "popupMetadata": { "message": "Image metadata" },
   "popupText": { "message": "Text heuristics" },
@@ -26,6 +27,7 @@
   "barMarkedSlop": { "message": "Marked" },
   "barSkip": { "message": "Skip" },
   "reasonAiSList": { "message": "blocklist match" },
+  "reasonXSlop": { "message": "X reply blocklist" },
   "reasonMetadata": { "message": "image metadata" },
   "reasonHeuristic": { "message": "text heuristics" },
   "reasonOnnx": { "message": "local model" },
@@ -44,6 +46,12 @@
   "optionsRefreshed": { "message": "Updated" },
   "optionsRefreshFailed": { "message": "Refresh failed" },
   "optionsNoData": { "message": "No blocklist cached yet." },
+  "optionsXSlop": { "message": "X reply blocklist" },
+  "optionsXSlopCount": { "message": "Accounts with a handle" },
+  "optionsXSlopRefresh": { "message": "Refresh now" },
+  "optionsXSlopAttribution": {
+    "message": "List by KillSlop, licensed CC BY-SA 4.0. Only accounts it already publishes are used, and entries without a handle are skipped."
+  },
   "optionsWhitelist": { "message": "Whitelist" },
   "optionsWhitelistEmpty": { "message": "Nothing whitelisted yet." },
   "optionsWhitelistAdd": { "message": "Add" },

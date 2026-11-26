@@ -9,6 +9,7 @@
 import { STORAGE_KEYS } from '../../shared/storage';
 import { applyVerdict, cleanUpWithin } from '../ui-wrapper';
 import { ViewportQueue } from '../viewport-queue';
+import type { Verdict } from '../../shared/types';
 import type { AdapterContext } from './shared';
 import {
   analyzeImage,
@@ -45,6 +46,13 @@ const RESERVED_HANDLES = new Set([
   'lists',
   'communities',
 ]);
+
+const XSLOP_VERDICT = {
+  label: 'ai',
+  score: 1,
+  layer: 0,
+  reason: 'xslop:handle',
+} as const satisfies Verdict;
 
 let queue: ViewportQueue | null = null;
 let context: AdapterContext | null = null;
@@ -97,6 +105,19 @@ function consider(post: HTMLElement): void {
       reportBlocked('x');
     });
     return;
+  }
+
+  // KillSlop list (CC BY-SA 4.0): the export stores `@handle` without the
+  // leading case convention, so compare lowercased.
+  if (activeContext.settings.modules.xBlocklist) {
+    const normalized = `@${handle.toLowerCase()}`;
+    if (activeContext.xSlopHandles.has(normalized)) {
+      activeQueue.enqueue(key, post, () => {
+        applyVerdict(post, XSLOP_VERDICT, { mode, onNotAi, onMarkSlop });
+        reportBlocked('x');
+      });
+      return;
+    }
   }
 
   const text = post.querySelector<HTMLElement>(TEXT_SELECTOR)?.textContent?.trim() ?? '';
@@ -175,6 +196,12 @@ chrome.storage.onChanged.addListener((changes, area) => {
     void (async () => {
       context = await loadContext();
       if (context.manualBlocklist.size > 0) scan(document);
+    })();
+  }
+  if (changes[STORAGE_KEYS.xslopCache]) {
+    void (async () => {
+      context = await loadContext();
+      if (context.xSlopHandles.size > 0) scan(document);
     })();
   }
 });
