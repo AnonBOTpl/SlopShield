@@ -1,5 +1,11 @@
 import { getAisListCache, getStats, getWhitelist } from '../shared/storage';
-import type { ForceRefreshAisListResponse, AddWhitelistMessage } from '../shared/messages';
+import type {
+  AddWhitelistMessage,
+  ForceRefreshAisListResponse,
+  OkResponse,
+  RemoveWhitelistMessage,
+  ResetStatsMessage,
+} from '../shared/messages';
 
 function localize(): void {
   const language = chrome.i18n.getUILanguage().toLowerCase().startsWith('pl') ? 'pl' : 'en';
@@ -48,8 +54,45 @@ async function renderWhitelist(): Promise<void> {
     const item = document.createElement('li');
     const code = document.createElement('code');
     code.textContent = key;
-    item.append(code);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.dataset.key = key;
+    remove.textContent = message('optionsWhitelistRemove');
+    remove.addEventListener('click', () => {
+      void removeWhitelist(key);
+    });
+    item.append(code, remove);
     list.append(item);
+  }
+}
+
+async function removeWhitelist(key: string): Promise<void> {
+  const status = document.querySelector<HTMLElement>('#whitelist-status');
+  const payload: RemoveWhitelistMessage = {
+    type: 'REMOVE_WHITELIST',
+    target: 'background',
+    key,
+  };
+  try {
+    const response = (await chrome.runtime.sendMessage(payload)) as OkResponse;
+    if (!response?.ok) throw new Error('remove-failed');
+    if (status) status.textContent = message('optionsWhitelistRemoved');
+    await renderWhitelist();
+  } catch (error) {
+    if (status) status.textContent = error instanceof Error ? error.message : 'error';
+  }
+}
+
+async function resetStats(): Promise<void> {
+  const status = document.querySelector<HTMLElement>('#stats-status');
+  const payload: ResetStatsMessage = { type: 'RESET_STATS', target: 'background' };
+  try {
+    const response = (await chrome.runtime.sendMessage(payload)) as OkResponse;
+    if (!response?.ok) throw new Error('reset-failed');
+    if (status) status.textContent = message('optionsStatsReset');
+    await renderStats();
+  } catch (error) {
+    if (status) status.textContent = error instanceof Error ? error.message : 'error';
   }
 }
 
@@ -128,6 +171,9 @@ function init(): void {
   });
   document.querySelector('#whitelist-input')?.addEventListener('keydown', (event) => {
     if ((event as KeyboardEvent).key === 'Enter') void addWhitelist();
+  });
+  document.querySelector('#stats-reset')?.addEventListener('click', () => {
+    void resetStats();
   });
 
   void Promise.all([renderAisList(), renderWhitelist(), renderStats()]).catch((error: unknown) => {

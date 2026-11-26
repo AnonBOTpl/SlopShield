@@ -67,7 +67,18 @@
       }
       ul {
         margin: 0;
-        padding-left: 18px;
+        padding-left: 0;
+        list-style: none;
+      }
+      #whitelist li {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 2px 0;
+      }
+      #whitelist button {
+        padding: 2px 8px;
+        font-size: 12px;
       }
       code {
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -110,6 +121,12 @@
         <h2 data-i18n="optionsStats">Statistics</h2>
         <p id="stats-total"></p>
         <ul id="stats-modules"></ul>
+        <div class="row">
+          <button id="stats-reset" type="button" data-i18n="optionsStatsResetButton">
+            Reset counters
+          </button>
+          <span id="stats-status" class="muted" role="status"></span>
+        </div>
       </section>
 
       <section>

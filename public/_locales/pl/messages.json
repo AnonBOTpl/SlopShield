@@ -45,8 +45,12 @@
   "optionsWhitelistEmpty": { "message": "Nic nie jest jeszcze na białej liście." },
   "optionsWhitelistAdd": { "message": "Dodaj" },
   "optionsWhitelistAdded": { "message": "Dodano (lub już było)." },
+  "optionsWhitelistRemove": { "message": "Usuń" },
+  "optionsWhitelistRemoved": { "message": "Usunięto." },
   "optionsStats": { "message": "Statystyki" },
   "optionsStatsTotal": { "message": "Zwinięte lub ukryte elementy" },
+  "optionsStatsResetButton": { "message": "Wyzeruj liczniki" },
+  "optionsStatsReset": { "message": "Liczniki wyzerowane." },
   "optionsAttribution": { "message": "Dane listy blokad" },
   "optionsAttributionText": {
     "message": "AiSList autorstwa Override92, licencja CC BY-NC 4.0. Projekt niekomercyjny."

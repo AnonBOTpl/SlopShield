@@ -45,8 +45,12 @@
   "optionsWhitelistEmpty": { "message": "Nothing whitelisted yet." },
   "optionsWhitelistAdd": { "message": "Add" },
   "optionsWhitelistAdded": { "message": "Added (or already present)." },
+  "optionsWhitelistRemove": { "message": "Remove" },
+  "optionsWhitelistRemoved": { "message": "Removed." },
   "optionsStats": { "message": "Statistics" },
   "optionsStatsTotal": { "message": "Items collapsed or hidden" },
+  "optionsStatsResetButton": { "message": "Reset counters" },
+  "optionsStatsReset": { "message": "Counters reset." },
   "optionsAttribution": { "message": "Blocklist data" },
   "optionsAttributionText": {
     "message": "AiSList by Override92, licensed CC BY-NC 4.0. This project is non-commercial."

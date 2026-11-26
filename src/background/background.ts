@@ -186,6 +186,28 @@ async function addWhitelistKey(key: string): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
+async function removeWhitelistKey(key: string): Promise<{ ok: boolean }> {
+  whitelistChain = whitelistChain.then(async () => {
+    const current = await getWhitelist();
+    const keys = current.keys.filter((entry) => entry !== key);
+    if (keys.length === current.keys.length) return;
+    await writeWhitelist({ keys });
+  });
+  await whitelistChain;
+  return { ok: true };
+}
+
+async function resetStats(): Promise<void> {
+  // Drop queued increments so they cannot repopulate the cleared counters.
+  if (statsTimer) {
+    clearTimeout(statsTimer);
+    statsTimer = null;
+  }
+  pendingStats.clear();
+  statsChain = statsChain.then(() => writeStats({ blockedTotal: 0, blockedByModule: {} }));
+  await statsChain;
+}
+
 function queueStats(module: string, count: number): void {
   pendingStats.set(module, (pendingStats.get(module) ?? 0) + count);
   if (statsTimer) clearTimeout(statsTimer);
@@ -250,6 +272,15 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       return true;
     case 'ADD_WHITELIST':
       void addWhitelistKey(message.key).then(sendResponse, () => sendResponse({ ok: false }));
+      return true;
+    case 'REMOVE_WHITELIST':
+      void removeWhitelistKey(message.key).then(sendResponse, () => sendResponse({ ok: false }));
+      return true;
+    case 'RESET_STATS':
+      void resetStats().then(
+        () => sendResponse({ ok: true }),
+        () => sendResponse({ ok: false }),
+      );
       return true;
     case 'INCREMENT_STATS':
       queueStats(message.module, message.count ?? 1);

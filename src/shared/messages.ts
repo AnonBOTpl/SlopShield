@@ -41,12 +41,25 @@ export type IncrementStatsMessage = {
   count?: number;
 };
 
+export type RemoveWhitelistMessage = {
+  type: 'REMOVE_WHITELIST';
+  target: 'background';
+  key: string;
+};
+
+export type ResetStatsMessage = {
+  type: 'RESET_STATS';
+  target: 'background';
+};
+
 export type RuntimeMessage =
   | AnalyzeImageMessage
   | OffscreenStatusMessage
   | ForceRefreshAisListMessage
   | AddWhitelistMessage
-  | IncrementStatsMessage;
+  | RemoveWhitelistMessage
+  | IncrementStatsMessage
+  | ResetStatsMessage;
 
 /** Messages `background.ts` forwards to the offscreen document. */
 export type OffscreenBoundMessage =
