@@ -189,10 +189,25 @@ export function applyOverlay(
   return state;
 }
 
+/**
+ * "Show" is a one-way reveal for this item: restore the target and drop the
+ * bar entirely (DEVLOG 2026-11-26). Keeping the bar left it occupying the
+ * hidden card's slot on YouTube grids and squeezed the revealed thumbnail.
+ * The state is removed too, so a later `applyVerdict` for a new item in a
+ * recycled node can collapse again.
+ */
 function reveal(state: ElementState): void {
   if (!state.collapsed) return;
   state.target.style.display = state.previousDisplay;
   state.collapsed = false;
+
+  const host = state.host;
+  state.host = null;
+  if (host) {
+    hostStates.delete(host);
+    host.remove();
+  }
+  states.delete(state.target);
 }
 
 function createBar(state: ElementState): HTMLElement {
@@ -205,39 +220,80 @@ function createBar(state: ElementState): HTMLElement {
         all: initial;
         display: block;
         font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --ss-bg: #f7f9fc;
+        --ss-fg: #16202a;
+        --ss-muted: #5a6b7d;
+        --ss-border: #d7dfe9;
+        --ss-button-bg: #ffffff;
+        --ss-button-border: #c2cddb;
+        --ss-accent: #2563eb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :host {
+          --ss-bg: #1b222b;
+          --ss-fg: #e6edf5;
+          --ss-muted: #9fb0c2;
+          --ss-border: #334050;
+          --ss-button-bg: #232c36;
+          --ss-button-border: #3d4b5c;
+          --ss-accent: #7aa2f7;
+        }
       }
       .bar {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
+        gap: 6px 10px;
         padding: 8px 12px;
-        margin: 4px 0;
-        border: 1px solid #d0d5dd;
+        margin: 6px 0;
+        border: 1px solid var(--ss-border);
+        border-left: 3px solid var(--ss-accent);
         border-radius: 8px;
-        background: #f8f9fb;
-        color: #1f2933;
+        background: var(--ss-bg);
+        color: var(--ss-fg);
       }
       .bar__label { font-weight: 600; }
-      .bar__reason { color: #52606d; font-size: 12px; }
-      .bar__button {
+      .bar__reason { color: var(--ss-muted); font-size: 12px; }
+      .bar__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
         margin-left: auto;
+      }
+      .bar__button {
         padding: 4px 10px;
-        border: 1px solid #b6c0cc;
+        border: 1px solid var(--ss-button-border);
         border-radius: 6px;
-        background: #ffffff;
-        color: #1f2933;
+        background: var(--ss-button-bg);
+        color: inherit;
         font: inherit;
+        line-height: 1.2;
         cursor: pointer;
       }
-      .bar__button--not-ai { margin-left: 0; }
-      .bar__button--mark-slop { margin-left: 0; }
+      .bar__button:hover { border-color: var(--ss-accent); }
+      .bar__button:focus-visible {
+        outline: 2px solid var(--ss-accent);
+        outline-offset: 1px;
+      }
+      .bar__button--quiet {
+        border-color: transparent;
+        background: transparent;
+        color: var(--ss-muted);
+      }
+      .bar__button--quiet:hover {
+        border-color: var(--ss-button-border);
+        color: var(--ss-fg);
+      }
+      .bar__button:disabled { opacity: 0.6; cursor: default; }
     </style>
     <div class="bar">
       <span class="bar__label"></span>
       <span class="bar__reason"></span>
-      <button type="button" class="bar__button" data-action="show"></button>
-      <button type="button" class="bar__button bar__button--not-ai" data-action="not-ai"></button>
-      <button type="button" class="bar__button bar__button--mark-slop" data-action="mark-slop"></button>
+      <span class="bar__actions">
+        <button type="button" class="bar__button" data-action="show"></button>
+        <button type="button" class="bar__button" data-action="not-ai"></button>
+        <button type="button" class="bar__button bar__button--quiet" data-action="mark-slop"></button>
+      </span>
     </div>
   `;
 
@@ -320,7 +376,10 @@ function createOverlay(state: ElementState): HTMLElement {
         font: inherit;
         cursor: pointer;
       }
+      .overlay__button:hover { border-color: #94a3b8; }
+      .overlay__button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 1px; }
       .overlay__button--skip { background: #2563eb; border-color: #2563eb; }
+      .overlay__button--skip:hover { background: #1d4ed8; border-color: #1d4ed8; }
     </style>
     <div class="overlay">
       <span class="overlay__label"></span>

@@ -6,30 +6,66 @@
     <style>
       :root {
         color-scheme: light dark;
+        --ss-bg: #ffffff;
+        --ss-fg: #16202a;
+        --ss-muted: #5a6b7d;
+        --ss-border: #dbe3ec;
+        --ss-surface: #f6f8fb;
+        --ss-button-bg: #f3f6fa;
+        --ss-button-border: #c2cddb;
+        --ss-accent: #2563eb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ss-bg: #161b22;
+          --ss-fg: #e6edf5;
+          --ss-muted: #9aa9ba;
+          --ss-border: #2e3a47;
+          --ss-surface: #1c232c;
+          --ss-button-bg: #232c36;
+          --ss-button-border: #3d4b5c;
+          --ss-accent: #7aa2f7;
+        }
+      }
+      * {
+        box-sizing: border-box;
       }
       body {
         margin: 0;
-        min-width: 300px;
+        width: 320px;
         font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
-        background: #ffffff;
-        color: #1f2933;
+        background: var(--ss-bg);
+        color: var(--ss-fg);
       }
       .popup {
-        padding: 14px 16px 16px;
+        padding: 16px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
+      }
+      header {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
       }
       h1 {
         margin: 0;
-        font-size: 16px;
+        font-size: 17px;
+        letter-spacing: -0.01em;
       }
-      .tagline,
-      .status,
-      .hint {
+      .tagline {
         margin: 0;
         font-size: 12px;
-        color: #52606d;
+        color: var(--ss-muted);
+      }
+      .status {
+        margin: 0;
+        padding: 6px 10px;
+        border: 1px solid var(--ss-border);
+        border-radius: 6px;
+        background: var(--ss-surface);
+        font-size: 12px;
+        color: var(--ss-muted);
       }
       .toggle {
         display: flex;
@@ -40,8 +76,8 @@
       }
       fieldset {
         margin: 0;
-        padding: 8px 10px;
-        border: 1px solid #d9e2ec;
+        padding: 10px 12px;
+        border: 1px solid var(--ss-border);
         border-radius: 8px;
         display: flex;
         flex-direction: column;
@@ -51,8 +87,14 @@
         padding: 0 4px;
         font-size: 11px;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #52606d;
+        letter-spacing: 0.06em;
+        color: var(--ss-muted);
+      }
+      fieldset label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
       }
       .row {
         display: flex;
@@ -60,14 +102,19 @@
         justify-content: space-between;
         gap: 8px;
       }
-      .row label {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        cursor: pointer;
-      }
       input[type='range'] {
         width: 100%;
+        accent-color: var(--ss-accent);
+      }
+      input[type='checkbox'],
+      input[type='radio'] {
+        accent-color: var(--ss-accent);
+        margin: 0;
+      }
+      .hint {
+        margin: 4px 0 0;
+        font-size: 11px;
+        color: var(--ss-muted);
       }
       .footer {
         display: flex;
@@ -77,22 +124,28 @@
       }
       button {
         font: inherit;
-        padding: 5px 10px;
-        border: 1px solid #9fb3c8;
+        padding: 6px 12px;
+        border: 1px solid var(--ss-button-border);
         border-radius: 6px;
-        background: #f5f7fa;
+        background: var(--ss-button-bg);
         color: inherit;
         cursor: pointer;
       }
       button:hover {
-        background: #e4ebf2;
+        border-color: var(--ss-accent);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--ss-accent);
+        outline-offset: 1px;
       }
     </style>
   </head>
   <body>
     <main class="popup">
-      <h1 data-i18n="extName">SlopShield</h1>
-      <p class="tagline" data-i18n="popupTagline">Local detection. Zero telemetry.</p>
+      <header>
+        <h1 data-i18n="extName">SlopShield</h1>
+        <p class="tagline" data-i18n="popupTagline">Local detection. Zero telemetry.</p>
+      </header>
       <label class="toggle">
         <input id="enabled" type="checkbox" />
         <span data-i18n="popupMasterToggle">Protection enabled</span>
@@ -118,10 +171,8 @@
 
       <fieldset>
         <legend data-i18n="popupMode">Action</legend>
-        <div class="row">
-          <label><input type="radio" name="mode" value="collapse" /> <span data-i18n="popupModeCollapse">Collapse with bar</span></label>
-          <label><input type="radio" name="mode" value="hide" /> <span data-i18n="popupModeHide">Hide completely</span></label>
-        </div>
+        <label><input type="radio" name="mode" value="collapse" /> <span data-i18n="popupModeCollapse">Collapse with bar</span></label>
+        <label><input type="radio" name="mode" value="hide" /> <span data-i18n="popupModeHide">Hide completely</span></label>
       </fieldset>
 
       <div class="footer">
