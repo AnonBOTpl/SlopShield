@@ -457,3 +457,9 @@ The offscreen document remains for Layer 1 metadata scanning. `docs/SPEC.md` and
 
 **Manifest**: permissions are now `offscreen`, `storage`, `alarms`; hosts are AiSList plus the X/Reddit/Google image CDNs. Removed the Hugging Face hosts, YouTube image hosts, Facebook/LinkedIn hosts, `unlimitedStorage`, the `wasm-unsafe-eval` CSP token and the LinkedIn content script. `dist/` is 117 KB.
 
+## Phase 5 completion — whitelist removal, stats reset, dependency cleanup (2026-11-26)
+
+Options runtime check (PL UI, reloaded `dist/` over CDP): adding `test:smoke` through the input persisted it and rendered a per-entry `Usuń` button; clicking it removed the key and re-showed the empty state. Writing `{blockedTotal: 7, blockedByModule: {youtube: 7}}` and clicking `Wyzeruj liczniki` left `{blockedTotal: 0, blockedByModule: {}}` and the status `Liczniki wyzerowane.`; no console exceptions.
+
+Dependencies after Layer 2 removal: `onnxruntime-web`, `@huggingface/transformers`, the Vite ORT alias/condition and the pinned override are gone. `@types/node` is now an explicit dev dependency because `tsc` no longer receives Node globals transitively. `node_modules` is 73 MB (was ~1.5 GB with ORT/Transformers), `dist/` 121 KB.
+

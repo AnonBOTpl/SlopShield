@@ -406,3 +406,26 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** `package.json` still lists `onnxruntime-web` and `@huggingface/transformers` with no imports; optional cleanup. Popup/options restart persistence rides on `chrome.storage.local` and was not separately re-tested after a browser restart.
 
 **Następny krok:** Owner review; optional dependency cleanup and SPEC/PLAN alignment.
+## 2026-11-26 | M5-T2 (whitelist removal, stats reset) | commity: 6b3e1b2
+
+**Zrobiono:** `REMOVE_WHITELIST` and `RESET_STATS` background handlers, serialized on the existing whitelist/stats chains. Options lists a per-key remove button and a reset-counters button with localized status text in both locales.
+
+**Decyzje i powód:** `RESET_STATS` clears queued `INCREMENT_STATS` batches and their debounce timer before writing zeros, so an increment from the last 2 s cannot reappear after the reset. Both writers stay in `background.ts` per SPEC §6.
+
+**Odstępstwa od dokumentacji:** None; this closes the M5-T2 items left out in the first pass.
+
+**Problemy / pytania otwarte:** Removing a whitelist key does not un-collapse items already painted on open pages; they clear on the next page load or rescan.
+
+**Następny krok:** Dependency cleanup.
+
+## 2026-11-26 | Dependency cleanup | commity: d624aae
+
+**Zrobiono:** Removed `onnxruntime-web`, `@huggingface/transformers`, the `onnxruntime-web` override and the Vite ORT alias/conditions. Added `@types/node` as an explicit dev dependency. `npm install` pruned `node_modules` from ~1.5 GB to 73 MB; `dist/` is 121 KB.
+
+**Decyzje i powód:** Nothing imports either package after Layer 2 removal. The first `tsc` run after pruning failed on `node:fs`/`process` in the tests, so `@types/node` is now declared instead of relying on a transitive install.
+
+**Odstępstwa od dokumentacji:** `AGENTS.md` still lists ORT/Transformers and `public/wasm/` in the stack; not edited without owner authorisation.
+
+**Problemy / pytania otwarte:** SPEC/PLAN still describe Phase 4 ONNX; owner authorisation needed to align them.
+
+**Następny krok:** Owner review; optional SPEC/PLAN alignment and a live positive check on real AI content.
