@@ -512,3 +512,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Totals are debounced 2 s and flushed by the service worker, so a kill inside that window can drop increments. Counters were already persisted before this change; no migration needed. Not exercised in a browser this session.
 
 **Następny krok:** Reload the unpacked build and confirm YouTube collapses raise the YouTube counter.
+
+## 2026-11-26 | Popup fits without a scrollbar | commity: a347e0b
+
+**Zrobiono:** The per-module breakdown added in the previous commit made the popup taller than Chrome's 600 px popup limit, so the browser drew a scrollbar. The stats block is now a plain row (label + total) with the module counts as an inline wrapped list at 11 px, and the popup padding/gap were trimmed (14/16 px, 10 px).
+
+**Decyzje i powód:** The owner wants no scrollbar. Keeping the breakdown but removing the bordered fieldset, the legend and one-row-per-module saves roughly 80 px; the measured content height is about 530 px in the EN fallback, which leaves headroom for the longer PL strings.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Height was not re-measured in a real popup window this session; the estimate comes from the CSS box sizes. A very long PL badge could still wrap one extra line, which the 70 px headroom covers.
+
+**Następny krok:** Owner opens the popup once to confirm there is no scrollbar.
