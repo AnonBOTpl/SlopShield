@@ -429,3 +429,38 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** SPEC/PLAN still describe Phase 4 ONNX; owner authorisation needed to align them.
 
 **Następny krok:** Owner review; optional SPEC/PLAN alignment and a live positive check on real AI content.
+## 2026-11-26 | Manual slop blocks | commity: e8bbfe2
+
+**Zrobiono:** `manualBlocklist` storage key and background-only `ADD_MANUAL_BLOCK` / `REMOVE_MANUAL_BLOCK` handlers. The collapse bar on X, Reddit and Facebook gains `Mark as slop`; the adapter checks the list before heuristics and collapses matches with `{ layer: 0, score: 1, reason: 'manual:block' }`. Options lists the keys with a remove button; PL/EN strings added. Whitelist still wins over a manual block.
+
+**Decyzje i powód:** The key is the same namespaced form as the whitelist (`x:@handle`, `reddit:u/author`, `facebook:<hash>`), so one lookup covers both. A mark hides future posts from the handle, not just the clicked status; the clicked post is already collapsed. Writes stay in `background.ts` per SPEC §6. On a blocklist change, adapters re-scan the page so non-collapsed posts from the newly blocked key are picked up.
+
+**Odstępstwa od dokumentacji:** SPEC §4 now includes the third bar button and DECISIONS records the manual layer; both edited with owner approval.
+
+**Problemy / pytania otwarte:** Facebook has no stable author id, so a mark there is a text-hash block and hides only identical text. A CDP smoke test needs a foreground tab because `IntersectionObserver` does not fire in a background tab.
+
+**Następny krok:** Public blocklist survey.
+
+## 2026-11-26 | Documentation alignment | commity: 8406bff
+
+**Zrobiono:** Rewrote `docs/SPEC.md` and `docs/PLAN.md` and patched `AGENTS.md`: Layer 2, ONNX/Transformers, `public/wasm`, model downloads/settings, Hugging Face and image hosts, `unlimitedStorage`, `wasm-unsafe-eval` and LinkedIn are gone. Phase 4 is recorded as removed with a pointer to `DECISIONS.md`; manual blocks and the current manifest are documented.
+
+**Decyzje i powód:** Future sessions read these files first; leaving Phase 4 intact invited a rebuild of a feature that failed quality. `layer2-last-working` keeps the old implementation reachable.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** `.agents/skills/mv3-onnx-check/` still exists as a skill file; it is not required by the Phase 5 acceptance criteria anymore.
+
+**Następny krok:** Survey other public blocklists.
+
+## 2026-11-26 | Public blocklist survey | commity: brak (docs)
+
+**Zrobiono:** Surveyed public AI-slop blocklists and recorded scope, size, licence and activity in `FINDINGS.md`: levelsio's Blocked for AI Reply (~3,440 X accounts), KillSlop exports (X/YouTube/LinkedIn, CC BY-SA 4.0), AI uBlock Blacklist (2,636 domain rules, GPL-3.0), BadWebsiteBlocklist (418, CC0), laylavish/just_a_husk image-site lists (CC0), Stevo's filter list (MIT, uBO syntax) and smaller projects.
+
+**Decyzje i powód:** No list was integrated. Each candidate needs a new host permission, a parser and a licence/attribution decision; the X handle lists are the best fit because the X adapter already derives `x:@handle`.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** levelsio's list has no explicit data licence; CC BY-SA and GPL lists need attribution/share-alike or legal review. Counts are as published, not independently measured.
+
+**Następny krok:** Owner chooses one source; then add a sync path and an X Layer 0 lookup.

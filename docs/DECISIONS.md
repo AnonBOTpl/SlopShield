@@ -28,6 +28,14 @@ Evidence lives in `docs/FINDINGS.md`; chronology in `docs/DEVLOG.md`.
 
 **Consequences:** No accuracy claims in the UI; limitations documented in `README.md`.
 
+## 2026-11-26 — Manual blocks are a local Layer 0
+
+**Context:** AiSList covers YouTube handles only; X, Reddit and Facebook had no persistent account-level signal.
+
+**Decision:** A `Mark as slop` action on a collapsed item stores a namespaced key (`x:@handle`, `reddit:u/author`, `facebook:<text-hash>`) in `manualBlocklist`. Future matches collapse as `manual:block` with score 1. Whitelist wins. Marks are local, never uploaded, and removable in options.
+
+**Consequences:** Marking applies to future scans and to non-collapsed posts found by the rescan; already collapsed items stay collapsed. Facebook marks are weaker because only a text hash is available.
+
 ## 2026-11-26 — Open items pending owner decision
 
 Recorded here so a future session does not silently pick a direction:
