@@ -464,3 +464,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** levelsio's list has no explicit data licence; CC BY-SA and GPL lists need attribution/share-alike or legal review. Counts are as published, not independently measured.
 
 **Następny krok:** Owner chooses one source; then add a sync path and an X Layer 0 lookup.
+
+## 2026-11-26 | Reveal dismisses the bar | commity: 55a6d67
+
+**Zrobiono:** "Show" now restores the collapsed target, removes the Shadow DOM bar and clears the element state, so the bar does not linger next to a revealed item. On YouTube grids the bar used to occupy a cell of the hidden card, which left the restored thumbnail squeezed. Also restyled the bar, popup and options with one palette and `prefers-color-scheme: dark` support.
+
+**Decyzje i powód:** The report came from a live YouTube session: after "Show" the bar stayed with its own buttons and the thumbnail rendered undersized. Clearing the state means a recycled node can still be collapsed for a different item; the viewport queue's handled key prevents the same item from collapsing again in the session.
+
+**Odstępstwa od dokumentacji:** None; the bar still offers Show / Not AI / Mark as slop per SPEC §4.
+
+**Problemy / pytania otwarte:** The fix was not re-run in a browser in this session; `tsc`, `npm test` (41 passed, 1 skipped) and `npm run build` passed. A page reload still re-collapses the item, because reveal state is memory-only.
+
+**Następny krok:** Owner reloads the unpacked extension and confirms the bar disappears and the thumbnail fills its cell.
