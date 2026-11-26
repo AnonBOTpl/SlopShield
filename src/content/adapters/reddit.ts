@@ -15,7 +15,9 @@ import {
   evaluateText,
   isScanableImage,
   loadContext,
+  manualBlockVerdict,
   reportBlocked,
+  requestManualBlock,
   requestWhitelist,
   startAdapter,
 } from './shared';
@@ -67,6 +69,19 @@ function consider(post: HTMLElement): void {
     return;
   }
 
+  const mode = activeContext.settings.mode;
+  const onNotAi = () => requestWhitelist(whitelistKey);
+  const authorKey = author ? `reddit:u/${author}` : null;
+  const onMarkSlop = authorKey ? () => requestManualBlock(authorKey) : undefined;
+
+  if (authorKey && activeContext.manualBlocklist.has(authorKey)) {
+    activeQueue.enqueue(key, post, () => {
+      applyVerdict(post, manualBlockVerdict(), { mode, onNotAi, onMarkSlop });
+      reportBlocked('reddit');
+    });
+    return;
+  }
+
   const title = post.querySelector<HTMLElement>(TITLE_SELECTOR)?.textContent?.trim() ?? '';
   const body = post.querySelector<HTMLElement>(BODY_SELECTOR)?.textContent?.trim() ?? '';
   const text = [title, body].filter(Boolean).join('\n\n');
@@ -81,15 +96,11 @@ function consider(post: HTMLElement): void {
 
   if (verdict?.label !== 'ai' && images.length === 0) return;
 
-  const mode = activeContext.settings.mode;
   const skipMetadata = !activeContext.settings.modules.metadata;
 
   activeQueue.enqueue(key, post, async () => {
     if (verdict?.label === 'ai') {
-      applyVerdict(post, verdict, {
-        mode,
-        onNotAi: () => requestWhitelist(whitelistKey),
-      });
+      applyVerdict(post, verdict, { mode, onNotAi, onMarkSlop });
       reportBlocked('reddit');
       return;
     }
@@ -97,7 +108,7 @@ function consider(post: HTMLElement): void {
     for (const img of images) {
       const verdict = await analyzeImage(img.currentSrc || img.src, 'reddit', skipMetadata);
       if (verdict?.label === 'ai') {
-        applyVerdict(post, verdict, { mode, onNotAi: () => requestWhitelist(whitelistKey) });
+        applyVerdict(post, verdict, { mode, onNotAi, onMarkSlop });
         reportBlocked('reddit');
         return;
       }
@@ -150,9 +161,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
       else if (!queue) await start();
     })();
   }
-  if (changes[STORAGE_KEYS.whitelist]) {
+  if (changes[STORAGE_KEYS.whitelist] || changes[STORAGE_KEYS.manualBlocklist]) {
     void (async () => {
       context = await loadContext();
+      if (context.manualBlocklist.size > 0) scan(document);
     })();
   }
 });

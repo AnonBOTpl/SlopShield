@@ -15,7 +15,9 @@ import {
   evaluateText,
   isScanableImage,
   loadContext,
+  manualBlockVerdict,
   reportBlocked,
+  requestManualBlock,
   requestWhitelist,
   startAdapter,
 } from './shared';
@@ -80,6 +82,18 @@ function considerBlock(block: HTMLElement): void {
     return;
   }
 
+  const mode = activeContext.settings.mode;
+  const onNotAi = () => requestWhitelist(key);
+  const onMarkSlop = () => requestManualBlock(key);
+
+  if (activeContext.manualBlocklist.has(key)) {
+    activeQueue.enqueue(key, card, () => {
+      applyVerdict(card, manualBlockVerdict(), { mode, onNotAi, onMarkSlop });
+      reportBlocked('facebook');
+    });
+    return;
+  }
+
   const verdict = evaluateText(text, activeContext.settings);
   const images = [...card.querySelectorAll<HTMLImageElement>(IMAGE_SELECTOR)].filter((img) =>
     isScanableImage(img),
@@ -87,11 +101,9 @@ function considerBlock(block: HTMLElement): void {
 
   if (verdict.label !== 'ai' && images.length === 0) return;
 
-  const mode = activeContext.settings.mode;
-
   activeQueue.enqueue(key, card, async () => {
     if (verdict.label === 'ai') {
-      applyVerdict(card, verdict, { mode, onNotAi: () => requestWhitelist(key) });
+      applyVerdict(card, verdict, { mode, onNotAi, onMarkSlop });
       reportBlocked('facebook');
       return;
     }
@@ -99,7 +111,7 @@ function considerBlock(block: HTMLElement): void {
     for (const img of images) {
       const verdict = await analyzeImage(img.currentSrc || img.src, 'facebook', true);
       if (verdict?.label === 'ai') {
-        applyVerdict(card, verdict, { mode, onNotAi: () => requestWhitelist(key) });
+        applyVerdict(card, verdict, { mode, onNotAi, onMarkSlop });
         reportBlocked('facebook');
         return;
       }
@@ -151,9 +163,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
       else if (!queue) await start();
     })();
   }
-  if (changes[STORAGE_KEYS.whitelist]) {
+  if (changes[STORAGE_KEYS.whitelist] || changes[STORAGE_KEYS.manualBlocklist]) {
     void (async () => {
       context = await loadContext();
+      if (context.manualBlocklist.size > 0) scan(document);
     })();
   }
 });

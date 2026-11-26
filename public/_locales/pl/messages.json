@@ -22,6 +22,8 @@
   "barLabel": { "message": "SlopShield: Prawdopodobnie AI" },
   "barShow": { "message": "Pokaż" },
   "barNotAi": { "message": "To nie AI" },
+  "barMarkSlop": { "message": "Oznacz jako slop" },
+  "barMarkedSlop": { "message": "Oznaczono" },
   "barSkip": { "message": "Następny" },
   "reasonAiSList": { "message": "trafienie na liście blokad" },
   "reasonMetadata": { "message": "metadane obrazu" },
@@ -31,6 +33,7 @@
   "reasonFetch": { "message": "obraz niedostępny" },
   "reasonText": { "message": "sygnał tekstowy" },
   "reasonAiOverview": { "message": "Przegląd od AI" },
+  "reasonManual": { "message": "oznaczone ręcznie" },
   "optionsTitle": { "message": "Ustawienia SlopShield" },
   "optionsAislist": { "message": "Lista blokad AiSList" },
   "optionsAislistCount": { "message": "Handle" },
@@ -47,6 +50,11 @@
   "optionsWhitelistAdded": { "message": "Dodano (lub już było)." },
   "optionsWhitelistRemove": { "message": "Usuń" },
   "optionsWhitelistRemoved": { "message": "Usunięto." },
+  "optionsManual": { "message": "Ręczne blokady" },
+  "optionsManualEmpty": { "message": "Nic nie oznaczono jako slop." },
+  "optionsManualHint": {
+    "message": "\"Oznacz jako slop\" na zwiniętym poście dodaje jego handle tutaj. Przyszłe posty tego konta będą ukrywane."
+  },
   "optionsStats": { "message": "Statystyki" },
   "optionsStatsTotal": { "message": "Zwinięte lub ukryte elementy" },
   "optionsStatsResetButton": { "message": "Wyzeruj liczniki" },

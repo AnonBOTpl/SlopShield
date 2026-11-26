@@ -22,6 +22,8 @@
   "barLabel": { "message": "SlopShield: Likely AI" },
   "barShow": { "message": "Show" },
   "barNotAi": { "message": "Not AI" },
+  "barMarkSlop": { "message": "Mark as slop" },
+  "barMarkedSlop": { "message": "Marked" },
   "barSkip": { "message": "Skip" },
   "reasonAiSList": { "message": "blocklist match" },
   "reasonMetadata": { "message": "image metadata" },
@@ -31,6 +33,7 @@
   "reasonFetch": { "message": "image unavailable" },
   "reasonText": { "message": "text signal" },
   "reasonAiOverview": { "message": "AI Overview" },
+  "reasonManual": { "message": "manually marked" },
   "optionsTitle": { "message": "SlopShield settings" },
   "optionsAislist": { "message": "AiSList blocklist" },
   "optionsAislistCount": { "message": "Handles" },
@@ -47,6 +50,11 @@
   "optionsWhitelistAdded": { "message": "Added (or already present)." },
   "optionsWhitelistRemove": { "message": "Remove" },
   "optionsWhitelistRemoved": { "message": "Removed." },
+  "optionsManual": { "message": "Manual blocks" },
+  "optionsManualEmpty": { "message": "Nothing marked as slop yet." },
+  "optionsManualHint": {
+    "message": "\"Mark as slop\" on a collapsed post adds its handle here. Future posts from that handle are hidden."
+  },
   "optionsStats": { "message": "Statistics" },
   "optionsStatsTotal": { "message": "Items collapsed or hidden" },
   "optionsStatsResetButton": { "message": "Reset counters" },

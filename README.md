@@ -6,7 +6,7 @@ Privacy-first Chrome extension (Manifest V3) that collapses or hides AI slop on 
 
 - **YouTube:** matches feed, search and channel cards against the `Override92/AiSList` blocklist, plus Shorts overlays with a Skip button.
 - **Google Search:** collapses the AI Overview block.
-- **X/Twitter, Reddit, Facebook:** weighted PL/EN text heuristics with a local whitelist ("Not AI").
+- **X/Twitter, Reddit, Facebook:** weighted PL/EN text heuristics with a local whitelist ("Not AI") and manual blocks ("Mark as slop") that hide future posts from the same handle.
 - **Images:** binary metadata inspection (PNG text chunks, JPEG EXIF/XMP, WebP, IPTC/XMP `DigitalSourceType`, C2PA/JUMBF) for the images that still reach Layer 1.
 - **Controls:** master toggle, per-module toggles, sensitivity threshold (0.50–0.95), collapse-with-bar or hard-hide mode, blocked counters.
 - **UI:** Polish and English, following the browser language.
@@ -17,7 +17,7 @@ Privacy-first Chrome extension (Manifest V3) that collapses or hides AI slop on 
 - YouTube coverage comes from the AiSList handles only; channels outside the list are not judged.
 - Most image CDNs strip provenance: of 124 live images from X, Reddit and Google, zero carried C2PA/XMP/IPTC markers, so image metadata rarely fires on feeds.
 - Facebook is experimental: it relies on geometry and text hashes because its post roles render as zero-size placeholders.
-- Removing a whitelist entry affects future scans only; items already collapsed stay collapsed until the page reloads.
+- Removing a whitelist entry affects future scans only; items already collapsed stay collapsed until the page reloads. The same applies to manual blocks.
 
 ## Install (unpacked)
 

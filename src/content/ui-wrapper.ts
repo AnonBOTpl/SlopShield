@@ -13,6 +13,8 @@ const FALLBACK_TEXT: Record<string, string> = {
   barLabel: 'SlopShield: Likely AI',
   barShow: 'Show',
   barNotAi: 'Not AI',
+  barMarkSlop: 'Mark as slop',
+  barMarkedSlop: 'Marked',
   barSkip: 'Skip',
   reasonAiSList: 'blocklist match',
   reasonMetadata: 'image metadata',
@@ -22,6 +24,7 @@ const FALLBACK_TEXT: Record<string, string> = {
   reasonFetch: 'image unavailable',
   reasonText: 'text signal',
   reasonAiOverview: 'AI Overview',
+  reasonManual: 'manually marked',
 };
 
 const REASON_KEYS: Record<string, string> = {
@@ -33,11 +36,13 @@ const REASON_KEYS: Record<string, string> = {
   fetch: 'reasonFetch',
   text: 'reasonText',
   platform: 'reasonAiOverview',
+  manual: 'reasonManual',
 };
 
 export type ApplyVerdictOptions = {
   mode: SettingsMode;
   onNotAi?: () => void;
+  onMarkSlop?: () => void;
 };
 
 export type OverlayOptions = {
@@ -55,6 +60,7 @@ export type ElementState = {
   collapsed: boolean;
   mode: SettingsMode;
   onNotAi?: () => void;
+  onMarkSlop?: () => void;
   onSkip?: () => void;
 };
 
@@ -100,6 +106,7 @@ export function applyVerdict(
     collapsed: true,
     mode: options.mode,
     onNotAi: options.onNotAi,
+    onMarkSlop: options.onMarkSlop,
   };
 
   target.style.display = 'none';
@@ -223,12 +230,14 @@ function createBar(state: ElementState): HTMLElement {
         cursor: pointer;
       }
       .bar__button--not-ai { margin-left: 0; }
+      .bar__button--mark-slop { margin-left: 0; }
     </style>
     <div class="bar">
       <span class="bar__label"></span>
       <span class="bar__reason"></span>
       <button type="button" class="bar__button" data-action="show"></button>
       <button type="button" class="bar__button bar__button--not-ai" data-action="not-ai"></button>
+      <button type="button" class="bar__button bar__button--mark-slop" data-action="mark-slop"></button>
     </div>
   `;
 
@@ -236,6 +245,7 @@ function createBar(state: ElementState): HTMLElement {
   const reason = root.querySelector<HTMLSpanElement>('.bar__reason');
   const showButton = root.querySelector<HTMLButtonElement>('[data-action="show"]');
   const notAiButton = root.querySelector<HTMLButtonElement>('[data-action="not-ai"]');
+  const markSlopButton = root.querySelector<HTMLButtonElement>('[data-action="mark-slop"]');
 
   const percent = Math.round(Math.min(1, Math.max(0, state.verdict.score)) * 100);
   if (label) label.textContent = `${t('barLabel')} (${percent}%)`;
@@ -252,6 +262,19 @@ function createBar(state: ElementState): HTMLElement {
       state.onNotAi?.();
       cleanUp(state.target);
     });
+  }
+
+  if (markSlopButton) {
+    markSlopButton.textContent = t('barMarkSlop');
+    if (!state.onMarkSlop) {
+      markSlopButton.hidden = true;
+    } else {
+      markSlopButton.addEventListener('click', () => {
+        state.onMarkSlop?.();
+        markSlopButton.disabled = true;
+        markSlopButton.textContent = t('barMarkedSlop');
+      });
+    }
   }
 
   return host;

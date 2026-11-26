@@ -41,6 +41,18 @@ export type IncrementStatsMessage = {
   count?: number;
 };
 
+export type AddManualBlockMessage = {
+  type: 'ADD_MANUAL_BLOCK';
+  target: 'background';
+  key: string;
+};
+
+export type RemoveManualBlockMessage = {
+  type: 'REMOVE_MANUAL_BLOCK';
+  target: 'background';
+  key: string;
+};
+
 export type RemoveWhitelistMessage = {
   type: 'REMOVE_WHITELIST';
   target: 'background';
@@ -58,6 +70,8 @@ export type RuntimeMessage =
   | ForceRefreshAisListMessage
   | AddWhitelistMessage
   | RemoveWhitelistMessage
+  | AddManualBlockMessage
+  | RemoveManualBlockMessage
   | IncrementStatsMessage
   | ResetStatsMessage;
 

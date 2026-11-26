@@ -6,12 +6,20 @@
  * as read-only.
  */
 import { SETTINGS_LIMITS } from './types';
-import type { AisListCache, ModuleSettings, Settings, Stats, Whitelist } from './types';
+import type {
+  AisListCache,
+  ManualBlocklist,
+  ModuleSettings,
+  Settings,
+  Stats,
+  Whitelist,
+} from './types';
 
 export const STORAGE_KEYS = {
   settings: 'settings',
   aislistCache: 'aislistCache',
   whitelist: 'whitelist',
+  manualBlocklist: 'manualBlocklist',
   stats: 'stats',
 } as const;
 
@@ -97,6 +105,15 @@ export async function getWhitelist(): Promise<Whitelist> {
   return { keys };
 }
 
+export async function getManualBlocklist(): Promise<ManualBlocklist> {
+  const stored = await chrome.storage.local.get(STORAGE_KEYS.manualBlocklist);
+  const value = stored[STORAGE_KEYS.manualBlocklist] as Partial<ManualBlocklist> | undefined;
+  const keys = Array.isArray(value?.keys)
+    ? value.keys.filter((key): key is string => typeof key === 'string')
+    : [];
+  return { keys };
+}
+
 export async function getStats(): Promise<Stats> {
   const stored = await chrome.storage.local.get(STORAGE_KEYS.stats);
   const value = stored[STORAGE_KEYS.stats] as Partial<Stats> | undefined;
@@ -124,6 +141,11 @@ export async function writeAisListCache(cache: AisListCache): Promise<void> {
 /** Background-only writer for `whitelist` (SPEC §6 write ownership). */
 export async function writeWhitelist(whitelist: Whitelist): Promise<void> {
   await chrome.storage.local.set({ [STORAGE_KEYS.whitelist]: whitelist });
+}
+
+/** Background-only writer for `manualBlocklist` (SPEC §6 write ownership). */
+export async function writeManualBlocklist(blocklist: ManualBlocklist): Promise<void> {
+  await chrome.storage.local.set({ [STORAGE_KEYS.manualBlocklist]: blocklist });
 }
 
 /** Background-only writer for `stats` (SPEC §6 write ownership). */

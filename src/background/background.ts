@@ -26,9 +26,11 @@ import type {
 } from '../shared/messages';
 import {
   getAisListCache,
+  getManualBlocklist,
   getStats,
   getWhitelist,
   writeAisListCache,
+  writeManualBlocklist,
   writeStats,
   writeWhitelist,
 } from '../shared/storage';
@@ -52,6 +54,7 @@ let creatingOffscreen: Promise<void> | null = null;
 let statsTimer: ReturnType<typeof setTimeout> | null = null;
 let statsChain: Promise<void> = Promise.resolve();
 let whitelistChain: Promise<void> = Promise.resolve();
+let manualBlockChain: Promise<void> = Promise.resolve();
 const pendingStats = new Map<string, number>();
 
 async function ensurePeriodicAlarm(): Promise<void> {
@@ -197,6 +200,27 @@ async function removeWhitelistKey(key: string): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
+async function addManualBlock(key: string): Promise<{ ok: boolean }> {
+  manualBlockChain = manualBlockChain.then(async () => {
+    const current = await getManualBlocklist();
+    if (current.keys.includes(key)) return;
+    await writeManualBlocklist({ keys: [...current.keys, key] });
+  });
+  await manualBlockChain;
+  return { ok: true };
+}
+
+async function removeManualBlock(key: string): Promise<{ ok: boolean }> {
+  manualBlockChain = manualBlockChain.then(async () => {
+    const current = await getManualBlocklist();
+    const keys = current.keys.filter((entry) => entry !== key);
+    if (keys.length === current.keys.length) return;
+    await writeManualBlocklist({ keys });
+  });
+  await manualBlockChain;
+  return { ok: true };
+}
+
 async function resetStats(): Promise<void> {
   // Drop queued increments so they cannot repopulate the cleared counters.
   if (statsTimer) {
@@ -275,6 +299,12 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       return true;
     case 'REMOVE_WHITELIST':
       void removeWhitelistKey(message.key).then(sendResponse, () => sendResponse({ ok: false }));
+      return true;
+    case 'ADD_MANUAL_BLOCK':
+      void addManualBlock(message.key).then(sendResponse, () => sendResponse({ ok: false }));
+      return true;
+    case 'REMOVE_MANUAL_BLOCK':
+      void removeManualBlock(message.key).then(sendResponse, () => sendResponse({ ok: false }));
       return true;
     case 'RESET_STATS':
       void resetStats().then(

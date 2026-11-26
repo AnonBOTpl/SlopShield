@@ -1,8 +1,9 @@
-import { getAisListCache, getStats, getWhitelist } from '../shared/storage';
+import { getAisListCache, getManualBlocklist, getStats, getWhitelist } from '../shared/storage';
 import type {
   AddWhitelistMessage,
   ForceRefreshAisListResponse,
   OkResponse,
+  RemoveManualBlockMessage,
   RemoveWhitelistMessage,
   ResetStatsMessage,
 } from '../shared/messages';
@@ -96,6 +97,47 @@ async function resetStats(): Promise<void> {
   }
 }
 
+async function renderManualBlocklist(): Promise<void> {
+  const list = document.querySelector<HTMLUListElement>('#manual-list');
+  const empty = document.querySelector<HTMLElement>('#manual-empty');
+  if (!list || !empty) return;
+
+  const blocklist = await getManualBlocklist();
+  list.replaceChildren();
+  empty.hidden = blocklist.keys.length > 0;
+  for (const key of blocklist.keys) {
+    const item = document.createElement('li');
+    const code = document.createElement('code');
+    code.textContent = key;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.dataset.key = key;
+    remove.textContent = message('optionsWhitelistRemove');
+    remove.addEventListener('click', () => {
+      void removeManualBlock(key);
+    });
+    item.append(code, remove);
+    list.append(item);
+  }
+}
+
+async function removeManualBlock(key: string): Promise<void> {
+  const status = document.querySelector<HTMLElement>('#manual-status');
+  const payload: RemoveManualBlockMessage = {
+    type: 'REMOVE_MANUAL_BLOCK',
+    target: 'background',
+    key,
+  };
+  try {
+    const response = (await chrome.runtime.sendMessage(payload)) as OkResponse;
+    if (!response?.ok) throw new Error('remove-failed');
+    if (status) status.textContent = message('optionsWhitelistRemoved');
+    await renderManualBlocklist();
+  } catch (error) {
+    if (status) status.textContent = error instanceof Error ? error.message : 'error';
+  }
+}
+
 async function renderStats(): Promise<void> {
   const total = document.querySelector<HTMLElement>('#stats-total');
   const modules = document.querySelector<HTMLUListElement>('#stats-modules');
@@ -176,7 +218,12 @@ function init(): void {
     void resetStats();
   });
 
-  void Promise.all([renderAisList(), renderWhitelist(), renderStats()]).catch((error: unknown) => {
+  void Promise.all([
+    renderAisList(),
+    renderWhitelist(),
+    renderManualBlocklist(),
+    renderStats(),
+  ]).catch((error: unknown) => {
     console.error('[SlopShield] options init failed', error);
   });
 }

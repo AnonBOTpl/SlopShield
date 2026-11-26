@@ -35,6 +35,11 @@ export type Whitelist = {
   keys: string[];
 };
 
+/** User-marked slop: handles or text hashes that are hidden on future scans. */
+export type ManualBlocklist = {
+  keys: string[];
+};
+
 export type Stats = {
   blockedTotal: number;
   blockedByModule: Record<string, number>;

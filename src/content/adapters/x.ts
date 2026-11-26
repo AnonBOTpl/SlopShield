@@ -15,7 +15,9 @@ import {
   evaluateText,
   isScanableImage,
   loadContext,
+  manualBlockVerdict,
   reportBlocked,
+  requestManualBlock,
   requestWhitelist,
   startAdapter,
 } from './shared';
@@ -85,6 +87,18 @@ function consider(post: HTMLElement): void {
     return;
   }
 
+  const mode = activeContext.settings.mode;
+  const onNotAi = () => requestWhitelist(whitelistKey);
+  const onMarkSlop = () => requestManualBlock(whitelistKey);
+
+  if (activeContext.manualBlocklist.has(whitelistKey)) {
+    activeQueue.enqueue(key, post, () => {
+      applyVerdict(post, manualBlockVerdict(), { mode, onNotAi, onMarkSlop });
+      reportBlocked('x');
+    });
+    return;
+  }
+
   const text = post.querySelector<HTMLElement>(TEXT_SELECTOR)?.textContent?.trim() ?? '';
   const verdict = text ? evaluateText(text, activeContext.settings) : null;
 
@@ -92,15 +106,11 @@ function consider(post: HTMLElement): void {
 
   if (verdict?.label !== 'ai' && images.length === 0) return;
 
-  const mode = activeContext.settings.mode;
   const skipMetadata = !activeContext.settings.modules.metadata;
 
   activeQueue.enqueue(key, post, async () => {
     if (verdict?.label === 'ai') {
-      applyVerdict(post, verdict, {
-        mode,
-        onNotAi: () => requestWhitelist(whitelistKey),
-      });
+      applyVerdict(post, verdict, { mode, onNotAi, onMarkSlop });
       reportBlocked('x');
       return;
     }
@@ -108,7 +118,7 @@ function consider(post: HTMLElement): void {
     for (const img of images) {
       const verdict = await analyzeImage(img.currentSrc || img.src, 'x', skipMetadata);
       if (verdict?.label === 'ai') {
-        applyVerdict(post, verdict, { mode, onNotAi: () => requestWhitelist(whitelistKey) });
+        applyVerdict(post, verdict, { mode, onNotAi, onMarkSlop });
         reportBlocked('x');
         return;
       }
@@ -161,10 +171,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
       else if (!queue) await start();
     })();
   }
-  if (changes[STORAGE_KEYS.whitelist]) {
+  if (changes[STORAGE_KEYS.whitelist] || changes[STORAGE_KEYS.manualBlocklist]) {
     void (async () => {
-      const next = await loadContext();
-      context = next;
+      context = await loadContext();
+      if (context.manualBlocklist.size > 0) scan(document);
     })();
   }
 });

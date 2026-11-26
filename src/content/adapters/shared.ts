@@ -6,8 +6,9 @@
  */
 import { detectLanguage } from '../../modules/language-detect';
 import { scoreTextHeuristics } from '../../modules/text-heuristics';
-import { getSettings, getWhitelist } from '../../shared/storage';
+import { getManualBlocklist, getSettings, getWhitelist } from '../../shared/storage';
 import type {
+  AddManualBlockMessage,
   AddWhitelistMessage,
   AnalyzeImageMessage,
   IncrementStatsMessage,
@@ -20,6 +21,7 @@ export type AdapterPlatform = 'youtube' | 'google' | 'x' | 'reddit' | 'facebook'
 export type AdapterContext = {
   settings: Settings;
   whitelist: Set<string>;
+  manualBlocklist: Set<string>;
 };
 
 type SlopShieldScope = typeof globalThis & {
@@ -32,8 +34,21 @@ export function startAdapter(platform: AdapterPlatform): void {
 }
 
 export async function loadContext(): Promise<AdapterContext> {
-  const [settings, whitelist] = await Promise.all([getSettings(), getWhitelist()]);
-  return { settings, whitelist: new Set(whitelist.keys) };
+  const [settings, whitelist, manualBlocklist] = await Promise.all([
+    getSettings(),
+    getWhitelist(),
+    getManualBlocklist(),
+  ]);
+  return {
+    settings,
+    whitelist: new Set(whitelist.keys),
+    manualBlocklist: new Set(manualBlocklist.keys),
+  };
+}
+
+/** Layer 0 verdict for a key the user marked as slop. */
+export function manualBlockVerdict(): Verdict {
+  return { label: 'ai', score: 1, layer: 0, reason: 'manual:block' };
 }
 
 /** SPEC §2.3 text funnel, Layer 1 only. */
@@ -105,6 +120,11 @@ export async function sha1Hex(value: string): Promise<string> {
 
 export function requestWhitelist(key: string): void {
   const message: AddWhitelistMessage = { type: 'ADD_WHITELIST', target: 'background', key };
+  void chrome.runtime.sendMessage(message).catch(() => undefined);
+}
+
+export function requestManualBlock(key: string): void {
+  const message: AddManualBlockMessage = { type: 'ADD_MANUAL_BLOCK', target: 'background', key };
   void chrome.runtime.sendMessage(message).catch(() => undefined);
 }
 

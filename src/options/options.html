@@ -70,13 +70,15 @@
         padding-left: 0;
         list-style: none;
       }
-      #whitelist li {
+      #whitelist li,
+      #manual-list li {
         display: flex;
         gap: 8px;
         align-items: center;
         padding: 2px 0;
       }
-      #whitelist button {
+      #whitelist button,
+      #manual-list button {
         padding: 2px 8px;
         font-size: 12px;
       }
@@ -114,6 +116,18 @@
           <input id="whitelist-input" type="text" placeholder="platform:@handle" />
           <button id="whitelist-add" type="button" data-i18n="optionsWhitelistAdd">Add</button>
           <span id="whitelist-status" class="muted" role="status"></span>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-i18n="optionsManual">Manual blocks</h2>
+        <p id="manual-empty" data-i18n="optionsManualEmpty">Nothing marked as slop yet.</p>
+        <ul id="manual-list"></ul>
+        <p class="muted" data-i18n="optionsManualHint">
+          "Mark as slop" on a collapsed post adds its handle here. Future posts from that handle are hidden.
+        </p>
+        <div class="row">
+          <span id="manual-status" class="muted" role="status"></span>
         </div>
       </section>
 
