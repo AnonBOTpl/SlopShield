@@ -1,6 +1,6 @@
 # SlopShield
 
-Privacy-first Chrome extension (Manifest V3) that collapses or hides AI-generated content on YouTube, Google Search, X/Twitter, Reddit and Facebook. Everything runs locally: no telemetry, no analytics, no account, no remote code.
+Privacy-first Chrome extension (Manifest V3) that collapses or hides AI slop on YouTube, Google Search, X/Twitter, Reddit and Facebook using a local blocklist and explicit slop patterns. It does not attempt general AI-vs-human detection. Everything runs locally: no telemetry, no analytics, no account, no remote code.
 
 ## Features
 
@@ -10,6 +10,14 @@ Privacy-first Chrome extension (Manifest V3) that collapses or hides AI-generate
 - **Images:** binary metadata inspection (PNG text chunks, JPEG EXIF/XMP, WebP, IPTC/XMP `DigitalSourceType`, C2PA/JUMBF) for the images that still reach Layer 1.
 - **Controls:** master toggle, per-module toggles, sensitivity threshold (0.50–0.95), collapse-with-bar or hard-hide mode, blocked counters.
 - **UI:** Polish and English, following the browser language.
+
+## Limitations
+
+- Detection is best-effort pattern matching, not a general AI detector. Expect misses.
+- YouTube coverage comes from the AiSList handles only; channels outside the list are not judged.
+- Most image CDNs strip provenance: of 124 live images from X, Reddit and Google, zero carried C2PA/XMP/IPTC markers, so image metadata rarely fires on feeds.
+- Facebook is experimental: it relies on geometry and text hashes because its post roles render as zero-size placeholders.
+- Removing a whitelist entry affects future scans only; items already collapsed stay collapsed until the page reloads.
 
 ## Install (unpacked)
 
