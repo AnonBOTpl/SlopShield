@@ -2,6 +2,7 @@
   "name": "slopshield",
   "version": "0.1.0",
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "description": "Privacy-first local Chrome MV3 extension that detects and collapses AI-generated content.",
   "scripts": {

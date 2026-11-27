@@ -17,6 +17,7 @@ import {
   loadContext,
   manualBlockVerdict,
   reportBlocked,
+  reportScanned,
   requestManualBlock,
   requestWhitelist,
   startAdapter,
@@ -76,6 +77,7 @@ function consider(post: HTMLElement): void {
 
   if (authorKey && activeContext.manualBlocklist.has(authorKey)) {
     activeQueue.enqueue(key, post, () => {
+      reportScanned('reddit');
       applyVerdict(post, manualBlockVerdict(), { mode, onNotAi, onMarkSlop });
       reportBlocked('reddit');
     });
@@ -99,6 +101,7 @@ function consider(post: HTMLElement): void {
   const skipMetadata = !activeContext.settings.modules.metadata;
 
   activeQueue.enqueue(key, post, async () => {
+    reportScanned('reddit');
     if (verdict?.label === 'ai') {
       applyVerdict(post, verdict, { mode, onNotAi, onMarkSlop });
       reportBlocked('reddit');

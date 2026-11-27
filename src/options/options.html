@@ -200,13 +200,28 @@
       <section>
         <h2 data-i18n="optionsStats">Statistics</h2>
         <p id="stats-total"></p>
+        <p id="stats-scanned-total"></p>
         <p id="stats-empty" class="muted" data-i18n="optionsStatsEmpty">Nothing blocked yet.</p>
+        <p class="muted" data-i18n="optionsStatsLegend">Per module: scanned / blocked</p>
         <ul id="stats-modules"></ul>
         <div class="row">
           <button id="stats-reset" type="button" data-i18n="optionsStatsResetButton">
             Reset counters
           </button>
           <span id="stats-status" class="muted" role="status"></span>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-i18n="optionsData">Local data</h2>
+        <p class="muted" data-i18n="optionsDataHint">
+          Manual blocks and the whitelist live in this browser only. Export them before uninstalling.
+        </p>
+        <div class="row">
+          <button id="data-export" type="button" data-i18n="optionsDataExport">Export to file</button>
+          <button id="data-import" type="button" data-i18n="optionsDataImport">Import from file</button>
+          <input id="data-import-file" type="file" accept="application/json,.json" hidden />
+          <span id="data-status" class="muted" role="status"></span>
         </div>
       </section>
 

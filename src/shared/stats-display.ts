@@ -16,16 +16,34 @@ export const STATS_MODULE_LABEL_KEYS: Record<string, string> = {
 
 const MODULE_ORDER = Object.keys(STATS_MODULE_LABEL_KEYS);
 
+function rank(name: string): number {
+  const index = MODULE_ORDER.indexOf(name);
+  return index === -1 ? MODULE_ORDER.length : index;
+}
+
 /** Non-zero entries, known modules first in a fixed order, then alphabetical. */
 export function sortedStatsEntries(byModule: Record<string, number>): [string, number][] {
-  const rank = (name: string): number => {
-    const index = MODULE_ORDER.indexOf(name);
-    return index === -1 ? MODULE_ORDER.length : index;
-  };
-
   return Object.entries(byModule)
     .filter(([, count]) => count > 0)
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b));
+}
+
+export type StatsModuleRow = { name: string; scanned: number; blocked: number };
+
+/** Union of scanned and blocked modules, one row per module that saw any traffic. */
+export function statsModuleRows(
+  scannedByModule: Record<string, number>,
+  blockedByModule: Record<string, number>,
+): StatsModuleRow[] {
+  const names = new Set([...Object.keys(scannedByModule), ...Object.keys(blockedByModule)]);
+  return [...names]
+    .map((name) => ({
+      name,
+      scanned: scannedByModule[name] ?? 0,
+      blocked: blockedByModule[name] ?? 0,
+    }))
+    .filter((row) => row.scanned > 0 || row.blocked > 0)
+    .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
 }
 
 export function statsModuleLabel(name: string): string {

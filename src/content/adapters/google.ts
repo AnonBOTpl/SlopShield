@@ -15,6 +15,7 @@ import {
   analyzeImage,
   isScanableImage,
   reportBlocked,
+  reportScanned,
   requestWhitelist as requestImageWhitelist,
   sha1Hex,
   startAdapter,
@@ -72,6 +73,7 @@ function consider(target: HTMLElement): void {
 
   const mode = activeSettings.mode;
   activeQueue.enqueue(key, target, () => {
+    reportScanned('google');
     applyVerdict(target, OVERVIEW_VERDICT, { mode, onNotAi: requestWhitelist });
     reportBlocked('google');
   });
@@ -95,6 +97,7 @@ function considerImage(img: HTMLImageElement): void {
   const skipMetadata = !activeSettings.modules.metadata;
 
   activeQueue.enqueue(`google:img:${url}`, img, async () => {
+    reportScanned('google');
     const verdict = await analyzeImage(url, 'google', skipMetadata);
     if (verdict?.label !== 'ai') return;
     const hash = await sha1Hex(url);

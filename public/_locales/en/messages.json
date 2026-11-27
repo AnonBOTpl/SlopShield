@@ -74,6 +74,21 @@
   "optionsStatsResetButton": { "message": "Reset counters" },
   "optionsStatsReset": { "message": "Counters reset." },
   "optionsStatsEmpty": { "message": "Nothing blocked yet." },
+  "optionsStatsScannedTotal": { "message": "Scanned" },
+  "optionsStatsLegend": { "message": "Per module: scanned / blocked" },
+  "optionsData": { "message": "Local data" },
+  "optionsDataHint": { "message": "Manual blocks and the whitelist live in this browser only. Export them before uninstalling." },
+  "optionsDataExport": { "message": "Export to file" },
+  "optionsDataImport": { "message": "Import from file" },
+  "optionsDataExported": { "message": "Exported." },
+  "optionsDataImported": {
+    "message": "Imported $MANUAL$ manual blocks and $WHITELIST$ whitelist entries.",
+    "placeholders": {
+      "manual": { "content": "$1" },
+      "whitelist": { "content": "$2" }
+    }
+  },
+  "optionsDataImportFailed": { "message": "Import failed" },
   "optionsAttribution": { "message": "Blocklist data" },
   "optionsAttributionText": {
     "message": "AiSList by Override92, licensed CC BY-NC 4.0. This project is non-commercial."

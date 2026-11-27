@@ -18,6 +18,7 @@ import {
   loadContext,
   manualBlockVerdict,
   reportBlocked,
+  reportScanned,
   requestManualBlock,
   requestWhitelist,
   startAdapter,
@@ -101,6 +102,7 @@ function consider(post: HTMLElement): void {
 
   if (activeContext.manualBlocklist.has(whitelistKey)) {
     activeQueue.enqueue(key, post, () => {
+      reportScanned('x');
       applyVerdict(post, manualBlockVerdict(), { mode, onNotAi, onMarkSlop });
       reportBlocked('x');
     });
@@ -113,6 +115,7 @@ function consider(post: HTMLElement): void {
     const normalized = `@${handle.toLowerCase()}`;
     if (activeContext.xSlopHandles.has(normalized)) {
       activeQueue.enqueue(key, post, () => {
+        reportScanned('x');
         applyVerdict(post, XSLOP_VERDICT, { mode, onNotAi, onMarkSlop });
         reportBlocked('x');
       });
@@ -130,6 +133,7 @@ function consider(post: HTMLElement): void {
   const skipMetadata = !activeContext.settings.modules.metadata;
 
   activeQueue.enqueue(key, post, async () => {
+    reportScanned('x');
     if (verdict?.label === 'ai') {
       applyVerdict(post, verdict, { mode, onNotAi, onMarkSlop });
       reportBlocked('x');

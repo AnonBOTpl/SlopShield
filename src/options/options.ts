@@ -5,11 +5,13 @@ import {
   getWhitelist,
   getXSlopCache,
 } from '../shared/storage';
-import { sortedStatsEntries, statsModuleLabel } from '../shared/stats-display';
+import { statsModuleLabel, statsModuleRows } from '../shared/stats-display';
 import type {
   AddWhitelistMessage,
   ForceRefreshAisListResponse,
   ForceRefreshXSlopResponse,
+  ImportDataMessage,
+  ImportDataResponse,
   OkResponse,
   RemoveManualBlockMessage,
   RemoveWhitelistMessage,
@@ -28,8 +30,8 @@ function localize(): void {
   }
 }
 
-function message(key: string): string {
-  return chrome.i18n.getMessage(key);
+function message(key: string, substitutions?: string[]): string {
+  return chrome.i18n.getMessage(key, substitutions);
 }
 
 async function renderAisList(): Promise<void> {
@@ -172,19 +174,84 @@ async function removeManualBlock(key: string): Promise<void> {
 
 async function renderStats(): Promise<void> {
   const total = document.querySelector<HTMLElement>('#stats-total');
+  const scannedTotal = document.querySelector<HTMLElement>('#stats-scanned-total');
   const modules = document.querySelector<HTMLUListElement>('#stats-modules');
   const empty = document.querySelector<HTMLElement>('#stats-empty');
   if (!total || !modules) return;
 
   const stats = await getStats();
   total.textContent = `${message('optionsStatsTotal')}: ${stats.blockedTotal}`;
+  if (scannedTotal) {
+    scannedTotal.textContent = `${message('optionsStatsScannedTotal')}: ${stats.scannedTotal}`;
+  }
   modules.replaceChildren();
-  for (const [name, count] of sortedStatsEntries(stats.blockedByModule)) {
+  // Scanned / blocked per module: a module with scans but no blocks may be fine,
+  // a module with zero scans is a broken adapter.
+  for (const row of statsModuleRows(stats.scannedByModule, stats.blockedByModule)) {
     const item = document.createElement('li');
-    item.textContent = `${statsModuleLabel(name)}: ${count}`;
+    item.textContent = `${statsModuleLabel(row.name)}: ${row.scanned} / ${row.blocked}`;
     modules.append(item);
   }
-  if (empty) empty.hidden = stats.blockedTotal > 0;
+  if (empty) empty.hidden = stats.blockedTotal > 0 || stats.scannedTotal > 0;
+}
+
+async function exportData(): Promise<void> {
+  const status = document.querySelector<HTMLElement>('#data-status');
+  try {
+    const [whitelist, manualBlocklist] = await Promise.all([getWhitelist(), getManualBlocklist()]);
+    const payload = {
+      app: 'SlopShield',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      whitelist: whitelist.keys,
+      manualBlocklist: manualBlocklist.keys,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `slopshield-data-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    if (status) status.textContent = message('optionsDataExported');
+  } catch (error) {
+    if (status) status.textContent = error instanceof Error ? error.message : 'error';
+  }
+}
+
+function stringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((key): key is string => typeof key === 'string') : [];
+}
+
+async function importDataFile(file: File): Promise<void> {
+  const status = document.querySelector<HTMLElement>('#data-status');
+  try {
+    const parsed = JSON.parse(await file.text()) as {
+      whitelist?: unknown;
+      manualBlocklist?: unknown;
+    };
+    const payload: ImportDataMessage = {
+      type: 'IMPORT_DATA',
+      target: 'background',
+      whitelist: stringArray(parsed.whitelist),
+      manualBlocklist: stringArray(parsed.manualBlocklist),
+    };
+    const response = (await chrome.runtime.sendMessage(payload)) as ImportDataResponse;
+    if (!response?.ok) throw new Error(response?.error ?? 'import-failed');
+    if (status) {
+      status.textContent = message('optionsDataImported', [
+        String(response.addedManualBlocklist),
+        String(response.addedWhitelist),
+      ]);
+    }
+    await Promise.all([renderWhitelist(), renderManualBlocklist()]);
+  } catch (error) {
+    if (status) {
+      status.textContent = `${message('optionsDataImportFailed')}: ${
+        error instanceof Error ? error.message : 'error'
+      }`;
+    }
+  }
 }
 
 async function refreshAisList(): Promise<void> {
@@ -280,6 +347,16 @@ function init(): void {
   });
   document.querySelector('#stats-reset')?.addEventListener('click', () => {
     void resetStats();
+  });
+  document.querySelector('#data-export')?.addEventListener('click', () => {
+    void exportData();
+  });
+  const importInput = document.querySelector<HTMLInputElement>('#data-import-file');
+  document.querySelector('#data-import')?.addEventListener('click', () => importInput?.click());
+  importInput?.addEventListener('change', () => {
+    const file = importInput.files?.[0];
+    importInput.value = '';
+    if (file) void importDataFile(file);
   });
 
   void Promise.all([

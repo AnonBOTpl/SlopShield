@@ -146,6 +146,17 @@ export function reportBlocked(module: string): void {
   void chrome.runtime.sendMessage(message).catch(() => undefined);
 }
 
+/** Counts an item that reached a verdict, blocked or not. */
+export function reportScanned(module: string): void {
+  const message: IncrementStatsMessage = {
+    type: 'INCREMENT_STATS',
+    target: 'background',
+    module,
+    kind: 'scanned',
+  };
+  void chrome.runtime.sendMessage(message).catch(() => undefined);
+}
+
 /** Recycling hook: drop stale bars when a virtualized node is reused. */
 export function cleanUpRecycled(root: ParentNode): void {
   cleanUpWithin(root);

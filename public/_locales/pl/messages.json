@@ -74,6 +74,21 @@
   "optionsStatsResetButton": { "message": "Wyzeruj liczniki" },
   "optionsStatsReset": { "message": "Liczniki wyzerowane." },
   "optionsStatsEmpty": { "message": "Nic nie zablokowano." },
+  "optionsStatsScannedTotal": { "message": "Przeskanowane" },
+  "optionsStatsLegend": { "message": "Na moduł: przeskanowane / zablokowane" },
+  "optionsData": { "message": "Dane lokalne" },
+  "optionsDataHint": { "message": "Ręczne blokady i whitelista są tylko w tej przeglądarce. Wyeksportuj je przed odinstalowaniem." },
+  "optionsDataExport": { "message": "Eksportuj do pliku" },
+  "optionsDataImport": { "message": "Importuj z pliku" },
+  "optionsDataExported": { "message": "Wyeksportowano." },
+  "optionsDataImported": {
+    "message": "Zaimportowano $MANUAL$ blokad i $WHITELIST$ wpisów whitelisty.",
+    "placeholders": {
+      "manual": { "content": "$1" },
+      "whitelist": { "content": "$2" }
+    }
+  },
+  "optionsDataImportFailed": { "message": "Import nieudany" },
   "optionsAttribution": { "message": "Dane listy blokad" },
   "optionsAttributionText": {
     "message": "AiSList autorstwa Override92, licencja CC BY-NC 4.0. Projekt niekomercyjny."

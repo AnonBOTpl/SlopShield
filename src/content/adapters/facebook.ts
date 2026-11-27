@@ -17,6 +17,7 @@ import {
   loadContext,
   manualBlockVerdict,
   reportBlocked,
+  reportScanned,
   requestManualBlock,
   requestWhitelist,
   startAdapter,
@@ -88,6 +89,7 @@ function considerBlock(block: HTMLElement): void {
 
   if (activeContext.manualBlocklist.has(key)) {
     activeQueue.enqueue(key, card, () => {
+      reportScanned('facebook');
       applyVerdict(card, manualBlockVerdict(), { mode, onNotAi, onMarkSlop });
       reportBlocked('facebook');
     });
@@ -102,6 +104,7 @@ function considerBlock(block: HTMLElement): void {
   if (verdict.label !== 'ai' && images.length === 0) return;
 
   activeQueue.enqueue(key, card, async () => {
+    reportScanned('facebook');
     if (verdict.label === 'ai') {
       applyVerdict(card, verdict, { mode, onNotAi, onMarkSlop });
       reportBlocked('facebook');

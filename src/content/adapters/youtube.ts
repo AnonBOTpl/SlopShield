@@ -13,7 +13,7 @@ import { STORAGE_KEYS, getAisListCache, getSettings, getWhitelist } from '../../
 import type { Settings, Verdict } from '../../shared/types';
 import { applyOverlay, applyVerdict, cleanUpWithin } from '../ui-wrapper';
 import { ViewportQueue } from '../viewport-queue';
-import { reportBlocked, startAdapter } from './shared';
+import { reportBlocked, reportScanned, startAdapter } from './shared';
 
 const CARD_SELECTOR = 'yt-lockup-view-model, ytd-video-renderer';
 const HANDLE_SELECTOR = 'a[href^="/@"]';
@@ -108,6 +108,7 @@ function consider(card: HTMLElement): void {
   const target = targetOf(card);
   const mode = activeSettings.mode;
   activeQueue.enqueue(key, target, () => {
+    reportScanned('youtube');
     applyVerdict(target, AISLIST_VERDICT, { mode, onNotAi: () => requestWhitelist(handle) });
     reportBlocked('youtube');
   });
@@ -152,6 +153,7 @@ function considerShort(reel: HTMLElement): void {
   }
 
   activeQueue.enqueue(key, reel, () => {
+    reportScanned('youtube');
     applyOverlay(reel, AISLIST_VERDICT, {
       onNotAi: () => requestWhitelist(handle),
       onSkip: dispatchNextShort,
@@ -189,6 +191,7 @@ function considerChannelCard(card: HTMLElement): void {
   const target = card.closest<HTMLElement>(CHANNEL_TARGET_SELECTOR) ?? card;
   const mode = activeSettings.mode;
   activeQueue.enqueue(key, target, () => {
+    reportScanned('youtube');
     applyVerdict(target, AISLIST_VERDICT, { mode, onNotAi: () => requestWhitelist(handle) });
     reportBlocked('youtube');
   });

@@ -125,9 +125,15 @@ export async function getStats(): Promise<Stats> {
     typeof value?.blockedByModule === 'object' && value.blockedByModule !== null
       ? value.blockedByModule
       : {};
+  const scannedByModule =
+    typeof value?.scannedByModule === 'object' && value.scannedByModule !== null
+      ? value.scannedByModule
+      : {};
   return {
     blockedTotal: typeof value?.blockedTotal === 'number' ? value.blockedTotal : 0,
     blockedByModule: { ...blockedByModule },
+    scannedTotal: typeof value?.scannedTotal === 'number' ? value.scannedTotal : 0,
+    scannedByModule: { ...scannedByModule },
   };
 }
 

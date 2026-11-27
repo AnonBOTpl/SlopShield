@@ -45,6 +45,8 @@ export type IncrementStatsMessage = {
   target: 'background';
   module: string;
   count?: number;
+  /** `blocked` (default) counts collapsed items, `scanned` counts evaluated ones. */
+  kind?: 'blocked' | 'scanned';
 };
 
 export type AddManualBlockMessage = {
@@ -70,6 +72,14 @@ export type ResetStatsMessage = {
   target: 'background';
 };
 
+/** Merge previously exported whitelist and manual-block keys (background-only write). */
+export type ImportDataMessage = {
+  type: 'IMPORT_DATA';
+  target: 'background';
+  whitelist: string[];
+  manualBlocklist: string[];
+};
+
 export type RuntimeMessage =
   | AnalyzeImageMessage
   | OffscreenStatusMessage
@@ -80,7 +90,8 @@ export type RuntimeMessage =
   | AddManualBlockMessage
   | RemoveManualBlockMessage
   | IncrementStatsMessage
-  | ResetStatsMessage;
+  | ResetStatsMessage
+  | ImportDataMessage;
 
 /** Messages `background.ts` forwards to the offscreen document. */
 export type OffscreenBoundMessage =
@@ -90,12 +101,19 @@ export type OffscreenBoundMessage =
 export type OkResponse = { ok: boolean };
 export type ForceRefreshAisListResponse = { ok: boolean; count?: number; error?: string };
 export type ForceRefreshXSlopResponse = { ok: boolean; count?: number; error?: string };
+export type ImportDataResponse = {
+  ok: boolean;
+  addedWhitelist: number;
+  addedManualBlocklist: number;
+  error?: string;
+};
 export type MessageResponse =
   | Verdict
   | OffscreenStatus
   | OkResponse
   | ForceRefreshAisListResponse
-  | ForceRefreshXSlopResponse;
+  | ForceRefreshXSlopResponse
+  | ImportDataResponse;
 
 /**
  * True only when `message` is an object addressed to `target`. Listeners use

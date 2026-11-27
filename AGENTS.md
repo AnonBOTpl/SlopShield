@@ -7,7 +7,7 @@ SlopShield is a privacy-first, 100% local Chrome Extension (Manifest V3) that co
 
 - **Distribution target:** Personal use, loaded unpacked in Chrome. Keep Chrome Web Store compliance rules intact (no remote code/scripts, explicit permissions) so publishing remains possible later, without optimizing for store listing/review submission.
 - **Privacy & Zero Telemetry:** Zero telemetry, zero analytics, and zero user/browsing data leaves the device. The only allowed outbound network requests are fetching `AiSList` and fetching visible candidate image bytes (`credentials: 'omit'`) for local inspection.
-- **Licensing:** Non-commercial project (`Override92/AiSList` is `CC BY-NC 4.0`). Project license itself: **TBD by owner**.
+- **Licensing:** Non-commercial project (`Override92/AiSList` is `CC BY-NC 4.0`, `KillSlop` is `CC BY-SA 4.0`). Project license: **PolyForm Noncommercial 1.0.0**, see `LICENSE`.
 
 ## Communication
 - Report to the owner in **Polish**. Keep code, identifiers, file names, commit messages and docs in **English**.
@@ -24,6 +24,7 @@ SlopShield is a privacy-first, 100% local Chrome Extension (Manifest V3) that co
 SlopShield/
 ├── AGENTS.md
 ├── README.md                          # Install, sources, licences, limits
+├── LICENSE                            # PolyForm Noncommercial 1.0.0
 ├── .gitignore                         # Must list tests/fixtures/text-pl-holdout.json
 ├── package.json
 ├── tsconfig.json

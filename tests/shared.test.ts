@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isForTarget } from '../src/shared/messages';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/shared/storage';
-import { sortedStatsEntries } from '../src/shared/stats-display';
+import { sortedStatsEntries, statsModuleRows } from '../src/shared/stats-display';
 
 describe('DEFAULT_SETTINGS', () => {
   it('matches the SPEC §6 defaults', () => {
@@ -57,6 +57,27 @@ describe('sortedStatsEntries', () => {
   it('returns an empty list when nothing was blocked', () => {
     expect(sortedStatsEntries({ youtube: 0 })).toEqual([]);
     expect(sortedStatsEntries({})).toEqual([]);
+  });
+});
+
+describe('statsModuleRows', () => {
+  it('joins scanned and blocked counters per module in display order', () => {
+    expect(
+      statsModuleRows(
+        { youtube: 12, x: 4, zzz: 2 },
+        { youtube: 3, reddit: 1 },
+      ),
+    ).toEqual([
+      { name: 'youtube', scanned: 12, blocked: 3 },
+      { name: 'x', scanned: 4, blocked: 0 },
+      { name: 'reddit', scanned: 0, blocked: 1 },
+      { name: 'zzz', scanned: 2, blocked: 0 },
+    ]);
+  });
+
+  it('is empty when no module saw traffic', () => {
+    expect(statsModuleRows({}, {})).toEqual([]);
+    expect(statsModuleRows({ x: 0 }, { x: 0 })).toEqual([]);
   });
 });
 

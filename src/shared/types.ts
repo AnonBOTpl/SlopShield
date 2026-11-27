@@ -44,6 +44,9 @@ export type ManualBlocklist = {
 export type Stats = {
   blockedTotal: number;
   blockedByModule: Record<string, number>;
+  /** Items that reached a verdict, blocked or not. Zero here means a broken adapter. */
+  scannedTotal: number;
+  scannedByModule: Record<string, number>;
 };
 
 export type AisListCache = {

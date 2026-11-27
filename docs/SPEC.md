@@ -104,8 +104,9 @@ Every message carries `target: 'background' | 'offscreen'`. Content scripts, pop
 - `FORCE_REFRESH_AISLIST`: → `{ ok, count?, error? }`
 - `ADD_WHITELIST` / `REMOVE_WHITELIST`: `{ key }` → `{ ok }`
 - `ADD_MANUAL_BLOCK` / `REMOVE_MANUAL_BLOCK`: `{ key }` → `{ ok }`
-- `INCREMENT_STATS`: `{ module, count? }` → `{ ok }` (background batches writes, 2 s debounce)
+- `INCREMENT_STATS`: `{ module, count?, kind?: 'blocked' | 'scanned' }` → `{ ok }` (background batches writes, 2 s debounce; `blocked` is the default)
 - `RESET_STATS`: → `{ ok }` (drops queued increments before writing zeros)
+- `IMPORT_DATA`: `{ whitelist: string[], manualBlocklist: string[] }` → `{ ok, addedWhitelist, addedManualBlocklist, error? }`. The background sanitizes keys against the namespaced forms, dedupes and merges; it never removes existing keys.
 
 ---
 
@@ -116,7 +117,7 @@ Every message carries `target: 'background' | 'offscreen'`. Content scripts, pop
 - `xslopCache`: `{ updatedAt: number, handles: string[], count: number, sourceUrl: string, license: string, attribution: string, lastError?: string }`
 - `whitelist`: `{ keys: string[] }` — keys the user marked as not AI.
 - `manualBlocklist`: `{ keys: string[] }` — keys the user marked as slop.
-- `stats`: `{ blockedTotal: number, blockedByModule: Record<string, number> }`
+- `stats`: `{ blockedTotal, blockedByModule, scannedTotal, scannedByModule }`, all numbers keyed by the same module names. `scanned*` counts items that reached a verdict (blocked or not); a module with zero scans means its adapter sees no items.
 - **Write ownership:** only `background.ts` writes `whitelist`, `manualBlocklist`, `stats` and `aislistCache`. Content scripts read storage and mutate via messages. Settings are written by popup/options, with serialized read-modify-write cycles.
 
 ---

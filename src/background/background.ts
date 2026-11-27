@@ -30,6 +30,7 @@ import { isForTarget } from '../shared/messages';
 import type {
   ForceRefreshAisListResponse,
   ForceRefreshXSlopResponse,
+  ImportDataResponse,
   MessageResponse,
   OffscreenBoundMessage,
 } from '../shared/messages';
@@ -65,7 +66,8 @@ let statsTimer: ReturnType<typeof setTimeout> | null = null;
 let statsChain: Promise<void> = Promise.resolve();
 let whitelistChain: Promise<void> = Promise.resolve();
 let manualBlockChain: Promise<void> = Promise.resolve();
-const pendingStats = new Map<string, number>();
+const pendingBlocked = new Map<string, number>();
+const pendingScanned = new Map<string, number>();
 
 async function ensurePeriodicAlarm(): Promise<void> {
   const existing = await chrome.alarms.get(AISLIST_SYNC_ALARM);
@@ -285,19 +287,72 @@ async function removeManualBlock(key: string): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
+/** Import accepts only the namespaced key forms the adapters produce (SPEC §4). */
+const IMPORT_KEY_PATTERN = /^(?:youtube:@|x:@|reddit:u\/|facebook:|hash:)[^\s]{1,180}$/;
+
+function sanitizeImportKeys(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const valid = raw.filter(
+    (key): key is string => typeof key === 'string' && IMPORT_KEY_PATTERN.test(key),
+  );
+  return [...new Set(valid)];
+}
+
+async function importData(rawWhitelist: unknown, rawManual: unknown): Promise<ImportDataResponse> {
+  const whitelistKeys = sanitizeImportKeys(rawWhitelist);
+  const manualKeys = sanitizeImportKeys(rawManual);
+  let addedWhitelist = 0;
+  let addedManualBlocklist = 0;
+
+  whitelistChain = whitelistChain.then(async () => {
+    const current = await getWhitelist();
+    const merged = new Set(current.keys);
+    for (const key of whitelistKeys) {
+      if (merged.has(key)) continue;
+      merged.add(key);
+      addedWhitelist += 1;
+    }
+    if (addedWhitelist > 0) await writeWhitelist({ keys: [...merged] });
+  });
+  await whitelistChain;
+
+  manualBlockChain = manualBlockChain.then(async () => {
+    const current = await getManualBlocklist();
+    const merged = new Set(current.keys);
+    for (const key of manualKeys) {
+      if (merged.has(key)) continue;
+      merged.add(key);
+      addedManualBlocklist += 1;
+    }
+    if (addedManualBlocklist > 0) await writeManualBlocklist({ keys: [...merged] });
+  });
+  await manualBlockChain;
+
+  return { ok: true, addedWhitelist, addedManualBlocklist };
+}
+
 async function resetStats(): Promise<void> {
   // Drop queued increments so they cannot repopulate the cleared counters.
   if (statsTimer) {
     clearTimeout(statsTimer);
     statsTimer = null;
   }
-  pendingStats.clear();
-  statsChain = statsChain.then(() => writeStats({ blockedTotal: 0, blockedByModule: {} }));
+  pendingBlocked.clear();
+  pendingScanned.clear();
+  statsChain = statsChain.then(() =>
+    writeStats({
+      blockedTotal: 0,
+      blockedByModule: {},
+      scannedTotal: 0,
+      scannedByModule: {},
+    }),
+  );
   await statsChain;
 }
 
-function queueStats(module: string, count: number): void {
-  pendingStats.set(module, (pendingStats.get(module) ?? 0) + count);
+function queueStats(module: string, count: number, kind: 'blocked' | 'scanned'): void {
+  const bucket = kind === 'scanned' ? pendingScanned : pendingBlocked;
+  bucket.set(module, (bucket.get(module) ?? 0) + count);
   if (statsTimer) clearTimeout(statsTimer);
   statsTimer = setTimeout(() => {
     statsTimer = null;
@@ -306,23 +361,31 @@ function queueStats(module: string, count: number): void {
 }
 
 function flushStats(): void {
-  if (pendingStats.size === 0) return;
+  if (pendingBlocked.size === 0 && pendingScanned.size === 0) return;
 
-  const batch = new Map(pendingStats);
-  pendingStats.clear();
+  const blockedBatch = new Map(pendingBlocked);
+  const scannedBatch = new Map(pendingScanned);
+  pendingBlocked.clear();
+  pendingScanned.clear();
 
   statsChain = statsChain
     .then(async () => {
       const current = await getStats();
       const blockedByModule = { ...current.blockedByModule };
+      const scannedByModule = { ...current.scannedByModule };
       let blockedTotal = current.blockedTotal;
+      let scannedTotal = current.scannedTotal;
 
-      for (const [module, count] of batch) {
+      for (const [module, count] of blockedBatch) {
         blockedByModule[module] = (blockedByModule[module] ?? 0) + count;
         blockedTotal += count;
       }
+      for (const [module, count] of scannedBatch) {
+        scannedByModule[module] = (scannedByModule[module] ?? 0) + count;
+        scannedTotal += count;
+      }
 
-      await writeStats({ blockedTotal, blockedByModule });
+      await writeStats({ blockedTotal, blockedByModule, scannedTotal, scannedByModule });
     })
     .catch((error: unknown) => {
       console.warn('[SlopShield] stats write failed:', errorMessage(error));
@@ -386,9 +449,21 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       );
       return true;
     case 'INCREMENT_STATS':
-      queueStats(message.module, message.count ?? 1);
+      queueStats(message.module, message.count ?? 1, message.kind ?? 'blocked');
       sendResponse({ ok: true });
       return;
+    case 'IMPORT_DATA':
+      void importData(message.whitelist, message.manualBlocklist).then(
+        sendResponse,
+        (error: unknown) =>
+          sendResponse({
+            ok: false,
+            addedWhitelist: 0,
+            addedManualBlocklist: 0,
+            error: errorMessage(error),
+          } satisfies ImportDataResponse),
+      );
+      return true;
     case 'ANALYZE_IMAGE':
     case 'OFFSCREEN_STATUS':
       void forwardToOffscreen(message).then(sendResponse, (error: unknown) => {
