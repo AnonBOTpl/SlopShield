@@ -55,8 +55,6 @@ const STATS_DEBOUNCE_MS = 2000;
 const IDLE_OFFSCREEN_STATUS: OffscreenStatus = {
   ready: false,
   backend: 'none',
-  loadedModels: [],
-  downloadState: 'idle',
 };
 
 let retryAttempt = 0;

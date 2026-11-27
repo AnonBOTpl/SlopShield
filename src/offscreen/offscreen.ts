@@ -14,8 +14,6 @@ import { fetchImageBytes } from './image-fetcher';
 const STATUS: OffscreenStatus = {
   ready: true,
   backend: 'none',
-  loadedModels: [],
-  downloadState: 'idle',
 };
 
 async function analyzeImage(message: AnalyzeImageMessage): Promise<Verdict> {

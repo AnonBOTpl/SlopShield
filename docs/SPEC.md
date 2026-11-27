@@ -33,7 +33,7 @@ All detection layers return:
 export type Verdict = {
   label: 'ai' | 'human' | 'unknown';
   score: number;        // Normalized 0.00 .. 1.00
-  layer: 0 | 1 | 2;     // layer 2 is unused since the ONNX removal
+  layer: 0 | 1;
   reason: string;       // e.g. 'aislist:handle', 'manual:block', 'metadata:png-text', 'heuristic:pl-slop'
 };
 ```
@@ -100,7 +100,7 @@ ONNX text/vision inference was implemented, benchmarked, and deliberately remove
 Every message carries `target: 'background' | 'offscreen'`. Content scripts, popup and options send `target: 'background'`; `background.ts` forwards `ANALYZE_IMAGE` and `OFFSCREEN_STATUS` to the offscreen document with `target: 'offscreen'`, creating it lazily. Each listener ignores messages whose `target` is not its own.
 
 - `ANALYZE_IMAGE`: `{ type, target, id, url, surface, skipMetadata? }` → `Verdict` (Layer 1 only).
-- `OFFSCREEN_STATUS`: `{ type, target }` → `{ ready, backend: 'none', loadedModels: [], downloadState: 'idle' }`. `background.ts` answers directly when no offscreen document exists and does not create one just to answer.
+- `OFFSCREEN_STATUS`: `{ type, target }` → `{ ready, backend: 'none' }`. `background.ts` answers directly when no offscreen document exists and does not create one just to answer.
 - `FORCE_REFRESH_AISLIST`: → `{ ok, count?, error? }`
 - `ADD_WHITELIST` / `REMOVE_WHITELIST`: `{ key }` → `{ ok }`
 - `ADD_MANUAL_BLOCK` / `REMOVE_MANUAL_BLOCK`: `{ key }` → `{ ok }`
@@ -111,8 +111,9 @@ Every message carries `target: 'background' | 'offscreen'`. Content scripts, pop
 
 ## 6. Storage Schema (`chrome.storage.local`)
 
-- `settings`: `{ enabled: boolean, threshold: number, mode: 'collapse' | 'hide', modules: { youtubeAiSList, googleAiOverview, metadata, textHeuristics } }`
+- `settings`: `{ enabled: boolean, threshold: number, mode: 'collapse' | 'hide', modules: { youtubeAiSList, xBlocklist, googleAiOverview, metadata, textHeuristics } }`
 - `aislistCache`: `{ updatedAt: number, handles: string[], count: number, sourceUrl: string, lastError?: string }`
+- `xslopCache`: `{ updatedAt: number, handles: string[], count: number, sourceUrl: string, license: string, attribution: string, lastError?: string }`
 - `whitelist`: `{ keys: string[] }` — keys the user marked as not AI.
 - `manualBlocklist`: `{ keys: string[] }` — keys the user marked as slop.
 - `stats`: `{ blockedTotal: number, blockedByModule: Record<string, number> }`

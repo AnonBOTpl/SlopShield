@@ -7,7 +7,7 @@ export type Verdict = {
   label: 'ai' | 'human' | 'unknown';
   /** Normalized 0.00 .. 1.00. */
   score: number;
-  layer: 0 | 1 | 2;
+  layer: 0 | 1;
   /** e.g. 'aislist:handle', 'metadata:comfyui', 'heuristic:pl-slop', 'xslop:handle'. */
   reason: string;
 };
@@ -68,14 +68,10 @@ export type XSlopCache = {
 /** Image surfaces accepted by `ANALYZE_IMAGE` (SPEC §5). */
 export type Surface = 'youtube-thumb' | 'x' | 'reddit' | 'google' | 'facebook' | 'linkedin';
 
-/** Popup-facing offscreen engine state (SPEC §5). */
+/** Offscreen engine state (SPEC §5). Layer 1 only, so there is never a model backend. */
 export type OffscreenStatus = {
   ready: boolean;
-  backend: 'webgpu' | 'wasm' | 'none';
-  loadedModels: string[];
-  downloadState: 'idle' | 'downloading' | 'ready' | 'error';
-  progress?: number;
-  error?: string;
+  backend: 'none';
 };
 
 export const SETTINGS_LIMITS = {

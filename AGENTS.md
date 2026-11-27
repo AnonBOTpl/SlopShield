@@ -23,7 +23,7 @@ SlopShield is a privacy-first, 100% local Chrome Extension (Manifest V3) that co
 ```text
 SlopShield/
 ├── AGENTS.md
-├── README.md                          # Written in M5-T3
+├── README.md                          # Install, sources, licences, limits
 ├── .gitignore                         # Must list tests/fixtures/text-pl-holdout.json
 ├── package.json
 ├── tsconfig.json
@@ -39,7 +39,8 @@ SlopShield/
 │   ├── shared/
 │   │   ├── types.ts                   # Verdict, Settings, Whitelist, ManualBlocklist, Stats types
 │   │   ├── messages.ts                # Typed runtime message unions
-│   │   └── storage.ts                 # chrome.storage.local typed helpers
+│   │   ├── storage.ts                 # chrome.storage.local typed helpers
+│   │   └── stats-display.ts           # Localized module labels and stats ordering
 │   ├── background/
 │   │   └── background.ts              # MV3 Service Worker (alarms, AiSList sync, offscreen lifecycle, router)
 │   ├── offscreen/
@@ -48,6 +49,7 @@ SlopShield/
 │   │   └── image-fetcher.ts           # Single fetch point (credentials: 'omit') + byte cache
 │   ├── modules/
 │   │   ├── aislist.ts                 # AiSList fetch/parse helpers
+│   │   ├── xslop.ts                   # KillSlop X export fetch/parse helpers (CC BY-SA 4.0)
 │   │   ├── metadata-scanner.ts        # Layer 1 binary PNG/JPEG/WebP/XMP/IPTC/C2PA parser
 │   │   ├── text-heuristics.ts         # Layer 1 PL/EN weighted heuristics
 │   │   └── language-detect.ts         # Lightweight PL/EN/unknown detector (stopword/character based)
@@ -79,10 +81,12 @@ SlopShield/
 │   ├── SPEC.md
 │   ├── PLAN.md
 │   ├── DEVLOG.md                      # Chronological dev log, append-only
-│   └── FINDINGS.md                    # Verification outputs from M2-T0, M3-T0, M3-T8 and later measurements
+│   ├── FINDINGS.md                    # Verification outputs from M2-T0, M3-T0, M3-T8 and later measurements
+│   └── DECISIONS.md                   # Decisions with evidence: Layer 2 removal, list sources
 └── .agents/
+    ├── mcp.json                       # Local MCP servers
     └── skills/
-        └── mv3-onnx-check/
+        └── caveman/
             └── SKILL.md
 ```
 
