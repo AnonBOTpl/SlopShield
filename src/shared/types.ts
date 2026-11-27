@@ -8,7 +8,7 @@ export type Verdict = {
   /** Normalized 0.00 .. 1.00. */
   score: number;
   layer: 0 | 1 | 2;
-  /** e.g. 'aislist:handle', 'metadata:comfyui', 'heuristic:pl-slop', 'onnx:vision'. */
+  /** e.g. 'aislist:handle', 'metadata:comfyui', 'heuristic:pl-slop', 'xslop:handle'. */
   reason: string;
 };
 

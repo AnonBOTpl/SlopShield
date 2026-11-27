@@ -19,7 +19,6 @@
   "popupModeCollapse": { "message": "Collapse with bar" },
   "popupModeHide": { "message": "Hide completely" },
   "popupBlocked": { "message": "Blocked" },
-  "popupBlockedTotal": { "message": "Total" },
   "popupBlockedEmpty": { "message": "Nothing blocked yet." },
   "statYoutube": { "message": "YouTube" },
   "statGoogle": { "message": "Google" },

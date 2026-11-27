@@ -4,6 +4,8 @@ Verification outputs required by `docs/PLAN.md`. Live-site sections (`M2-T0`, `M
 
 ## Dependency versions
 
+> Historical. Layer 2 and its packages were removed on 2026-11-25 (`docs/DECISIONS.md`); `package.json` no longer lists `onnxruntime-web` or `@huggingface/transformers`, and the `mv3-onnx-check` skill referenced below was deleted on 2026-11-26.
+
 Resolved 2026-11-23 and pinned exactly in `package.json` (no ranges).
 
 | Package | Version | Rationale |

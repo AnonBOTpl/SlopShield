@@ -19,7 +19,6 @@
   "popupModeCollapse": { "message": "Zwiń z paskiem" },
   "popupModeHide": { "message": "Ukryj całkowicie" },
   "popupBlocked": { "message": "Zablokowane" },
-  "popupBlockedTotal": { "message": "Razem" },
   "popupBlockedEmpty": { "message": "Nic nie zablokowano." },
   "statYoutube": { "message": "YouTube" },
   "statGoogle": { "message": "Google" },
