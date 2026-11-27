@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="100%" height="100%" role="img" aria-label="SlopShield">
+  <defs>
+    <linearGradient id="shieldFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8d071" />
+      <stop offset="1" stop-color="#e0a92f" />
+    </linearGradient>
+    <clipPath id="shieldClip">
+      <path d="M64 9 20 24v32c0 29 18 50 44 63 26-13 44-34 44-63V24L64 9Z" />
+    </clipPath>
+  </defs>
+
+  <path
+    d="M64 9 20 24v32c0 29 18 50 44 63 26-13 44-34 44-63V24L64 9Z"
+    fill="url(#shieldFill)"
+    stroke="#18181b"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+
+  <g clip-path="url(#shieldClip)">
+    <rect
+      x="2"
+      y="55"
+      width="124"
+      height="18"
+      rx="9"
+      fill="#18181b"
+      transform="rotate(-33 64 64)"
+    />
+  </g>
+</svg>
