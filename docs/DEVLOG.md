@@ -608,3 +608,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Not reproduced live after the fix (it needs a reload of the unpacked extension while a YouTube tab stays open, then an action on the old script). The extensions page error list keeps old entries until "Clear all".
 
 **Następny krok:** Owner reloads the extension, refreshes YouTube, clears the old errors, and confirms the list stays empty.
+
+## 2026-11-26 | Extension icon | commity: 1e7f7d2
+
+**Zrobiono:** Drew `public/icons/icon.svg` (amber shield, dark diagonal bar, dark outline for contrast on light and dark toolbars) and rasterised it to 16/32/48/128 PNGs with headless Chrome at the exact pixel sizes. `manifest.json` now declares both `icons` and `action.default_icon`; the build copies the folder to `dist/icons/`.
+
+**Decyzje i powód:** Own SVG instead of a generated raster: Chrome needs PNG, and rendering from vector at each size keeps the 16 px toolbar icon crisp. The bar reads as "blocked" and survives the size reduction better than a letter or a sparkle.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Rendered PNGs inspected at 48 and 128; the 16 px version was checked visually only at its native size. The popup header has no icon, only text.
+
+**Następny krok:** Owner reloads the extension and confirms the toolbar icon and the extensions-page tile.
