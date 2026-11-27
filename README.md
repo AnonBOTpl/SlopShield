@@ -4,6 +4,10 @@
 
 Privacy-first Chrome extension (Manifest V3) that collapses or hides AI slop on YouTube, Google Search, X/Twitter, Reddit and Facebook. It is a blocklist plus explicit slop patterns, not general AI detection: it acts on maintainer-curated lists, user marks and a small set of obvious template patterns. Everything runs locally: no telemetry, no analytics, no account, no remote code.
 
+<img src="docs/images/popup-en.png" alt="SlopShield popup with the master toggle, module toggles, sensitivity slider, action mode and per-module blocked counters" width="320">
+
+*The popup (English UI): master toggle, module switches, sensitivity, action mode and blocked counters.*
+
 ## Features
 
 - **YouTube:** matches feed, search and channel cards against the `Override92/AiSList` blocklist, plus Shorts overlays with a Skip button. A flag button in the player control bar marks the current video or its channel; marked items disappear from the page.

@@ -4,6 +4,10 @@
 
 Rozszerzenie Chrome (Manifest V3) dbające o prywatność: zwija lub ukrywa AI slop na YouTube, Google, X/Twitter, Reddicie i Facebooku. To lista blokad plus jawne wzorce slopu, a nie ogólna detekcja AI: działa na listach prowadzonych przez społeczność, Twoich własnych oznaczeniach i kilku oczywistych szablonach tekstowych. Wszystko dzieje się lokalnie: bez telemetrii, bez analityki, bez konta, bez zdalnego kodu.
 
+<img src="docs/images/popup-en.png" alt="Popup SlopShield: główny przełącznik, moduły, próg czułości, tryb akcji i liczniki blokad per moduł" width="320">
+
+*Popup (interfejs angielski): główny przełącznik, moduły, czułość, tryb akcji i liczniki blokad.*
+
 ## Funkcje
 
 - **YouTube:** dopasowuje karty w feedzie, wyszukiwaniu i na kanale do listy `Override92/AiSList`, a Shorts dostają nakładkę z przyciskiem „Następny”. Flaga w pasku sterowania odtwarzacza oznacza bieżący film albo kanał jako AI; oznaczone elementy znikają ze strony.

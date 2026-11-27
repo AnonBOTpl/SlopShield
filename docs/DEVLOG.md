@@ -632,3 +632,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** The release workflow is manual: build, zip `dist/` contents, `gh release create`. There is no CI, so the asset is only as fresh as the last local build. Verified the asset size, digest and file list from the GitHub API, not by installing the downloaded zip.
 
 **Następny krok:** Owner downloads the release zip on a clean profile and installs it with Load unpacked.
+
+## 2026-11-27 | Popup screenshot in the README | commity: brak (docs)
+
+**Zrobiono:** Captured the popup at 320×564 CSS px, 2× scale, from the loaded extension with `--lang=en-US` so the UI is English, and saved it as `docs/images/popup-en.png` (640×1128). Added it under the intro of both READMEs with a caption; the Polish page reuses the English screenshot and says so in the caption.
+
+**Decyzje i powód:** A real capture instead of a mock: it shows the actual counters and spacing, and the numbers are the owner's own local statistics, which contain no browsing history beyond totals per module.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** The screenshot will age with the UI; it is a plain PNG with no regeneration script, so it has to be recaptured by hand after a layout change.
+
+**Następny krok:** None.
