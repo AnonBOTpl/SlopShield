@@ -9,7 +9,6 @@
  * guessed at.
  */
 import { youtubeChannelKey, youtubeVideoKey } from '../../modules/youtube-keys';
-import type { AddWhitelistMessage } from '../../shared/messages';
 import {
   STORAGE_KEYS,
   getAisListCache,
@@ -27,6 +26,7 @@ import {
   reportBlocked,
   reportScanned,
   requestManualBlock,
+  requestWhitelist as requestWhitelistKey,
   startAdapter,
 } from './shared';
 
@@ -73,6 +73,14 @@ function reportScan(key: string): void {
   if (scannedKeys.has(key)) return;
   scannedKeys.add(key);
   reportScanned('youtube');
+}
+
+function msg(key: string, fallback: string): string {
+  try {
+    return chrome.i18n.getMessage(key) || fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 function handleFromHref(href: string | null): string | null {
@@ -197,11 +205,10 @@ function showWatchNotice(): void {
   wrapper.className = 'notice';
   const text = document.createElement('p');
   text.style.margin = '0';
-  text.textContent =
-    chrome.i18n.getMessage('watchBlockedText') || 'This video is marked as AI.';
+  text.textContent = msg('watchBlockedText', 'This video is marked as AI.');
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = chrome.i18n.getMessage('watchBlockedShow') || 'Show anyway';
+  button.textContent = msg('watchBlockedShow', 'Show anyway');
   button.addEventListener('click', () => {
     revealedVideoId = watchVideoId();
     revealWatchPage();
@@ -269,12 +276,7 @@ const flagHandlers: FlagHandlers = {
 };
 
 function requestWhitelist(handle: string): void {
-  const message: AddWhitelistMessage = {
-    type: 'ADD_WHITELIST',
-    target: 'background',
-    key: `${WHITELIST_PREFIX}${handle}`,
-  };
-  void chrome.runtime.sendMessage(message).catch(() => undefined);
+  requestWhitelistKey(`${WHITELIST_PREFIX}${handle}`);
 }
 
 function consider(card: HTMLElement): void {
@@ -552,4 +554,4 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 startAdapter('youtube');
-void start();
+void start().catch(() => undefined);

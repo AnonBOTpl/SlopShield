@@ -182,4 +182,4 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 startAdapter('facebook');
-void start();
+void start().catch(() => undefined);

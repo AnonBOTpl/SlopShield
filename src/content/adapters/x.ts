@@ -217,4 +217,4 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 startAdapter('x');
-void start();
+void start().catch(() => undefined);

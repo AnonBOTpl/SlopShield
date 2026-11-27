@@ -6,7 +6,6 @@
  * not a selector: the block is matched structurally so PL and EN pages behave
  * the same.
  */
-import type { AddWhitelistMessage } from '../../shared/messages';
 import { STORAGE_KEYS, getSettings, getWhitelist } from '../../shared/storage';
 import type { Settings, Verdict } from '../../shared/types';
 import { applyVerdict, cleanUpWithin } from '../ui-wrapper';
@@ -52,12 +51,7 @@ function keyFor(target: HTMLElement): string {
 
 function requestWhitelist(): void {
   whitelisted = true;
-  const message: AddWhitelistMessage = {
-    type: 'ADD_WHITELIST',
-    target: 'background',
-    key: WHITELIST_KEY,
-  };
-  void chrome.runtime.sendMessage(message).catch(() => undefined);
+  requestImageWhitelist(WHITELIST_KEY);
 }
 
 function consider(target: HTMLElement): void {
@@ -169,4 +163,4 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 startAdapter('google');
-void start();
+void start().catch(() => undefined);

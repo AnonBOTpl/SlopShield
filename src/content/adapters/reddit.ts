@@ -180,4 +180,4 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 startAdapter('reddit');
-void start();
+void start().catch(() => undefined);

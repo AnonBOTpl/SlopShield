@@ -36,8 +36,13 @@ const FLAG_SVG =
   '</svg>';
 
 function t(key: string): string {
-  const translated = typeof chrome !== 'undefined' && chrome.i18n ? chrome.i18n.getMessage(key) : '';
-  return translated || FALLBACK[key] || key;
+  try {
+    const translated =
+      typeof chrome !== 'undefined' && chrome.i18n ? chrome.i18n.getMessage(key) : '';
+    return translated || FALLBACK[key] || key;
+  } catch {
+    return FALLBACK[key] || key;
+  }
 }
 
 let panelHost: HTMLElement | null = null;

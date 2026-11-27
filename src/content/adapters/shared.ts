@@ -35,6 +35,29 @@ type SlopShieldScope = typeof globalThis & {
   __slopshieldAdapters?: Set<string>;
 };
 
+/**
+ * False once the extension was reloaded, updated or removed: the orphaned
+ * content script keeps running, but every `chrome.*` call now throws
+ * `Extension context invalidated` synchronously (not as a rejected promise).
+ */
+export function isExtensionAlive(): boolean {
+  try {
+    return Boolean(chrome.runtime?.id);
+  } catch {
+    return false;
+  }
+}
+
+/** Fire-and-forget message that never throws into a DOM event handler. */
+function post(message: AddWhitelistMessage | AddManualBlockMessage | IncrementStatsMessage): void {
+  if (!isExtensionAlive()) return;
+  try {
+    void chrome.runtime.sendMessage(message).catch(() => undefined);
+  } catch {
+    // Orphaned script: nothing to report to.
+  }
+}
+
 export function startAdapter(platform: AdapterPlatform): void {
   const scope = globalThis as SlopShieldScope;
   (scope.__slopshieldAdapters ??= new Set<string>()).add(platform);
@@ -111,6 +134,7 @@ export async function analyzeImage(
     skipMetadata,
   };
 
+  if (!isExtensionAlive()) return null;
   try {
     return (await chrome.runtime.sendMessage(message)) as Verdict;
   } catch {
@@ -128,33 +152,20 @@ export async function sha1Hex(value: string): Promise<string> {
 }
 
 export function requestWhitelist(key: string): void {
-  const message: AddWhitelistMessage = { type: 'ADD_WHITELIST', target: 'background', key };
-  void chrome.runtime.sendMessage(message).catch(() => undefined);
+  post({ type: 'ADD_WHITELIST', target: 'background', key });
 }
 
 export function requestManualBlock(key: string): void {
-  const message: AddManualBlockMessage = { type: 'ADD_MANUAL_BLOCK', target: 'background', key };
-  void chrome.runtime.sendMessage(message).catch(() => undefined);
+  post({ type: 'ADD_MANUAL_BLOCK', target: 'background', key });
 }
 
 export function reportBlocked(module: string): void {
-  const message: IncrementStatsMessage = {
-    type: 'INCREMENT_STATS',
-    target: 'background',
-    module,
-  };
-  void chrome.runtime.sendMessage(message).catch(() => undefined);
+  post({ type: 'INCREMENT_STATS', target: 'background', module });
 }
 
 /** Counts an item that reached a verdict, blocked or not. */
 export function reportScanned(module: string): void {
-  const message: IncrementStatsMessage = {
-    type: 'INCREMENT_STATS',
-    target: 'background',
-    module,
-    kind: 'scanned',
-  };
-  void chrome.runtime.sendMessage(message).catch(() => undefined);
+  post({ type: 'INCREMENT_STATS', target: 'background', module, kind: 'scanned' });
 }
 
 /** Recycling hook: drop stale bars when a virtualized node is reused. */

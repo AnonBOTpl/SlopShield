@@ -70,8 +70,14 @@ const states = new WeakMap<HTMLElement, ElementState>();
 const hostStates = new WeakMap<Element, ElementState>();
 
 function t(key: string): string {
-  const translated = typeof chrome !== 'undefined' && chrome.i18n ? chrome.i18n.getMessage(key) : '';
-  return translated || FALLBACK_TEXT[key] || key;
+  try {
+    const translated =
+      typeof chrome !== 'undefined' && chrome.i18n ? chrome.i18n.getMessage(key) : '';
+    return translated || FALLBACK_TEXT[key] || key;
+  } catch {
+    // Orphaned content script after an extension reload.
+    return FALLBACK_TEXT[key] || key;
+  }
 }
 
 function reasonText(reason: string): string {
