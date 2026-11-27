@@ -548,3 +548,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** None. `tsc`, `npm test` (50 passed + 1 skipped) and `npm run build` pass after the narrowing.
 
 **Następny krok:** Owner reloads the unpacked build once and confirms the popup still opens.
+
+## 2026-11-26 | Scanned counters, export/import, licence | commity: 3b3dae3
+
+**Zrobiono:** `Stats` gained `scannedTotal` / `scannedByModule`; `INCREMENT_STATS` carries `kind: 'blocked' | 'scanned'`; every adapter reports a scan when a queued item reaches its verdict, and the options page prints `module: scanned / blocked` with a scanned total. Options has a **Local data** section: export writes `{ app, version, exportedAt, whitelist, manualBlocklist }` to `slopshield-data-YYYY-MM-DD.json`, import posts `IMPORT_DATA` and the background sanitizes keys against the namespaced forms, dedupes and merges. Chose **PolyForm Noncommercial 1.0.0** for the code (`LICENSE`, `package.json`, README, AGENTS), and said plainly in the README that this is a blocklist plus explicit slop patterns, not general AI detection. Tagged `v0.1.0`.
+
+**Decyzje i powód:** A scanned counter is the cheap early-warning signal for a broken adapter: zero scans means the selectors see nothing. Import merges instead of replacing, so a partial file can never wipe local marks. The licence is noncommercial to match the project's stated scope and the AiSList terms; data licences stay with the data, which is fetched and never bundled.
+
+**Odstępstwa od dokumentacji:** Update SPEC §5/§6 and AGENTS tree/licensing line with owner approval.
+
+**Problemy / pytania otwarte:** Export/import and the scanned counters were not exercised in Chrome this session; `tsc`, `npm test` (52 passed + 1 skipped) and `npm run build` pass. The tag is local; nothing was pushed. `tests/shared.test.ts` covers the merge/order helper only, not the background import path.
+
+**Następny krok:** Owner reloads, opens options, exports once and re-imports the same file (expect `+0`), then watches the scanned counters for a day.
