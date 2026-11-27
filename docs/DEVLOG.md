@@ -584,3 +584,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Live pass confirmed the flag renders (PL tooltip), the panel lists both actions, marking the current video hides player and metadata, the notice appears, `Show anyway` restores the player, the key persists in `manualBlocklist`, options lists it with a remove button, and `REMOVE_MANUAL_BLOCK` cleans up. Listing-path hiding was not observed live: after a reload the test profile got `google.com/sorry` (automation captcha), so the card path is code-verified only. Watch-page sidebar recommendations carry no channel link, so a channel mark does not remove them.
 
 **Następny krok:** Owner reloads and marks a real video and a real channel from the player flag, then checks the entries in options.
+
+## 2026-11-26 | Manual list scrolls | commity: 90760eb
+
+**Zrobiono:** `#manual-list` in the options page now has `max-height: 280px` and `overflow-y: auto`, so a long list of marked videos and channels scrolls inside its own box instead of pushing the statistics and licence sections down the page.
+
+**Decyzje i powód:** The owner prefers an inner scrollbar. 280 px shows about eight entries, which keeps the section compact on a laptop screen.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** The whitelist list still grows with its content; it was not part of the request and can get the same cap if wanted. Not checked in a browser after the change.
+
+**Następny krok:** None.
