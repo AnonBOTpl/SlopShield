@@ -267,6 +267,7 @@ async function removeWhitelistKey(key: string): Promise<{ ok: boolean }> {
 }
 
 async function addManualBlock(key: string): Promise<{ ok: boolean }> {
+  if (!isManualKey(key)) return { ok: false };
   manualBlockChain = manualBlockChain.then(async () => {
     const current = await getManualBlocklist();
     if (current.keys.includes(key)) return;
@@ -277,6 +278,7 @@ async function addManualBlock(key: string): Promise<{ ok: boolean }> {
 }
 
 async function removeManualBlock(key: string): Promise<{ ok: boolean }> {
+  if (!isManualKey(key)) return { ok: false };
   manualBlockChain = manualBlockChain.then(async () => {
     const current = await getManualBlocklist();
     const keys = current.keys.filter((entry) => entry !== key);
@@ -287,14 +289,16 @@ async function removeManualBlock(key: string): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
-/** Import accepts only the namespaced key forms the adapters produce (SPEC §4). */
-const IMPORT_KEY_PATTERN = /^(?:youtube:@|x:@|reddit:u\/|facebook:|hash:)[^\s]{1,180}$/;
+/** Manual keys must use the namespaced forms the adapters produce (SPEC §4). */
+const MANUAL_KEY_PATTERN = /^(?:youtube:(?:@|video:)|x:@|reddit:u\/|facebook:|hash:)[^\s]{1,180}$/;
+
+function isManualKey(key: string): boolean {
+  return MANUAL_KEY_PATTERN.test(key);
+}
 
 function sanitizeImportKeys(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
-  const valid = raw.filter(
-    (key): key is string => typeof key === 'string' && IMPORT_KEY_PATTERN.test(key),
-  );
+  const valid = raw.filter((key): key is string => typeof key === 'string' && isManualKey(key));
   return [...new Set(valid)];
 }
 

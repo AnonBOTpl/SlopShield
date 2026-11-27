@@ -4,7 +4,7 @@ Privacy-first Chrome extension (Manifest V3) that collapses or hides AI slop on 
 
 ## Features
 
-- **YouTube:** matches feed, search and channel cards against the `Override92/AiSList` blocklist, plus Shorts overlays with a Skip button.
+- **YouTube:** matches feed, search and channel cards against the `Override92/AiSList` blocklist, plus Shorts overlays with a Skip button. A flag button in the player control bar marks the current video or its channel; marked items disappear from the page.
 - **Google Search:** collapses the AI Overview block.
 - **X/Twitter:** the KillSlop reply blocklist, plus weighted PL/EN text heuristics with a local whitelist ("Not AI") and manual blocks ("Mark as slop") that hide future posts from the same handle.
 - **Reddit, Facebook:** weighted PL/EN text heuristics with the same whitelist and manual blocks.
@@ -19,6 +19,7 @@ Privacy-first Chrome extension (Manifest V3) that collapses or hides AI slop on 
 - The KillSlop X export currently publishes 29 accounts, 10 of them with a `@handle`; rows keyed only by numeric user id are skipped because the page DOM exposes handles, not ids. The X list therefore catches very little today.
 - Most image CDNs strip provenance: of 124 live images from X, Reddit and Google, zero carried C2PA/XMP/IPTC markers, so image metadata rarely fires on feeds.
 - Facebook is experimental: it relies on geometry and text hashes because its post roles render as zero-size placeholders.
+- A marked YouTube channel hides feed, search and channel-tab cards. Watch-page sidebar recommendations carry no channel link, so a channel mark does not remove them; mark the individual videos instead.
 - Removing a whitelist entry affects future scans only; items already collapsed stay collapsed until the page reloads. The same applies to manual blocks.
 
 ## Install (unpacked)

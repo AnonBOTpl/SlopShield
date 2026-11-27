@@ -7,6 +7,7 @@ import {
 } from '../shared/storage';
 import { statsModuleLabel, statsModuleRows } from '../shared/stats-display';
 import type {
+  AddManualBlockMessage,
   AddWhitelistMessage,
   ForceRefreshAisListResponse,
   ForceRefreshXSlopResponse,
@@ -27,6 +28,13 @@ function localize(): void {
     if (!key) continue;
     const text = chrome.i18n.getMessage(key);
     if (text) element.textContent = text;
+  }
+
+  for (const element of document.querySelectorAll<HTMLElement>('[data-i18n-placeholder]')) {
+    const key = element.dataset.i18nPlaceholder;
+    if (!key) continue;
+    const text = chrome.i18n.getMessage(key);
+    if (text) element.setAttribute('placeholder', text);
   }
 }
 
@@ -152,6 +160,32 @@ async function renderManualBlocklist(): Promise<void> {
     });
     item.append(code, remove);
     list.append(item);
+  }
+}
+
+const MANUAL_KEY_PATTERN = /^(?:youtube:(?:@|video:)|x:@|reddit:u\/|facebook:|hash:)[^\s]{1,180}$/;
+
+async function addManualBlockEntry(): Promise<void> {
+  const input = document.querySelector<HTMLInputElement>('#manual-input');
+  const status = document.querySelector<HTMLElement>('#manual-status');
+  if (!input) return;
+
+  const key = input.value.trim();
+  if (!key) return;
+  if (!MANUAL_KEY_PATTERN.test(key)) {
+    if (status) status.textContent = message('optionsManualInvalid');
+    return;
+  }
+
+  const payload: AddManualBlockMessage = { type: 'ADD_MANUAL_BLOCK', target: 'background', key };
+  try {
+    const response = (await chrome.runtime.sendMessage(payload)) as OkResponse;
+    if (!response?.ok) throw new Error(message('optionsManualInvalid'));
+    input.value = '';
+    if (status) status.textContent = message('optionsManualAdded');
+    await renderManualBlocklist();
+  } catch (error) {
+    if (status) status.textContent = error instanceof Error ? error.message : 'error';
   }
 }
 
@@ -347,6 +381,12 @@ function init(): void {
   });
   document.querySelector('#stats-reset')?.addEventListener('click', () => {
     void resetStats();
+  });
+  document.querySelector('#manual-add')?.addEventListener('click', () => {
+    void addManualBlockEntry();
+  });
+  document.querySelector('#manual-input')?.addEventListener('keydown', (event) => {
+    if ((event as KeyboardEvent).key === 'Enter') void addManualBlockEntry();
   });
   document.querySelector('#data-export')?.addEventListener('click', () => {
     void exportData();

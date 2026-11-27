@@ -67,7 +67,7 @@
   "optionsManual": { "message": "Ręczne blokady" },
   "optionsManualEmpty": { "message": "Nic nie oznaczono jako slop." },
   "optionsManualHint": {
-    "message": "\"Oznacz jako slop\" na zwiniętym poście dodaje jego handle tutaj. Przyszłe posty tego konta będą ukrywane."
+    "message": "\"Oznacz jako slop\" na zwiniętym poście dodaje handle tutaj; flaga w odtwarzaczu YouTube dodaje film albo kanał. Wszystko z listy jest ukrywane, wpis można tu usunąć."
   },
   "optionsStats": { "message": "Statystyki" },
   "optionsStatsTotal": { "message": "Zwinięte lub ukryte elementy" },
@@ -89,6 +89,19 @@
     }
   },
   "optionsDataImportFailed": { "message": "Import nieudany" },
+  "optionsManualAdd": { "message": "Dodaj" },
+  "optionsManualAdded": { "message": "Dodano." },
+  "optionsManualInvalid": { "message": "Nieprawidłowy klucz." },
+  "optionsManualPlaceholder": { "message": "youtube:@handle lub youtube:video:<id>" },
+  "flagTooltip": { "message": "Oznacz jako AI (SlopShield)" },
+  "flagPanelTitle": { "message": "Oznacz jako AI" },
+  "flagMarkVideo": { "message": "Ten film" },
+  "flagMarkChannel": { "message": "Ten kanał" },
+  "flagMarked": { "message": "Oznaczone" },
+  "flagNoVideo": { "message": "Brak ID filmu" },
+  "flagNoChannel": { "message": "Nie znaleziono kanału" },
+  "watchBlockedText": { "message": "Ten film jest oznaczony jako AI." },
+  "watchBlockedShow": { "message": "Pokaż mimo to" },
   "optionsAttribution": { "message": "Dane listy blokad" },
   "optionsAttributionText": {
     "message": "AiSList autorstwa Override92, licencja CC BY-NC 4.0. Projekt niekomercyjny."

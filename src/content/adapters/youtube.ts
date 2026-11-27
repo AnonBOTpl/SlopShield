@@ -8,12 +8,27 @@
  * expose no `/@` link in the sampled DOM, so they are skipped rather than
  * guessed at.
  */
+import { youtubeChannelKey, youtubeVideoKey } from '../../modules/youtube-keys';
 import type { AddWhitelistMessage } from '../../shared/messages';
-import { STORAGE_KEYS, getAisListCache, getSettings, getWhitelist } from '../../shared/storage';
+import {
+  STORAGE_KEYS,
+  getAisListCache,
+  getManualBlocklist,
+  getSettings,
+  getWhitelist,
+} from '../../shared/storage';
 import type { Settings, Verdict } from '../../shared/types';
 import { applyOverlay, applyVerdict, cleanUpWithin } from '../ui-wrapper';
 import { ViewportQueue } from '../viewport-queue';
-import { reportBlocked, reportScanned, startAdapter } from './shared';
+import { ensureFlagButton, teardownFlagButton } from '../youtube-flag';
+import type { FlagHandlers } from '../youtube-flag';
+import {
+  manualBlockVerdict,
+  reportBlocked,
+  reportScanned,
+  requestManualBlock,
+  startAdapter,
+} from './shared';
 
 const CARD_SELECTOR = 'yt-lockup-view-model, ytd-video-renderer';
 const HANDLE_SELECTOR = 'a[href^="/@"]';
@@ -26,6 +41,10 @@ const CHANNEL_CARD_SELECTOR = 'ytd-rich-item-renderer, ytd-grid-video-renderer';
 const CHANNEL_TARGET_SELECTOR =
   'ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, yt-lockup-view-model';
 const CHANNEL_HANDLE_PATTERN = /^\/(@[^/?#]+)/;
+const WATCH_OWNER_SELECTOR = '#owner a[href^="/@"]';
+const WATCH_PLAYER_SELECTOR = '#player';
+const WATCH_METADATA_SELECTOR = 'ytd-watch-metadata';
+const WATCH_NOTICE_TAG = 'slopshield-watch-notice';
 
 const AISLIST_VERDICT = {
   label: 'ai',
@@ -37,9 +56,17 @@ const AISLIST_VERDICT = {
 let queue: ViewportQueue | null = null;
 let handles = new Set<string>();
 let whitelist = new Set<string>();
+let manualBlocks = new Set<string>();
 let settings: Settings | null = null;
 let starting = false;
 const scannedKeys = new Set<string>();
+const manualCounted = new Set<string>();
+let noticeHost: HTMLElement | null = null;
+let revealedVideoId: string | null = null;
+let playerDisplay = '';
+let metadataDisplay = '';
+
+const MANUAL_VERDICT = manualBlockVerdict();
 
 /** Counts a card the adapter actually looked at, before list and whitelist filters. */
 function reportScan(key: string): void {
@@ -85,6 +112,162 @@ function targetOf(card: HTMLElement): HTMLElement {
   return card.closest<HTMLElement>(TARGET_SELECTOR) ?? card;
 }
 
+/** Returns the matching manual key, video first so a single-video mark is narrower. */
+function manualMatch(videoId: string | null, handle: string | null): string | null {
+  if (videoId) {
+    const videoKey = youtubeVideoKey(videoId);
+    if (manualBlocks.has(videoKey)) return videoKey;
+  }
+  if (handle) {
+    const channelKey = youtubeChannelKey(handle);
+    if (manualBlocks.has(channelKey)) return channelKey;
+  }
+  return null;
+}
+
+function countManualBlock(key: string): void {
+  if (manualCounted.has(key)) return;
+  manualCounted.add(key);
+  reportBlocked('youtube');
+}
+
+/** Manual marks remove the item outright; only the options page can undo them. */
+function hideTarget(target: HTMLElement): void {
+  if (target.style.display === 'none') return;
+  target.style.display = 'none';
+}
+
+function watchVideoId(): string | null {
+  return new URLSearchParams(location.search).get('v');
+}
+
+function currentWatchHandle(): string | null {
+  return handleFromHref(
+    document.querySelector<HTMLAnchorElement>(WATCH_OWNER_SELECTOR)?.getAttribute('href') ?? null,
+  );
+}
+
+function revealWatchPage(): void {
+  const player = document.querySelector<HTMLElement>(WATCH_PLAYER_SELECTOR);
+  const metadata = document.querySelector<HTMLElement>(WATCH_METADATA_SELECTOR);
+  if (player) player.style.display = playerDisplay;
+  if (metadata) metadata.style.display = metadataDisplay;
+  noticeHost?.remove();
+  noticeHost = null;
+}
+
+function showWatchNotice(): void {
+  const player = document.querySelector<HTMLElement>(WATCH_PLAYER_SELECTOR);
+  if (!player || noticeHost) return;
+
+  const host = document.createElement(WATCH_NOTICE_TAG);
+  const shadow = host.attachShadow({ mode: 'open' });
+  const style = document.createElement('style');
+  style.textContent = `
+    :host { all: initial; }
+    .notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 12px 0;
+      padding: 14px 16px;
+      border: 1px solid #3f3f46;
+      border-left: 4px solid #f5c451;
+      border-radius: 10px;
+      background: #18181b;
+      color: #f4f4f5;
+      font: 500 14px/1.4 Roboto, Arial, sans-serif;
+    }
+    button {
+      flex: none;
+      padding: 8px 12px;
+      border: 1px solid #52525b;
+      border-radius: 8px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover { background: #27272a; }
+    button:focus-visible { outline: 2px solid #f5c451; outline-offset: 2px; }
+  `;
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'notice';
+  const text = document.createElement('p');
+  text.style.margin = '0';
+  text.textContent =
+    chrome.i18n.getMessage('watchBlockedText') || 'This video is marked as AI.';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = chrome.i18n.getMessage('watchBlockedShow') || 'Show anyway';
+  button.addEventListener('click', () => {
+    revealedVideoId = watchVideoId();
+    revealWatchPage();
+  });
+
+  wrapper.append(text, button);
+  shadow.append(style, wrapper);
+  player.insertAdjacentElement('afterend', host);
+  noticeHost = host;
+}
+
+function applyWatchManualBlock(): void {
+  if (!location.pathname.startsWith('/watch')) {
+    if (noticeHost) revealWatchPage();
+    return;
+  }
+
+  const videoId = watchVideoId();
+  if (!videoId) return;
+  if (revealedVideoId === videoId) return;
+
+  const matched = manualMatch(videoId, currentWatchHandle());
+  if (!matched) {
+    if (noticeHost) revealWatchPage();
+    return;
+  }
+  if (noticeHost) return;
+
+  const player = document.querySelector<HTMLElement>(WATCH_PLAYER_SELECTOR);
+  if (!player) return;
+  const metadata = document.querySelector<HTMLElement>(WATCH_METADATA_SELECTOR);
+
+  playerDisplay = player.style.display;
+  metadataDisplay = metadata?.style.display ?? '';
+  player.style.display = 'none';
+  if (metadata) metadata.style.display = 'none';
+  showWatchNotice();
+  countManualBlock(matched);
+}
+
+const flagHandlers: FlagHandlers = {
+  resolve: () => ({ videoId: watchVideoId(), handle: currentWatchHandle() }),
+  isVideoMarked: (videoId) => manualBlocks.has(youtubeVideoKey(videoId)),
+  isChannelMarked: (handle) => manualBlocks.has(youtubeChannelKey(handle)),
+  markVideo: (videoId) => {
+    const key = youtubeVideoKey(videoId);
+    if (!manualBlocks.has(key)) {
+      manualBlocks.add(key);
+      requestManualBlock(key);
+    }
+    countManualBlock(key);
+    applyWatchManualBlock();
+    scan(document);
+  },
+  markChannel: (handle) => {
+    const key = youtubeChannelKey(handle);
+    if (!manualBlocks.has(key)) {
+      manualBlocks.add(key);
+      requestManualBlock(key);
+    }
+    countManualBlock(key);
+    applyWatchManualBlock();
+    scan(document);
+  },
+};
+
 function requestWhitelist(handle: string): void {
   const message: AddWhitelistMessage = {
     type: 'ADD_WHITELIST',
@@ -107,6 +290,18 @@ function consider(card: HTMLElement): void {
 
   const key = `${WHITELIST_PREFIX}${videoId}`;
   reportScan(key);
+
+  const manualKey = manualMatch(videoId, handle);
+  if (manualKey) {
+    if (handle && whitelist.has(youtubeChannelKey(handle))) {
+      activeQueue.markHandled(key);
+      return;
+    }
+    hideTarget(targetOf(card));
+    countManualBlock(manualKey);
+    activeQueue.markHandled(key);
+    return;
+  }
 
   if (!handle || !handles.has(handle)) return;
 
@@ -158,6 +353,24 @@ function considerShort(reel: HTMLElement): void {
   const key = `${WHITELIST_PREFIX}short:${shortsId}`;
   reportScan(key);
 
+  const manualKey = manualMatch(shortsId, handle);
+  if (manualKey) {
+    if (handle && whitelist.has(youtubeChannelKey(handle))) {
+      activeQueue.markHandled(key);
+      return;
+    }
+    activeQueue.enqueue(key, reel, () => {
+      applyOverlay(reel, MANUAL_VERDICT, {
+        onNotAi: () => {
+          if (handle) requestWhitelist(handle);
+        },
+        onSkip: dispatchNextShort,
+      });
+      countManualBlock(manualKey);
+    });
+    return;
+  }
+
   if (!handle || !handles.has(handle)) return;
 
   if (whitelist.has(`${WHITELIST_PREFIX}${handle}`)) {
@@ -195,6 +408,18 @@ function considerChannelCard(card: HTMLElement): void {
   const key = `${WHITELIST_PREFIX}${videoId}`;
   reportScan(key);
 
+  const manualKey = manualMatch(videoId, handle);
+  if (manualKey) {
+    if (handle && whitelist.has(youtubeChannelKey(handle))) {
+      activeQueue.markHandled(key);
+      return;
+    }
+    hideTarget(card.closest<HTMLElement>(CHANNEL_TARGET_SELECTOR) ?? card);
+    countManualBlock(manualKey);
+    activeQueue.markHandled(key);
+    return;
+  }
+
   if (!handle || !handles.has(handle)) return;
 
   if (whitelist.has(`${WHITELIST_PREFIX}${handle}`)) {
@@ -223,6 +448,9 @@ function scan(root: ParentNode): void {
       considerChannelCard(card);
     }
   }
+
+  applyWatchManualBlock();
+  if (location.pathname.startsWith('/watch')) ensureFlagButton(flagHandlers);
 }
 
 function buildHandleSet(next: Iterable<string>): Set<string> {
@@ -242,11 +470,16 @@ async function start(): Promise<void> {
     settings = current;
     if (!current.enabled || !current.modules.youtubeAiSList) return;
 
-    const [cache, storedWhitelist] = await Promise.all([getAisListCache(), getWhitelist()]);
-    if (!cache || cache.count === 0) return;
+    const [cache, storedWhitelist, storedManual] = await Promise.all([
+      getAisListCache(),
+      getWhitelist(),
+      getManualBlocklist(),
+    ]);
 
-    handles = buildHandleSet(cache.handles);
+    // Manual marks must hide cards even when the AiSList cache is empty.
+    handles = buildHandleSet(cache?.handles ?? []);
     whitelist = new Set(storedWhitelist.keys);
+    manualBlocks = new Set(storedManual.keys);
     queue = new ViewportQueue({
       mutationRoot: document.body,
       onAddedNodes: (added) => {
@@ -272,6 +505,8 @@ async function start(): Promise<void> {
 function stop(): void {
   queue?.destroy();
   queue = null;
+  teardownFlagButton();
+  revealWatchPage();
   cleanUpWithin(document);
 }
 
@@ -285,6 +520,13 @@ async function reloadHandles(): Promise<void> {
 async function reloadWhitelist(): Promise<void> {
   const stored = await getWhitelist();
   whitelist = new Set(stored.keys);
+}
+
+async function reloadManualBlocks(): Promise<void> {
+  const stored = await getManualBlocklist();
+  manualBlocks = new Set(stored.keys);
+  if (queue) scan(document);
+  applyWatchManualBlock();
 }
 
 async function applySettings(): Promise<void> {
@@ -305,6 +547,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes[STORAGE_KEYS.aislistCache]) void reloadHandles();
   if (changes[STORAGE_KEYS.whitelist]) void reloadWhitelist();
+  if (changes[STORAGE_KEYS.manualBlocklist]) void reloadManualBlocks();
   if (changes[STORAGE_KEYS.settings]) void applySettings();
 });
 

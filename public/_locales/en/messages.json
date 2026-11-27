@@ -66,9 +66,7 @@
   "optionsWhitelistRemoved": { "message": "Removed." },
   "optionsManual": { "message": "Manual blocks" },
   "optionsManualEmpty": { "message": "Nothing marked as slop yet." },
-  "optionsManualHint": {
-    "message": "\"Mark as slop\" on a collapsed post adds its handle here. Future posts from that handle are hidden."
-  },
+    "optionsManualHint": { "message": "\"Mark as slop\" on a collapsed post adds its handle here; the YouTube player flag adds the video or the channel. Everything listed is hidden, and the entry can be removed here." },
   "optionsStats": { "message": "Statistics" },
   "optionsStatsTotal": { "message": "Items collapsed or hidden" },
   "optionsStatsResetButton": { "message": "Reset counters" },
@@ -89,6 +87,19 @@
     }
   },
   "optionsDataImportFailed": { "message": "Import failed" },
+  "optionsManualAdd": { "message": "Add" },
+  "optionsManualAdded": { "message": "Added." },
+  "optionsManualInvalid": { "message": "Invalid key." },
+  "optionsManualPlaceholder": { "message": "youtube:@handle or youtube:video:<id>" },
+  "flagTooltip": { "message": "Mark as AI (SlopShield)" },
+  "flagPanelTitle": { "message": "Mark as AI" },
+  "flagMarkVideo": { "message": "This video" },
+  "flagMarkChannel": { "message": "This channel" },
+  "flagMarked": { "message": "Marked" },
+  "flagNoVideo": { "message": "No video id" },
+  "flagNoChannel": { "message": "No channel found" },
+  "watchBlockedText": { "message": "This video is marked as AI." },
+  "watchBlockedShow": { "message": "Show anyway" },
   "optionsAttribution": { "message": "Blocklist data" },
   "optionsAttributionText": {
     "message": "AiSList by Override92, licensed CC BY-NC 4.0. This project is non-commercial."

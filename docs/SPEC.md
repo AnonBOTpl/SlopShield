@@ -91,7 +91,8 @@ ONNX text/vision inference was implemented, benchmarked, and deliberately remove
 - **Bar actions:** `Show`, `Not AI` (adds a whitelist key and restores the item), and `Mark as slop` (adds a manual block; shown only on adapters that support handle/hash keys). After marking, the button becomes disabled and reads `Marked`.
 - **Virtualized list recycling (`x.ts`, `reddit.ts`):** Observe recycled containers; when a node represents a new post, detach/reset its bar and stale state before rescanning.
 - **Adapters (`src/content/adapters/`):** `youtube.ts`, `google.ts`, `x.ts`, `reddit.ts`, `facebook.ts`. Prefer `data-testid`, ARIA roles and structure over obfuscated classes.
-- **Keys:** Namespaced: `youtube:@name`, `x:@name`, `reddit:u/name`, `facebook:<text-hash>`, `hash:<sha1>`. The same key form is used for whitelist and manual blocks.
+- **Keys:** Namespaced: `youtube:@name`, `youtube:video:<id>`, `x:@name`, `reddit:u/name`, `facebook:<text-hash>`, `hash:<sha1>`. The same key form is used for whitelist and manual blocks.
+- **YouTube manual marks:** the player flag button (`.ytp-right-controls-right`, verified 2026-11-27) writes `youtube:video:<id>` or `youtube:@handle` to `manualBlocklist`. Matching cards are removed outright, no bar; a marked watch page hides the player and metadata and shows a notice with `Show anyway`. The whitelist still wins.
 
 ---
 
