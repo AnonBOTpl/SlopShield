@@ -4,3 +4,4 @@ tests/fixtures/text-pl-holdout.json
 tests/fixtures/dom-dumps/
 .chrome-profile/
 *.log
+release/

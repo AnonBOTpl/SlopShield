@@ -1,5 +1,7 @@
 # SlopShield
 
+**English** | [Polski](README-pl.md)
+
 Privacy-first Chrome extension (Manifest V3) that collapses or hides AI slop on YouTube, Google Search, X/Twitter, Reddit and Facebook. It is a blocklist plus explicit slop patterns, not general AI detection: it acts on maintainer-curated lists, user marks and a small set of obvious template patterns. Everything runs locally: no telemetry, no analytics, no account, no remote code.
 
 ## Features
@@ -12,21 +14,43 @@ Privacy-first Chrome extension (Manifest V3) that collapses or hides AI slop on 
 - **Controls:** master toggle, per-module toggles, sensitivity threshold (0.50–0.95), collapse-with-bar or hard-hide mode, per-module blocked counters in the popup, and scanned / blocked counters plus JSON export/import of the local data in the options page.
 - **UI:** Polish and English, following the browser language.
 
+## What's new in 0.2.0
+
+- **YouTube player flag.** A flag button in the player control bar marks the current video or the current channel as AI. Marked videos and channels disappear from feeds, search and recommendations; a marked watch page hides the player and offers "Show anyway" so the tab is never a dead end.
+- **Editable manual list.** Settings → Manual blocks lists every key and now accepts new ones: `youtube:@handle`, `youtube:video:<id>`, `x:@handle`, `reddit:u/author`, `facebook:<hash>`, `hash:<sha1>`. The list scrolls inside its own box.
+- **Scanned counters.** Statistics show `scanned / blocked` per module. Zero scanned items on a page full of cards means the selectors stopped matching, which is the early warning for a broken adapter.
+- **Local data export/import.** Whitelist and manual blocks can be exported to JSON and merged back, so uninstalling or moving to another browser does not lose them.
+- **Extension icon.** Amber shield with a dark bar, used on the toolbar and in the extensions page.
+- **Fewer console errors.** Content scripts now stay silent after the extension is reloaded instead of throwing `Extension context invalidated`.
+
 ## Limitations
 
 - Detection is best-effort pattern matching, not a general AI detector. Expect misses.
-- YouTube coverage comes from the AiSList handles only; channels outside the list are not judged.
+- YouTube coverage comes from the AiSList handles plus your own marks; channels outside those lists are not judged.
 - The KillSlop X export currently publishes 29 accounts, 10 of them with a `@handle`; rows keyed only by numeric user id are skipped because the page DOM exposes handles, not ids. The X list therefore catches very little today.
 - Most image CDNs strip provenance: of 124 live images from X, Reddit and Google, zero carried C2PA/XMP/IPTC markers, so image metadata rarely fires on feeds.
 - Facebook is experimental: it relies on geometry and text hashes because its post roles render as zero-size placeholders.
 - A marked YouTube channel hides feed, search and channel-tab cards. Watch-page sidebar recommendations carry no channel link, so a channel mark does not remove them; mark the individual videos instead.
 - Removing a whitelist entry affects future scans only; items already collapsed stay collapsed until the page reloads. The same applies to manual blocks.
 
-## Install (unpacked)
+## Install
+
+### From a release (recommended)
+
+1. Open the [Releases](https://github.com/AnonBOTpl/SlopShield/releases) page and download `slopshield-0.2.0.zip`.
+2. Unzip it anywhere permanent; the folder must keep `manifest.json` at its root.
+3. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the unzipped folder.
+4. Reload any open YouTube/X/Reddit tabs so the content scripts attach.
+
+### From source (unpacked)
 
 1. `npm install`
 2. `npm run build`
 3. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `dist/`.
+
+## Releases
+
+Each release ships one asset, `slopshield-<version>.zip`, built from `dist/`: that is the extension only — manifest, background worker, content scripts, popup, options, offscreen document, locales and icons. It contains no sources, tests, docs, `node_modules` or development tooling. Install it with **Load unpacked**; the Chrome Web Store is not used.
 
 ## Privacy
 
