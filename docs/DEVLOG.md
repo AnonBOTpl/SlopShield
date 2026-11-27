@@ -572,3 +572,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Not verified in a browser after the change. A key is counted once per page life, so scrolling back does not inflate the number, and a recycled X/Reddit node with a new status id counts again.
 
 **Następny krok:** Reload and open the YouTube home page: scanned should rise while blocked stays flat until an AiSList channel appears.
+
+## 2026-11-26 | YouTube flag button and editable manual list | commity: 1dd16b1
+
+**Zrobiono:** Verified live on a watch page (`#movie_player`, `.ytp-right-controls-right`, `#owner a[href^="/@"]`) and added a flag button to the player bar. It opens a Shadow DOM panel with two actions: `This video` writes `youtube:video:<id>`, `This channel` writes `youtube:@handle`. YouTube now reads `manualBlocklist`: matching feed/search/channel cards are removed with `display: none` and no bar, Shorts get the manual-reason overlay, and a marked watch page hides `#player` and `ytd-watch-metadata` and shows a notice with `Show anyway`. Manual marks load even when the AiSList cache is empty. Options gained a key input with validation; the background now validates `ADD_MANUAL_BLOCK` and accepts `youtube:video:` on import.
+
+**Decyzje i powód:** Two separate actions because a channel mark generalises and a video mark stays narrow; no combined menu. Hard removal matches the owner's "completely disappear" requirement, while the watch page keeps a reveal button so a marked video cannot dead-end the tab. Scanned counting stays as before; a manual hide counts once into `blockedByModule.youtube`.
+
+**Odstępstwa od dokumentacji:** SPEC §4 keys and YouTube manual marks updated; README features and limitations updated.
+
+**Problemy / pytania otwarte:** Live pass confirmed the flag renders (PL tooltip), the panel lists both actions, marking the current video hides player and metadata, the notice appears, `Show anyway` restores the player, the key persists in `manualBlocklist`, options lists it with a remove button, and `REMOVE_MANUAL_BLOCK` cleans up. Listing-path hiding was not observed live: after a reload the test profile got `google.com/sorry` (automation captcha), so the card path is code-verified only. Watch-page sidebar recommendations carry no channel link, so a channel mark does not remove them.
+
+**Następny krok:** Owner reloads and marks a real video and a real channel from the player flag, then checks the entries in options.
