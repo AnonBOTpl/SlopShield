@@ -536,3 +536,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Two stale spots need owner approval because they live in `AGENTS.md`/`SPEC.md`: the `AGENTS.md` tree still lists the `mv3-onnx-check` skill (and lacks `src/modules/xslop.ts` and `src/shared/stats-display.ts`), and `OffscreenStatus.backend` still allows `'webgpu' | 'wasm'` although only `'none'` is produced. `npm ls` is clean and `tsc`, `npm test` (50 passed + 1 skipped) and `npm run build` pass after the cleanup.
 
 **Następny krok:** Owner decides on the `AGENTS.md`/`SPEC.md` edits.
+
+## 2026-11-26 | AGENTS/SPEC aligned with code | commity: f5997ef
+
+**Zrobiono:** With the owner's approval, the `AGENTS.md` tree now matches the repository: `src/modules/xslop.ts`, `src/shared/stats-display.ts`, `docs/DECISIONS.md` and `.agents/` (`mcp.json`, `caveman` skill) replaced the deleted `mv3-onnx-check` entry, and the stale `README.md` comment was corrected. In `docs/SPEC.md`, `Verdict.layer` is `0 | 1`, `OFFSCREEN_STATUS` returns `{ ready, backend: 'none' }`, and the storage schema lists `modules.xBlocklist` and `xslopCache`. The matching code dropped the dead model fields from `OffscreenStatus`, `background.ts` and `offscreen.ts`.
+
+**Decyzje i powód:** The status shape was carried by the removed Layer 2; keeping `webgpu`/`wasm`/`loadedModels` kept a promise the extension can no longer make. `layer: 2` was unreachable in `src/` and `tests/`.
+
+**Odstępstwa od dokumentacji:** None; every edit went to the approved files, plus the matching types and status constants.
+
+**Problemy / pytania otwarte:** None. `tsc`, `npm test` (50 passed + 1 skipped) and `npm run build` pass after the narrowing.
+
+**Następny krok:** Owner reloads the unpacked build once and confirms the popup still opens.
