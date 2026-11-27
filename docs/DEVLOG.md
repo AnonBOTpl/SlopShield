@@ -596,3 +596,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** The whitelist list still grows with its content; it was not part of the request and can get the same cap if wanted. Not checked in a browser after the change.
 
 **Następny krok:** None.
+
+## 2026-11-26 | Extension context invalidated | commity: 3baa8a6
+
+**Zrobiono:** Every content-side `chrome.runtime.sendMessage` now goes through one `post()` helper in `adapters/shared.ts`, which returns early when `chrome.runtime.id` is gone and wraps the call in `try/catch` because an orphaned context throws synchronously instead of rejecting. `analyzeImage` follows the same pattern, adapter `start()` calls handle their rejection, and both i18n helpers (`ui-wrapper.ts`, `youtube-flag.ts`) fall back to built-in strings when `chrome.i18n` is unavailable.
+
+**Decyzje i powód:** The reported `Uncaught Error: Extension context invalidated` came from calling Chrome APIs after the extension was reloaded, not from a logic bug. A `.catch()` on the returned promise cannot intercept a synchronous throw, hence the wrapper. The content script keeps running as an orphan until the page reloads; it now does nothing instead of erroring.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Not reproduced live after the fix (it needs a reload of the unpacked extension while a YouTube tab stays open, then an action on the old script). The extensions page error list keeps old entries until "Clear all".
+
+**Następny krok:** Owner reloads the extension, refreshes YouTube, clears the old errors, and confirms the list stays empty.
