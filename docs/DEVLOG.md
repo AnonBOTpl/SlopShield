@@ -620,3 +620,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Rendered PNGs inspected at 48 and 128; the 16 px version was checked visually only at its native size. The popup header has no icon, only text.
 
 **Następny krok:** Owner reloads the extension and confirms the toolbar icon and the extensions-page tile.
+
+## 2026-11-27 | Public repo and 0.2.0 release | commity: 3145409
+
+**Zrobiono:** Bumped the manifest and package to 0.2.0, documented what is new in both READMEs, added `README-pl.md` and linked it from the English README, and described what the release archive contains. Created the public repository `AnonBOTpl/SlopShield`, pushed `master`, tagged `v0.2.0`, and published the release with `slopshield-0.2.0.zip` (60,132 bytes, 20 files, extension only). Topics: chrome-extension, manifest-v3, privacy, youtube, reddit, twitter, ai-slop.
+
+**Decyzje i powód:** One release asset built straight from `dist/` so the download is installable without Node. Version 0.2.0 rather than another 0.1.0 because the YouTube flag, editable manual list and statistics are user-visible additions; the existing `v0.1.0` tag stays where it was.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** The release workflow is manual: build, zip `dist/` contents, `gh release create`. There is no CI, so the asset is only as fresh as the last local build. Verified the asset size, digest and file list from the GitHub API, not by installing the downloaded zip.
+
+**Następny krok:** Owner downloads the release zip on a clean profile and installs it with Load unpacked.
