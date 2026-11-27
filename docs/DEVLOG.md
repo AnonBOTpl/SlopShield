@@ -524,3 +524,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Height was not re-measured in a real popup window this session; the estimate comes from the CSS box sizes. A very long PL badge could still wrap one extra line, which the 70 px headroom covers.
 
 **Następny krok:** Owner opens the popup once to confirm there is no scrollbar.
+
+## 2026-11-26 | ONNX leftovers removed | commity: 3bb790b
+
+**Zrobiono:** Removed the deleted `mv3-onnx-check` skill from git, the unused `popupBlockedTotal` string in both locales, the stale `onnx:vision` example in `Verdict.reason`, and a stray `src/content/ui-wrapper.ts.txt` copy (byte-identical to the real file). Marked the ONNX dependency table in `docs/FINDINGS.md` as historical and removed the empty `@huggingface` and `@protobufjs` folders left in `node_modules` after Layer 2 was deleted.
+
+**Decyzje i powód:** Findings history stays: it records what was measured before the removal and the removal itself is documented in `docs/DECISIONS.md`.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Two stale spots need owner approval because they live in `AGENTS.md`/`SPEC.md`: the `AGENTS.md` tree still lists the `mv3-onnx-check` skill (and lacks `src/modules/xslop.ts` and `src/shared/stats-display.ts`), and `OffscreenStatus.backend` still allows `'webgpu' | 'wasm'` although only `'none'` is produced. `npm ls` is clean and `tsc`, `npm test` (50 passed + 1 skipped) and `npm run build` pass after the cleanup.
+
+**Następny krok:** Owner decides on the `AGENTS.md`/`SPEC.md` edits.
