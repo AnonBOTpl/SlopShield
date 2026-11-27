@@ -560,3 +560,15 @@ Chronological, append-only work log. New entries go at the end; existing entries
 **Problemy / pytania otwarte:** Export/import and the scanned counters were not exercised in Chrome this session; `tsc`, `npm test` (52 passed + 1 skipped) and `npm run build` pass. The tag is local; nothing was pushed. `tests/shared.test.ts` covers the merge/order helper only, not the background import path.
 
 **Następny krok:** Owner reloads, opens options, exports once and re-imports the same file (expect `+0`), then watches the scanned counters for a day.
+
+## 2026-11-26 | Scan counter fixed for YouTube | commity: ecec0a0
+
+**Zrobiono:** The live check showed YouTube never incremented `scanned*`. Cause: the report sat inside the queued task, and YouTube only enqueues a card after the AiSList handle matches, so scanned always equalled blocked. Each adapter now reports one scan per distinct key as soon as it recognises a card or post, before blocklist, whitelist and heuristic filters. YouTube keys come from the video id, Shorts from the reel id, X from the status id, Reddit from the post id, Facebook from the text hash.
+
+**Decyzje i powód:** Keep the scan counter for YouTube instead of hiding it, because the counter exists to reveal a dead adapter. `scanned` now means "item looked at", `blocked` means "item collapsed"; zero scanned on a page full of cards is a real defect signal.
+
+**Odstępstwa od dokumentacji:** None.
+
+**Problemy / pytania otwarte:** Not verified in a browser after the change. A key is counted once per page life, so scrolling back does not inflate the number, and a recycled X/Reddit node with a new status id counts again.
+
+**Następny krok:** Reload and open the YouTube home page: scanned should rise while blocked stays flat until an AiSList channel appears.
