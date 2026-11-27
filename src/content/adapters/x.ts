@@ -58,6 +58,14 @@ const XSLOP_VERDICT = {
 let queue: ViewportQueue | null = null;
 let context: AdapterContext | null = null;
 let starting = false;
+const scannedKeys = new Set<string>();
+
+/** Counts a post the adapter actually looked at, before list and whitelist filters. */
+function reportScan(key: string): void {
+  if (scannedKeys.has(key)) return;
+  scannedKeys.add(key);
+  reportScanned('x');
+}
 
 function handelOf(post: HTMLElement): string | null {
   for (const anchor of post.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')) {
@@ -85,6 +93,7 @@ function consider(post: HTMLElement): void {
 
   const whitelistKey = `x:@${handle}`;
   const key = statusKeyOf(post, handle);
+  reportScan(key);
 
   if (post.dataset.ssKey && post.dataset.ssKey !== key) {
     cleanUpWithin(post);
@@ -102,7 +111,6 @@ function consider(post: HTMLElement): void {
 
   if (activeContext.manualBlocklist.has(whitelistKey)) {
     activeQueue.enqueue(key, post, () => {
-      reportScanned('x');
       applyVerdict(post, manualBlockVerdict(), { mode, onNotAi, onMarkSlop });
       reportBlocked('x');
     });
@@ -115,7 +123,6 @@ function consider(post: HTMLElement): void {
     const normalized = `@${handle.toLowerCase()}`;
     if (activeContext.xSlopHandles.has(normalized)) {
       activeQueue.enqueue(key, post, () => {
-        reportScanned('x');
         applyVerdict(post, XSLOP_VERDICT, { mode, onNotAi, onMarkSlop });
         reportBlocked('x');
       });
@@ -133,7 +140,6 @@ function consider(post: HTMLElement): void {
   const skipMetadata = !activeContext.settings.modules.metadata;
 
   activeQueue.enqueue(key, post, async () => {
-    reportScanned('x');
     if (verdict?.label === 'ai') {
       applyVerdict(post, verdict, { mode, onNotAi, onMarkSlop });
       reportBlocked('x');

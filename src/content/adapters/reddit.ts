@@ -33,6 +33,14 @@ const MEDIA_HOSTS = new Set(['preview.redd.it', 'i.redd.it', 'external-preview.r
 let queue: ViewportQueue | null = null;
 let context: AdapterContext | null = null;
 let starting = false;
+const scannedKeys = new Set<string>();
+
+/** Counts a post the adapter actually looked at, before list and whitelist filters. */
+function reportScan(key: string): void {
+  if (scannedKeys.has(key)) return;
+  scannedKeys.add(key);
+  reportScanned('reddit');
+}
 
 function postIdOf(post: HTMLElement): string | null {
   const id = post.getAttribute('id');
@@ -61,6 +69,7 @@ function consider(post: HTMLElement): void {
   const author = post.getAttribute('author') ?? '';
   const whitelistKey = author ? `reddit:u/${author}` : `reddit:${postId}`;
   const key = `reddit:${postId}`;
+  reportScan(key);
 
   if (post.dataset.ssKey && post.dataset.ssKey !== key) cleanUpWithin(post);
   post.dataset.ssKey = key;
@@ -77,7 +86,6 @@ function consider(post: HTMLElement): void {
 
   if (authorKey && activeContext.manualBlocklist.has(authorKey)) {
     activeQueue.enqueue(key, post, () => {
-      reportScanned('reddit');
       applyVerdict(post, manualBlockVerdict(), { mode, onNotAi, onMarkSlop });
       reportBlocked('reddit');
     });
@@ -101,7 +109,6 @@ function consider(post: HTMLElement): void {
   const skipMetadata = !activeContext.settings.modules.metadata;
 
   activeQueue.enqueue(key, post, async () => {
-    reportScanned('reddit');
     if (verdict?.label === 'ai') {
       applyVerdict(post, verdict, { mode, onNotAi, onMarkSlop });
       reportBlocked('reddit');

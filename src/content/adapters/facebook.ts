@@ -35,6 +35,14 @@ const MIN_CARD_WIDTH = 250;
 let queue: ViewportQueue | null = null;
 let context: AdapterContext | null = null;
 let starting = false;
+const scannedKeys = new Set<string>();
+
+/** Counts a card the adapter actually looked at, before list and whitelist filters. */
+function reportScan(key: string): void {
+  if (scannedKeys.has(key)) return;
+  scannedKeys.add(key);
+  reportScanned('facebook');
+}
 
 function hashText(value: string): string {
   let hash = 5381;
@@ -77,6 +85,7 @@ function considerBlock(block: HTMLElement): void {
   const key = `facebook:${hashText(text)}`;
   if (card.dataset.ssKey && card.dataset.ssKey !== key) cleanUpWithin(card);
   card.dataset.ssKey = key;
+  reportScan(key);
 
   if (activeContext.whitelist.has(key)) {
     activeQueue.markHandled(key);
@@ -89,7 +98,6 @@ function considerBlock(block: HTMLElement): void {
 
   if (activeContext.manualBlocklist.has(key)) {
     activeQueue.enqueue(key, card, () => {
-      reportScanned('facebook');
       applyVerdict(card, manualBlockVerdict(), { mode, onNotAi, onMarkSlop });
       reportBlocked('facebook');
     });
@@ -104,7 +112,6 @@ function considerBlock(block: HTMLElement): void {
   if (verdict.label !== 'ai' && images.length === 0) return;
 
   activeQueue.enqueue(key, card, async () => {
-    reportScanned('facebook');
     if (verdict.label === 'ai') {
       applyVerdict(card, verdict, { mode, onNotAi, onMarkSlop });
       reportBlocked('facebook');

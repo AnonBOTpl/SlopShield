@@ -39,6 +39,14 @@ let handles = new Set<string>();
 let whitelist = new Set<string>();
 let settings: Settings | null = null;
 let starting = false;
+const scannedKeys = new Set<string>();
+
+/** Counts a card the adapter actually looked at, before list and whitelist filters. */
+function reportScan(key: string): void {
+  if (scannedKeys.has(key)) return;
+  scannedKeys.add(key);
+  reportScanned('youtube');
+}
 
 function handleFromHref(href: string | null): string | null {
   if (!href) return null;
@@ -97,9 +105,11 @@ function consider(card: HTMLElement): void {
   const videoId = videoIdOf(card);
   if (!videoId) return;
 
+  const key = `${WHITELIST_PREFIX}${videoId}`;
+  reportScan(key);
+
   if (!handle || !handles.has(handle)) return;
 
-  const key = `${WHITELIST_PREFIX}${videoId}`;
   if (whitelist.has(`${WHITELIST_PREFIX}${handle}`)) {
     activeQueue.markHandled(key);
     return;
@@ -108,7 +118,6 @@ function consider(card: HTMLElement): void {
   const target = targetOf(card);
   const mode = activeSettings.mode;
   activeQueue.enqueue(key, target, () => {
-    reportScanned('youtube');
     applyVerdict(target, AISLIST_VERDICT, { mode, onNotAi: () => requestWhitelist(handle) });
     reportBlocked('youtube');
   });
@@ -144,16 +153,19 @@ function considerShort(reel: HTMLElement): void {
   const handle = handleFromHref(
     reel.querySelector<HTMLAnchorElement>(HANDLE_SELECTOR)?.getAttribute('href') ?? null,
   );
-  if (!shortsId || !handle || !handles.has(handle)) return;
+  if (!shortsId) return;
 
   const key = `${WHITELIST_PREFIX}short:${shortsId}`;
+  reportScan(key);
+
+  if (!handle || !handles.has(handle)) return;
+
   if (whitelist.has(`${WHITELIST_PREFIX}${handle}`)) {
     activeQueue.markHandled(key);
     return;
   }
 
   activeQueue.enqueue(key, reel, () => {
-    reportScanned('youtube');
     applyOverlay(reel, AISLIST_VERDICT, {
       onNotAi: () => requestWhitelist(handle),
       onSkip: dispatchNextShort,
@@ -177,12 +189,14 @@ function considerChannelCard(card: HTMLElement): void {
   if (!activeQueue || !activeSettings) return;
 
   const handle = channelHandleFromPath();
-  if (!handle || !handles.has(handle)) return;
-
   const videoId = videoIdOf(card);
   if (!videoId) return;
 
   const key = `${WHITELIST_PREFIX}${videoId}`;
+  reportScan(key);
+
+  if (!handle || !handles.has(handle)) return;
+
   if (whitelist.has(`${WHITELIST_PREFIX}${handle}`)) {
     activeQueue.markHandled(key);
     return;
@@ -191,7 +205,6 @@ function considerChannelCard(card: HTMLElement): void {
   const target = card.closest<HTMLElement>(CHANNEL_TARGET_SELECTOR) ?? card;
   const mode = activeSettings.mode;
   activeQueue.enqueue(key, target, () => {
-    reportScanned('youtube');
     applyVerdict(target, AISLIST_VERDICT, { mode, onNotAi: () => requestWhitelist(handle) });
     reportBlocked('youtube');
   });
